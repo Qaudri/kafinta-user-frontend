@@ -448,7 +448,6 @@ const deleteProduct = async () => {
   isDeleting.value = false
   deleteModalOpen.value = false
   if (success) {
-    toast.success('Product deleted')
     fetchMyProducts()
   } else {
     toast.error('Failed to delete product')

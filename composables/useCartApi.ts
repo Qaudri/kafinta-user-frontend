@@ -65,7 +65,6 @@ export const useCartApi = () => {
         guestCart.addItem(product, quantity)
         cartStore.setGuestMode(true)
         cartStore.setItems(guestCart.items.value)
-        toast.success('Product added to cart')
         return { status: 'success', message: 'Product added to cart' }
       }
 
@@ -87,7 +86,6 @@ export const useCartApi = () => {
       if (response && response.status === 'success') {
         // Refresh cart to get updated items
         await fetchCart()
-        toast.success('Product added to cart')
         return response
       } else {
         const errorMessage = response?.message || 'Failed to add product to cart'
@@ -118,8 +116,7 @@ export const useCartApi = () => {
 
       // For guests, update guest cart (localStorage)
       if (!authStore.isAuthenticated) {
-        // Find the item by ID in guest cart
-        const item = guestCart.items.value.find(i => i.id === itemId)
+        const item = guestCart.items.value.find(i => i.id === String(itemId) || i.product_id === Number(itemId))
         if (item) {
           guestCart.updateQuantity(item.product_id, quantity)
           cartStore.setItems(guestCart.items.value)
@@ -170,12 +167,10 @@ export const useCartApi = () => {
 
       // For guests, remove from guest cart (localStorage)
       if (!authStore.isAuthenticated) {
-        // Find the item by ID in guest cart
-        const item = guestCart.items.value.find(i => i.id === itemId)
+        const item = guestCart.items.value.find(i => i.id === String(itemId) || i.product_id === Number(itemId))
         if (item) {
           guestCart.removeItem(item.product_id)
           cartStore.setItems(guestCart.items.value)
-          toast.success('Item removed from cart')
           return { status: 'success', message: 'Item removed' }
         } else {
           const errorMessage = 'Item not found in cart'
@@ -193,7 +188,6 @@ export const useCartApi = () => {
       if (response && response.status === 'success') {
         // Update local store
         cartStore.removeItem(itemId)
-        toast.success('Item removed from cart')
         return response
       } else {
         const errorMessage = response?.message || 'Failed to remove item from cart'
@@ -227,7 +221,6 @@ export const useCartApi = () => {
       if (response && response.status === 'success') {
         // Clear local store
         cartStore.clearCart()
-        toast.success('Cart cleared')
         return response
       } else {
         const errorMessage = response?.message || 'Failed to clear cart'

@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 
 export interface GuestCartItem {
   id: string // Unique identifier for guest cart item
@@ -17,7 +17,7 @@ export interface GuestCartItem {
 const GUEST_CART_STORAGE_KEY = 'kafinta_guest_cart'
 
 export function useGuestCart() {
-  const items = ref<GuestCartItem[]>([])
+  const items = useState<GuestCartItem[]>(`kafinta_guest_cart_items`, () => [])
 
   /**
    * Load cart from localStorage
@@ -27,11 +27,14 @@ export function useGuestCart() {
       const stored = localStorage.getItem(GUEST_CART_STORAGE_KEY)
       if (stored) {
         try {
-          items.value = JSON.parse(stored)
+          const parsed = JSON.parse(stored)
+          items.value = Array.isArray(parsed) ? parsed : []
         } catch (e) {
           console.error('Failed to parse guest cart from localStorage:', e)
           items.value = []
         }
+      } else {
+        items.value = []
       }
     }
   }
@@ -50,7 +53,7 @@ export function useGuestCart() {
    */
   function addItem(product: any, quantity: number = 1) {
     const existingItem = items.value.find(i => i.product_id === product.id)
-    
+
     if (existingItem) {
       existingItem.quantity += quantity
       existingItem.subtotal = existingItem.quantity * existingItem.product.price
@@ -70,15 +73,15 @@ export function useGuestCart() {
         subtotal: quantity * product.price
       })
     }
-    
+
     saveCart()
   }
 
   /**
    * Remove item from guest cart
    */
-  function removeItem(productId: number) {
-    const index = items.value.findIndex(i => i.product_id === productId)
+  function removeItem(productId: number | string) {
+    const index = items.value.findIndex(i => i.product_id === Number(productId) || i.id === String(productId))
     if (index !== -1) {
       items.value.splice(index, 1)
       saveCart()
@@ -88,8 +91,8 @@ export function useGuestCart() {
   /**
    * Update item quantity
    */
-  function updateQuantity(productId: number, quantity: number) {
-    const item = items.value.find(i => i.product_id === productId)
+  function updateQuantity(productId: number | string, quantity: number) {
+    const item = items.value.find(i => i.product_id === Number(productId) || i.id === String(productId))
     if (item) {
       item.quantity = quantity
       item.subtotal = quantity * item.product.price

@@ -347,10 +347,6 @@ export function useProductsApi() {
         method: 'DELETE'
       })
 
-      if ((response as any).status === 'success') {
-        toast.success((response as any).message || 'Image deleted successfully')
-      }
-
       return response
     } catch (error: any) {
       const errorMessage = error.data?.message || 'Failed to delete image'
