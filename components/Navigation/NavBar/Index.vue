@@ -137,6 +137,7 @@
             v-for="item in cartStore.items"
             :key="item.id"
             :item="item"
+            compact
             @update-quantity="handleUpdateQuantity"
             @remove="handleRemoveItem"
           />
@@ -171,9 +172,6 @@ import { useAuthApi } from '~/composables/useAuthApi';
 import { useCartApi } from '~/composables/useCartApi';
 import { useGuestCart } from '~/composables/useGuestCart';
 import { useAppToast } from '~/utils/toastify';
-import UiDropdownMenu from '~/components/Ui/DropdownMenu.vue'
-import CartItem from '~/components/Cart/Item.vue'
-import UiIconsCart from '~/components/Ui/Icons/Cart.vue'
 
 // Props with validation - only UI-related props remain
 const props = defineProps({
