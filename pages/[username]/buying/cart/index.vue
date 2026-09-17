@@ -31,10 +31,16 @@
 
       <!-- Cart Items -->
       <template v-else>
+        <div class="flex items-baseline justify-between gap-4 mb-6">
+          <UiTypographyH2>My Cart</UiTypographyH2>
+          <span class="text-sm text-accent-500 whitespace-nowrap">
+            {{ cartStore.totalItems }} item{{ cartStore.totalItems === 1 ? '' : 's' }}
+          </span>
+        </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Items List -->
           <div class="lg:col-span-2">
-            <div class="space-y-4">
+            <div class="border-y border-accent-200 divide-y divide-accent-100 pt-4">
               <CartItem
                 v-for="item in cartStore.items"
                 :key="item.id"
@@ -101,13 +107,6 @@ import { useCartStore } from '~/stores/cart'
 import { useCartApi } from '~/composables/useCartApi'
 import { useGuestCart } from '~/composables/useGuestCart'
 import { useAppToast } from '~/utils/toastify'
-import CartItem from '~/components/Cart/Item.vue'
-import UiIconsCart from '~/components/Ui/Icons/Cart.vue'
-import UiTypographyH3 from '~/components/Ui/Typography/H3.vue'
-import UiTypographyP from '~/components/Ui/Typography/P.vue'
-import UiButtonsPrimary from '~/components/Ui/Buttons/Primary.vue'
-import UiButtonsSecondary from '~/components/Ui/Buttons/Secondary.vue'
-import FormButton from '~/components/Form/Button.vue'
 
 definePageMeta({
   middleware: ['auth'],
