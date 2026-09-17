@@ -18,6 +18,8 @@ export function useAuthApi() {
     if (response.data?.user) {
       authStore.setUser(response.data.user);
       authStore.setVerified(!!response.data.user.email_verified_at);
+    } else if (response.data?.email_verified === true) {
+      authStore.setVerified(true);
     }
     
     // Set roles if included in response (preferred approach)

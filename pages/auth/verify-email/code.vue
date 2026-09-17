@@ -94,7 +94,7 @@ useHead({
   ]
 });
 
-import { ref, onMounted } from "vue";
+import { ref, onBeforeUnmount, onMounted } from "vue";
 import { useAuthStore } from '~/stores/auth';
 import { useEmailVerification } from "~/composables/useEmailVerification";
 import { useAuthApi } from "~/composables/useAuthApi";
@@ -120,9 +120,24 @@ const newEmail = ref('');
 const password = ref('');
 const changeEmailErrors = ref({ email: '', password: '' });
 const otpInput = ref(null);
+const isRedirecting = ref(false);
+
+function handleVerificationStorageChange(event) {
+  if (
+    event.key === 'kafinta_verified' &&
+    event.newValue === 'true' &&
+    authStore.isAuthenticated &&
+    !authStore.isVerified
+  ) {
+    authStore.setVerified(true);
+    navigateToDashboard();
+  }
+}
 
 // Initialize on mount
 onMounted(async () => {
+  window.addEventListener('storage', handleVerificationStorageChange);
+
   // If user is already verified, redirect them to dashboard
   if (authStore.isAuthenticated && authStore.isVerified) {
     await navigateToDashboard();
@@ -140,6 +155,10 @@ onMounted(async () => {
   }, 500);
 });
 
+onBeforeUnmount(() => {
+  window.removeEventListener('storage', handleVerificationStorageChange);
+});
+
 // Resend code with focus callback
 async function resendCode() {
   await resendCodeComposable(() => {
@@ -152,6 +171,8 @@ async function resendCode() {
 
 // Navigate to dashboard
 async function navigateToDashboard() {
+  if (isRedirecting.value) return;
+  isRedirecting.value = true;
   const authApi = useAuthApi();
   await authApi.navigateToDashboard();
 }
