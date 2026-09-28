@@ -1,7 +1,7 @@
 
 <template>
   <LayoutsDashboard mode="buyer">
-    <div class="flex divide-x border w-full border-accent-200 rounded-md mb-5 overflow-x-hidden">
+    <div class="flex divide-x border w-full border-accent-200 rounded-md mb-5 overflow-x-auto">
       <button
         v-for="(status, index) in orderStatuses"
         :key="status.id"
@@ -17,6 +17,8 @@
       </button>
     </div>
 
+    <div v-if="loadError" class="mb-5 border border-red-200 bg-red-50 p-4 text-red-700">{{ loadError }}</div>
+
     <!-- Orders List -->
     <ul v-if="filteredOrders.length > 0" class="space-y-4">
       <li v-for="order in filteredOrders" :key="order.id" class="border border-accent-200 rounded-md p-5 hover:shadow-md transition-shadow duration-300">
@@ -24,18 +26,18 @@
           <!-- Order Info -->
           <div class="flex-1">
             <div class="flex items-center gap-3 mb-2">
-              <h3 class="text-lg font-medium text-secondary">Order #{{ order.id }}</h3>
+              <h3 class="text-lg font-medium text-secondary">Order #{{ order.order_number || order.id }}</h3>
               <span :class="getStatusColor(order.status)" class="text-xs font-medium px-3 py-1 rounded-full">
                 {{ getStatusLabel(order.status) }}
               </span>
             </div>
-            <p class="text-sm text-accent-600 mb-2">{{ order.date }}</p>
-            <p class="text-sm text-secondary">{{ order.itemCount }} item(s) • <strong>{{ order.total }}</strong></p>
+            <p class="text-sm text-accent-600 mb-2">{{ formatDate(order.created_at) }}</p>
+            <p class="text-sm text-secondary">{{ order.items?.length || 0 }} item(s) • <strong>₦{{ formatPrice(order.total) }}</strong></p>
           </div>
 
           <!-- Action Button -->
           <div class="flex-shrink-0">
-            <UiButtonsPrimary class="whitespace-nowrap">View Details</UiButtonsPrimary>
+            <UiButtonsPrimary :url="{ name: 'username-buying-orders-id', params: { username, id: order.id } }" class="whitespace-nowrap">View Details</UiButtonsPrimary>
           </div>
         </div>
       </li>
@@ -54,7 +56,8 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useOrdersApi, type Order } from '~/composables/useOrdersApi'
 
 definePageMeta({
   middleware: ['auth'],
@@ -72,45 +75,21 @@ useHead({
 // Order statuses
 const orderStatuses = [
   { id: 'pending', label: 'Pending' },
+  { id: 'processing', label: 'Processing' },
   { id: 'shipped', label: 'Shipped' },
   { id: 'delivered', label: 'Delivered' },
-  { id: 'completed', label: 'Completed' }
+  { id: 'completed', label: 'Completed' },
+  { id: 'cancelled', label: 'Cancelled' }
 ];
+
+const { getOrders } = useOrdersApi()
+const username = String(useRoute().params.username)
+const loadError = ref('')
 
 // Active status filter
 const activeStatus = ref('pending');
 
-// Mock orders data - will be replaced with API call
-const orders = ref([
-  {
-    id: 1001,
-    status: 'pending',
-    date: 'Dec 15, 2024',
-    itemCount: 3,
-    total: '$245.99'
-  },
-  {
-    id: 1002,
-    status: 'shipped',
-    date: 'Dec 10, 2024',
-    itemCount: 1,
-    total: '$89.99'
-  },
-  {
-    id: 1003,
-    status: 'delivered',
-    date: 'Dec 5, 2024',
-    itemCount: 2,
-    total: '$156.50'
-  },
-  {
-    id: 1004,
-    status: 'completed',
-    date: 'Nov 28, 2024',
-    itemCount: 5,
-    total: '$412.00'
-  }
-]);
+const orders = ref<Order[]>([])
 
 // Filter orders by active status
 const filteredOrders = computed(() => {
@@ -138,6 +117,22 @@ function getStatusLabel(status) {
   };
   return labels[status] || status;
 }
+
+function formatPrice(price) {
+  return new Intl.NumberFormat('en-NG').format(Number(price) || 0)
+}
+
+function formatDate(date) {
+  return date ? new Date(date).toLocaleDateString() : 'Date unavailable'
+}
+
+onMounted(async () => {
+  try {
+    orders.value = await getOrders()
+  } catch (error) {
+    loadError.value = error?.data?.message || error?.message || 'Unable to load orders.'
+  }
+})
 </script>
 
 <style scoped>
