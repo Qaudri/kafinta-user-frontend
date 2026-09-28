@@ -1,0 +1,104 @@
+import { useCustomFetch } from '~/composables/useCustomFetch'
+import { useAppToast } from '~/utils/toastify'
+
+export interface ShippingAddress {
+  shipping_name: string
+  shipping_address: string
+  shipping_city: string
+  shipping_state: string
+  shipping_postal_code: string
+  shipping_country: string
+  shipping_phone: string
+  notes?: string
+}
+
+export interface Order {
+  id: number | string
+  order_number?: string
+  status: string
+  total?: number | string
+  subtotal?: number | string
+  created_at?: string
+  paid_at?: string | null
+  is_paid?: boolean
+  items?: any[]
+  payment?: {
+    reference?: string
+    status?: string
+    paid_at?: string | null
+    authorization_url?: string
+  }
+  [key: string]: any
+}
+
+function unwrapData<T>(response: any): T {
+  return (response?.data?.data ?? response?.data ?? response) as T
+}
+
+export function useOrdersApi() {
+  const toast = useAppToast()
+
+  async function calculateCheckout(payload: ShippingAddress) {
+    return useCustomFetch<any>('/api/checkout/calculate', {
+      method: 'POST',
+      body: payload
+    })
+  }
+
+  async function placeOrder(payload: ShippingAddress) {
+    return useCustomFetch<any>('/api/checkout/place-order', {
+      method: 'POST',
+      body: payload
+    })
+  }
+
+  async function getOrders(): Promise<Order[]> {
+    const response = await useCustomFetch<any>('/api/orders', { method: 'GET' })
+    const data = unwrapData<any>(response)
+    return Array.isArray(data) ? data : (data?.orders || [])
+  }
+
+  async function getSellerOrders(): Promise<Order[]> {
+    const response = await useCustomFetch<any>('/api/sellers/seller/orders', { method: 'GET' })
+    const data = unwrapData<any>(response)
+    return Array.isArray(data) ? data : (data?.orders || [])
+  }
+
+  async function getOrder(orderId: string | number): Promise<Order> {
+    const response = await useCustomFetch<any>(`/api/orders/${orderId}`, { method: 'GET' })
+    return unwrapData<Order>(response)
+  }
+
+  async function verifyPayment(reference: string) {
+    const response = await useCustomFetch<any>(`/api/payments/verify?reference=${encodeURIComponent(reference)}`, {
+      method: 'GET'
+    })
+    return unwrapData<any>(response)
+  }
+
+  async function cancelOrder(orderId: string | number) {
+    const response = await useCustomFetch<any>(`/api/orders/${orderId}/cancel`, {
+      method: 'POST'
+    })
+    toast.success(response?.message || 'Order cancelled')
+    return response
+  }
+
+  async function updateSellerOrderStatus(orderId: string | number, status: string) {
+    return useCustomFetch<any>(`/api/sellers/seller/orders/${orderId}/status`, {
+      method: 'PUT',
+      body: { status }
+    })
+  }
+
+  return {
+    calculateCheckout,
+    placeOrder,
+    getOrders,
+    getSellerOrders,
+    getOrder,
+    verifyPayment,
+    cancelOrder,
+    updateSellerOrderStatus
+  }
+}
