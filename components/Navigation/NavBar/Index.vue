@@ -321,8 +321,11 @@ async function handleRemoveItem(itemId) {
 function handleGuestCheckout() {
   // Close the cart drawer
   toggleCart()
-  // Redirect to checkout - middleware will handle auth
-  router.push('/checkout')
+  // Redirect to the authenticated checkout flow; middleware handles sign-in.
+  router.push({
+    name: 'username-buying-checkout',
+    params: { username: authStore.user?.username || 'user' }
+  })
 }
 
 // This function is kept for future use
