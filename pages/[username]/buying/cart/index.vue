@@ -156,9 +156,10 @@ function handleContinueShopping() {
 
 async function handleCheckout() {
   isCheckingOut.value = true
-  // TODO: Implement checkout flow
-  // For now, just navigate to checkout page
-  router.push('/checkout')
+  await router.push({
+    name: 'username-buying-checkout',
+    params: { username: authStore.user?.username }
+  })
   isCheckingOut.value = false
 }
 
