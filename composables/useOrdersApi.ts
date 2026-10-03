@@ -64,8 +64,8 @@ export function useOrdersApi() {
     return Array.isArray(data) ? data : (data?.orders || [])
   }
 
-  async function getOrder(orderId: string | number): Promise<Order> {
-    const response = await useCustomFetch<any>(`/api/orders/${orderId}`, { method: 'GET' })
+  async function getOrder(orderNumber: string): Promise<Order> {
+    const response = await useCustomFetch<any>(`/api/orders/${encodeURIComponent(orderNumber)}`, { method: 'GET' })
     return unwrapData<Order>(response)
   }
 
@@ -76,8 +76,8 @@ export function useOrdersApi() {
     return unwrapData<any>(response)
   }
 
-  async function cancelOrder(orderId: string | number) {
-    const response = await useCustomFetch<any>(`/api/orders/${orderId}/cancel`, {
+  async function cancelOrder(orderNumber: string) {
+    const response = await useCustomFetch<any>(`/api/orders/${encodeURIComponent(orderNumber)}/cancel`, {
       method: 'POST'
     })
     toast.success(response?.message || 'Order cancelled')
