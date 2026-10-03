@@ -56,9 +56,10 @@ function statusClass(status: string) {
 }
 
 async function cancel() {
-  if (!order.value || !window.confirm('Cancel this order?')) return
-  await cancelOrder(order.value.id)
-  order.value = await getOrder(order.value.id)
+  const orderNumber = String(order.value?.order_number || order.value?.id || '')
+  if (!orderNumber || !window.confirm('Cancel this order?')) return
+  await cancelOrder(orderNumber)
+  order.value = await getOrder(orderNumber)
 }
 
 onMounted(async () => {

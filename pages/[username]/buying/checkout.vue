@@ -95,13 +95,13 @@ async function submitCheckout() {
     const data = response?.data?.data || response?.data
     const authorizationUrl = data?.payment?.authorization_url
     const reference = data?.payment?.reference
-    const orderId = data?.id || data?.order_id
-    if (!authorizationUrl || !reference || !orderId) throw new Error('The payment session response is incomplete.')
+    const orderNumber = data?.order_number || data?.id || data?.order_id
+    if (!authorizationUrl || !reference || !orderNumber) throw new Error('The payment session response is incomplete.')
 
     await router.push({
       name: 'username-buying-payment',
       params: { username },
-      query: { reference, order: orderId }
+      query: { reference, order: orderNumber }
     })
     if (import.meta.client) window.location.assign(authorizationUrl)
   } catch (err: any) {

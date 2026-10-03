@@ -20,9 +20,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { useCartStore } from '~/stores/cart'
 import { useOrdersApi } from '~/composables/useOrdersApi'
 
 const route = useRoute()
+const cartStore = useCartStore()
 const { verifyPayment, getOrder } = useOrdersApi()
 const username = String(route.params.username)
 const reference = String(route.query.reference || '')
@@ -44,6 +46,7 @@ async function checkPayment() {
     const paymentStatus = result?.payment?.status || result?.status
     const paid = result?.is_paid === true || !!result?.paid_at || paymentStatus === 'success' || paymentStatus === 'paid'
     if (paid) {
+      cartStore.clearCart()
       status.value = 'success'
       message.value = 'Your order has been paid successfully.'
     } else {
