@@ -36,7 +36,7 @@
     <div v-else class="py-12 text-center text-accent-600">{{ isLoading ? 'Loading orders...' : 'No orders in this status.' }}</div>
   </LayoutsDashboard>
 </template>
-<script setup>
+<script setup lang="ts">
 definePageMeta({
   middleware: ['auth'],
   requiresAuth: true,
@@ -56,25 +56,25 @@ import { useOrdersApi, type Order } from '~/composables/useOrdersApi';
 
 const { getSellerOrders, updateSellerOrderStatus } = useOrdersApi();
 const filters = ['pending', 'processing', 'shipped', 'delivered', 'completed', 'cancelled'];
-const statusOptions = ['processing', 'shipped', 'delivered', 'completed', 'cancelled'];
+const statusOptions = ['pending', 'processing', 'shipped', 'delivered', 'completed', 'cancelled'];
 const activeFilter = ref('pending');
 const orders = ref<Order[]>([]);
 const isLoading = ref(true);
 const error = ref('');
 const filteredOrders = computed(() => orders.value.filter(order => order.status === activeFilter.value));
 
-function formatPrice(price) {
+function formatPrice(price: number | string | undefined) {
   return new Intl.NumberFormat('en-NG').format(Number(price) || 0);
 }
 
-function formatDate(date) {
+function formatDate(date: string | undefined) {
   return date ? new Date(date).toLocaleDateString() : 'Date unavailable';
 }
 
-async function updateStatus(order) {
+async function updateStatus(order: Order) {
   try {
     await updateSellerOrderStatus(order.id, order.status);
-  } catch (err) {
+  } catch (err: any) {
     error.value = err?.data?.message || err?.message || 'Unable to update order status.';
   }
 }
@@ -82,7 +82,7 @@ async function updateStatus(order) {
 onMounted(async () => {
   try {
     orders.value = await getSellerOrders();
-  } catch (err) {
+  } catch (err: any) {
     error.value = err?.data?.message || err?.message || 'Unable to load orders.';
   } finally {
     isLoading.value = false;

@@ -55,7 +55,7 @@
   </LayoutsDashboard>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useOrdersApi, type Order } from '~/composables/useOrdersApi'
 
@@ -97,8 +97,8 @@ const filteredOrders = computed(() => {
 });
 
 // Get status color classes
-function getStatusColor(status) {
-  const colors = {
+function getStatusColor(status: string) {
+  const colors: Record<string, string> = {
     pending: 'bg-yellow-100 text-yellow-800',
     shipped: 'bg-blue-100 text-blue-800',
     delivered: 'bg-green-100 text-green-800',
@@ -108,8 +108,8 @@ function getStatusColor(status) {
 }
 
 // Get status label
-function getStatusLabel(status) {
-  const labels = {
+function getStatusLabel(status: string) {
+  const labels: Record<string, string> = {
     pending: 'Pending',
     shipped: 'Shipped',
     delivered: 'Delivered',
@@ -118,18 +118,18 @@ function getStatusLabel(status) {
   return labels[status] || status;
 }
 
-function formatPrice(price) {
+function formatPrice(price: number | string | undefined) {
   return new Intl.NumberFormat('en-NG').format(Number(price) || 0)
 }
 
-function formatDate(date) {
+function formatDate(date: string | undefined) {
   return date ? new Date(date).toLocaleDateString() : 'Date unavailable'
 }
 
 onMounted(async () => {
   try {
     orders.value = await getOrders()
-  } catch (error) {
+  } catch (error: any) {
     loadError.value = error?.data?.message || error?.message || 'Unable to load orders.'
   }
 })
