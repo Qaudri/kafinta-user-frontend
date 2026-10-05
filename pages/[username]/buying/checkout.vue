@@ -1,6 +1,6 @@
 <template>
   <LayoutsDashboard mode="buyer">
-    <div class="max-w-5xl">
+    <div class="w-full">
       <div class="mb-8">
         <NuxtLink :to="{ name: 'username-buying-cart', params: { username: username } }" class="text-sm text-primary hover:underline">Back to cart</NuxtLink>
         <UiTypographyH2 class="mt-3">Checkout</UiTypographyH2>
