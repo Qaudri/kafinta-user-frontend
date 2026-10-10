@@ -35,6 +35,20 @@ function unwrapData<T>(response: any): T {
   return (response?.data?.data ?? response?.data ?? response) as T
 }
 
+function unwrapOrdersList<T>(response: any): T[] {
+  const data = unwrapData<any>(response)
+
+  if (Array.isArray(data)) {
+    return data
+  }
+
+  if (data && Array.isArray(data.orders)) {
+    return data.orders
+  }
+
+  throw new Error(data?.message || 'Unable to load orders.')
+}
+
 export function useOrdersApi() {
   const toast = useAppToast()
 
@@ -54,14 +68,12 @@ export function useOrdersApi() {
 
   async function getOrders(): Promise<Order[]> {
     const response = await useCustomFetch<any>('/api/orders', { method: 'GET' })
-    const data = unwrapData<any>(response)
-    return Array.isArray(data) ? data : (data?.orders || [])
+    return unwrapOrdersList<Order>(response)
   }
 
   async function getSellerOrders(): Promise<Order[]> {
     const response = await useCustomFetch<any>('/api/sellers/seller/orders', { method: 'GET' })
-    const data = unwrapData<any>(response)
-    return Array.isArray(data) ? data : (data?.orders || [])
+    return unwrapOrdersList<Order>(response)
   }
 
   async function getOrder(orderNumber: string): Promise<Order> {
