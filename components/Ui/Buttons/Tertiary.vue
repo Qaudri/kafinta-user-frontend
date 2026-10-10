@@ -3,18 +3,26 @@
     :to="url"
     :class="linkClasses"
     class="py-2 px-5 font-medium text-sm lg:text-base 2xl:text-lg justify-center rounded-md border outline-none"
-    :style="disabled ? '' : 'transition: color 500ms ease-in-out, border-color 500ms ease-in-out;'"
+    :style="isInactive ? '' : 'transition: color 500ms ease-in-out, border-color 500ms ease-in-out;'"
   >
-    <slot />
+    <span v-if="loading" class="inline-flex items-center gap-2">
+      <UiIconsLoading class="w-5" />
+      <span>{{ loadingText }}</span>
+    </span>
+    <slot v-else />
   </NuxtLink>
   <button v-else
     @click="handleClick"
     :class="buttonClasses"
     class="py-2 px-5 font-medium text-sm lg:text-base 2xl:text-lg justify-center rounded-md border outline-none"
-    :style="disabled ? '' : 'transition: color 500ms ease-in-out, border-color 500ms ease-in-out;'"
-    :disabled="disabled"
+    :style="isInactive ? '' : 'transition: color 500ms ease-in-out, border-color 500ms ease-in-out;'"
+    :disabled="isInactive"
   >
-    <slot />
+    <span v-if="loading" class="inline-flex items-center gap-2">
+      <UiIconsLoading class="w-5" />
+      <span>{{ loadingText }}</span>
+    </span>
+    <slot v-else />
   </button>
 </template>
 
@@ -29,6 +37,14 @@ export default {
       type: Boolean,
       default: false
     },
+    loading: {
+      type: Boolean,
+      default: false
+    },
+    loadingText: {
+      type: String,
+      default: 'Loading...'
+    },
     url: {
       type: Object,
       default: null
@@ -37,7 +53,7 @@ export default {
 
   methods: {
     handleClick() {
-      if (!this.disabled) {
+      if (!this.isInactive) {
         this.$emit('clicked')
       }
     }
@@ -51,12 +67,16 @@ export default {
       ].filter(Boolean).join(' ')
     },
 
+    isInactive() {
+      return this.loading || this.disabled
+    },
+
     buttonClasses() {
-      if (this.disabled) {
+      if (this.isInactive) {
         return [
           this.baseClasses,
           // Disabled state - no transitions, no hover effects
-          'text-accent-400 border-accent-200 cursor-not-allowed'
+          this.loading ? 'text-primary border-accent-200 cursor-wait' : 'text-accent-400 border-accent-200 cursor-not-allowed'
         ].filter(Boolean).join(' ')
       }
 
@@ -68,11 +88,11 @@ export default {
     },
 
     linkClasses() {
-      if (this.disabled) {
+      if (this.isInactive) {
         return [
           this.baseClasses,
           // Disabled state - no transitions, no hover effects
-          'text-accent-400 border-accent-200 cursor-not-allowed pointer-events-none'
+          this.loading ? 'text-primary border-accent-200 cursor-wait pointer-events-none' : 'text-accent-400 border-accent-200 cursor-not-allowed pointer-events-none'
         ].filter(Boolean).join(' ')
       }
 
