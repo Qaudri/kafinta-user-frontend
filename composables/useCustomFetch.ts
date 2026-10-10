@@ -1,6 +1,7 @@
 import type { NitroFetchRequest, NitroFetchOptions } from 'nitropack';
 import { defu } from 'defu';
 import { unref } from 'vue';
+import { navigateTo, useRoute } from '#app';
 import { useAuthStore } from '~/stores/auth';
 import { useAppToast } from '~/utils/toastify';
 
@@ -157,8 +158,24 @@ export async function useCustomFetch<T>(
     if (error.response?.status === 401 && import.meta.client) {
       csrfManager.tokenObtained = false;
       csrfManager.tokenPromise = null;
+
       const authStore = useAuthStore();
       authStore.clearAuthData();
+
+      if (!suppressAuthError) {
+        const route = useRoute();
+        const currentPath = route?.fullPath || '/';
+        const isAuthPage = currentPath.startsWith('/auth/') || currentPath.startsWith('/oauth');
+
+        if (!isAuthPage) {
+          const toast = useAppToast();
+          toast.sessionExpired('Your session has expired. Please login again.');
+          await navigateTo({
+            path: '/auth/login',
+            query: { redirect: currentPath }
+          });
+        }
+      }
     }
 
     throw error;
