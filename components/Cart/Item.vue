@@ -53,7 +53,7 @@
 </template>
 
 <script setup>
-import { ref, computed, toRefs } from 'vue'
+import { ref, computed, toRefs, watch } from 'vue'
 import UiIconsCamera from '~/components/Ui/Icons/Camera.vue'
 import FormQuantityInput from '~/components/Form/QuantityInput.vue'
 
@@ -74,6 +74,10 @@ const emit = defineEmits(['update-quantity', 'remove'])
 
 const quantity = ref(props.item.quantity)
 const isUpdating = ref(false)
+
+watch(() => props.item.quantity, (newQuantity) => {
+  quantity.value = newQuantity
+})
 
 const productImage = computed(() => {
   if (props.item.product.images && props.item.product.images.length > 0) {
@@ -102,4 +106,3 @@ function removeItem() {
   emit('remove', props.item.id)
 }
 </script>
-

@@ -64,8 +64,13 @@
       <form @submit.prevent="handleAddToCart" class="grid gap-5 mt-5">
         <div class="flex gap-5 items-end">
           <FormQuantityInput v-model="quantity" class="col-span-2" />
-          <FormButton :loading="isAddingToCart" :disabled="isAddingToCart" class="col-span-3 gap-5 h-[46px] items-center">
-            <UiIconsCart class="w-5 h-5 block" />{{ isAddingToCart ? 'Adding...' : 'Add to cart' }}
+          <FormButton
+            :loading="isAddingToCart"
+            :disabled="isAddingToCart"
+            loading-text="Adding..."
+            class="col-span-3 gap-5 h-[46px] items-center"
+          >
+            <UiIconsCart class="w-5 h-5 block" />Add to cart
           </FormButton>
         </div>
       </form>
@@ -169,12 +174,17 @@ async function handleAddToCart() {
   }
 
   isAddingToCart.value = true
+  const startedAt = Date.now()
   try {
     await addToCart(props.product.id, quantity.value, undefined, props.product)
     quantity.value = 1
   } catch (error) {
     console.error('Error adding to cart:', error)
   } finally {
+    const remainingTime = 300 - (Date.now() - startedAt)
+    if (remainingTime > 0) {
+      await new Promise(resolve => setTimeout(resolve, remainingTime))
+    }
     isAddingToCart.value = false
   }
 }
