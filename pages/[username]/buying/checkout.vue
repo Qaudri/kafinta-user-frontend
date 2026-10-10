@@ -51,6 +51,12 @@ import { useCartStore } from '~/stores/cart'
 import { useCartApi } from '~/composables/useCartApi'
 import { useOrdersApi, type ShippingAddress } from '~/composables/useOrdersApi'
 
+definePageMeta({
+  middleware: ['auth'],
+  requiresAuth: true,
+  requiresVerification: true
+})
+
 const router = useRouter()
 const authStore = useAuthStore()
 const cartStore = useCartStore()
