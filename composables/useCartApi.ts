@@ -65,6 +65,7 @@ export const useCartApi = () => {
         guestCart.addItem(product, quantity)
         cartStore.setGuestMode(true)
         cartStore.setItems(guestCart.items.value)
+        toast.success('Product added to cart')
         return { status: 'success', message: 'Product added to cart' }
       }
 
@@ -86,6 +87,7 @@ export const useCartApi = () => {
       if (response && response.status === 'success') {
         // Refresh cart to get updated items
         await fetchCart()
+        toast.success('Product added to cart')
         return response
       } else {
         const errorMessage = response?.message || 'Failed to add product to cart'
@@ -277,4 +279,3 @@ export const useCartApi = () => {
     transferGuestCart
   }
 }
-
