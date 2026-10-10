@@ -88,6 +88,7 @@
             <FormButton
               type="submit"
               :loading="isSubmitting"
+              loading-text="Submitting..."
               class="w-full"
             >
               Submit Verification

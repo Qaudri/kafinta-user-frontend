@@ -100,6 +100,7 @@
             <FormButton
               type="submit"
               :loading="isSubmitting"
+              loading-text="Saving..."
               class="w-full"
             >
               Save Payment Information

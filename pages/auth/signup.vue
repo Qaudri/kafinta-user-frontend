@@ -31,7 +31,7 @@
           :error="errors.password ? (Array.isArray(errors.password) ? errors.password.join(' ') : (typeof errors.password === 'string' ? errors.password : '')) : undefined"
         />
 
-        <FormButton :loading="buttonLoading">Sign Up</FormButton>
+        <FormButton :loading="buttonLoading" loading-text="Signing up...">Sign Up</FormButton>
         <p class="text-sm w-fit -mt-2 mx-auto text-secondary text-center">Already a member? <NuxtLink to="/auth/login" class="duration-500 ease-in-out hover:text-primary">Sign In</NuxtLink></p>
       </form>
 

@@ -78,6 +78,7 @@
 
               <FormButton
                 :loading="isCheckingOut"
+                loading-text="Proceeding..."
                 :disabled="cartStore.isEmpty"
                 class="w-full justify-center mb-3"
                 @click="handleCheckout"

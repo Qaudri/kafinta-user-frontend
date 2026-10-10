@@ -116,7 +116,7 @@
 
       <!-- Complete Onboarding Button -->
       <div class="text-center">
-        <UiButtonsPrimary @clicked="completeOnboarding" :loading="isCompletingOnboarding" class="w-full max-w-md mx-auto">
+        <UiButtonsPrimary @clicked="completeOnboarding" :loading="isCompletingOnboarding" loading-text="Completing..." class="w-full max-w-md mx-auto">
           Complete Onboarding & Start Selling
         </UiButtonsPrimary>
       </div>

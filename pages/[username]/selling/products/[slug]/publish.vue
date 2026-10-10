@@ -66,6 +66,7 @@
         </UiButtonsTertiary>
         <FormButton
           :loading="isLoading"
+          loading-text="Publishing..."
           :disabled="!product || isProductActive"
           class="w-full justify-center"
           @click="handlePublish"

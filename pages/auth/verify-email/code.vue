@@ -23,7 +23,7 @@
               The code will expire in 10 minutes. You can request a new one anytime.
             </p>
           </div>
-          <FormButton :loading="isLoading">Verify Email</FormButton>
+          <FormButton :loading="isLoading" loading-text="Verifying...">Verify Email</FormButton>
           <div class="flex flex-col items-center gap-2">
             <button
               type="button"
@@ -73,7 +73,7 @@
             :error="changeEmailErrors.password || undefined"
             class="w-full"
           />
-          <FormButton :loading="isLoading">Update Email</FormButton>
+          <FormButton :loading="isLoading" loading-text="Updating...">Update Email</FormButton>
           <button type="button" @click="mode = 'verify'" class="text-sm text-primary hover:underline block mx-auto mt-2">Back to verification</button>
         </form>
       </div>
@@ -205,4 +205,3 @@ function autoSubmitHandler() {
   handleVerifyWithCode();
 }
 </script>
-

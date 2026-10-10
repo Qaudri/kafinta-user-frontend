@@ -22,7 +22,7 @@
             <FormTextarea v-model:inputValue="form.notes" label="Delivery notes (optional)" class="sm:col-span-2" :rows="3" />
           </div>
 
-          <FormButton :loading="isSubmitting" :disabled="cartStore.isEmpty" class="mt-8">Continue to payment</FormButton>
+          <FormButton :loading="isSubmitting" loading-text="Processing..." :disabled="cartStore.isEmpty" class="mt-8">Continue to payment</FormButton>
         </form>
 
         <aside class="h-fit border border-accent-200 bg-accent-50 p-5">

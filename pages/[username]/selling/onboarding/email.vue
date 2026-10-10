@@ -24,7 +24,7 @@
             <div class="space-y-4">
               <FormOtpInput v-model="code" :length="6" integerOnly class="justify-center" :error="codeError"/>
             </div>
-            <FormButton :loading="isLoading" class="w-full">Verify Email</FormButton>
+            <FormButton :loading="isLoading" loading-text="Verifying..." class="w-full">Verify Email</FormButton>
           </form>
 
           <div class="text-center">

@@ -147,6 +147,7 @@
             <FormButton
               type="submit"
               :loading="isSubmitting"
+              loading-text="Saving..."
               class="w-full"
             >
               Save Social Media

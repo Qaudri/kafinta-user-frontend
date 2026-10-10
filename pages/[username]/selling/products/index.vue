@@ -149,6 +149,7 @@
             @click="deleteProduct"
             class="bg-red-600 hover:bg-red-700 text-white" :flexdisplay="true"
             :loading="isDeleting"
+            loading-text="Deleting..."
           >
             <UiIconsDelete class="w-5 h-5" />
             Delete
@@ -169,7 +170,7 @@
         <hr class="w-full border-accent-200" />
         <div class="grid grid-cols-2 gap-4 w-full justify-center">
           <UiButtonsTertiary @clicked="pauseModalOpen = false" class="w-full text-center">Cancel</UiButtonsTertiary>
-          <FormButton @click="confirmPause" class="bg-yellow-500 hover:bg-yellow-600 text-white" :loading="pausingProductId === productToPause?.id">
+          <FormButton @click="confirmPause" class="bg-yellow-500 hover:bg-yellow-600 text-white" :loading="pausingProductId === productToPause?.id" loading-text="Pausing...">
             <UiIconsPause class="w-5 h-5" /> Pause
           </FormButton>
         </div>

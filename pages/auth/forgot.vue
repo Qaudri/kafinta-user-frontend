@@ -15,14 +15,14 @@
             class="w-full"
             :error="emailError || undefined"
           />
-          <FormButton :loading="loadingState">Send Reset Code</FormButton>
+          <FormButton :loading="loadingState" loading-text="Sending...">Send Reset Code</FormButton>
           <button type="button" class="text-sm text-primary hover:underline mt-2" @click="codeSent = true">Have a code already?</button>
         </form>
 
         <form v-else @submit.prevent="verify()" class="grid gap-4 mt-8">
           <UiTypographyP class="text-sm text-secondary text-center">Enter the 6-digit code sent to your email</UiTypographyP>
           <FormOtpInput v-model="code" :length="6" integerOnly class="justify-between" :error="codeError"/>
-          <FormButton :loading="loadingState">Verify Code</FormButton>
+          <FormButton :loading="loadingState" loading-text="Verifying...">Verify Code</FormButton>
           <button
             type="button"
             @click="code = ''"
@@ -60,7 +60,7 @@
             placeholder="Re-enter your new password"
             :error="confirmPasswordError || undefined"
           />
-          <FormButton :loading="loadingStatePassword">Update Password</FormButton>
+          <FormButton :loading="loadingStatePassword" loading-text="Updating...">Update Password</FormButton>
         </form>
       </div>
     </div>

@@ -48,7 +48,7 @@
             <UiIconsArrow class="w-4 h-4 -ml-1" />
             Go Back
           </UiButtonsTertiary>
-          <FormButton :loading="isLoading" class="px-8 w-1/2 justify-center">Save & Continue</FormButton>
+          <FormButton :loading="isLoading" loading-text="Saving..." class="px-8 w-1/2 justify-center">Save & Continue</FormButton>
         </div>
       </form>
     </div>
@@ -247,4 +247,3 @@ onMounted(async () => {
   isInitialLoad.value = false;
 })
 </script>
-

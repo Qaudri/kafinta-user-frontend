@@ -62,6 +62,7 @@
           <FormButton
             @click="saveImagesAndContinue"
             :loading="isLoading"
+            loading-text="Saving..."
             :disabled="isLoading || isUploading || imageSlots.every(slot => !slot.file && !slot.previewUrl)"
             class="px-8 w-1/2 justify-center"
           >

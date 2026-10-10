@@ -86,6 +86,7 @@
               <FormButton
                 type="submit"
                 :loading="isSubmitting"
+                loading-text="Creating..."
                 class="w-full"
               >
                 Create Profile

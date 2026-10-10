@@ -30,7 +30,7 @@
             label="Remember Me?"
           />
         </div>
-        <FormButton :loading="buttonLoading">Sign In</FormButton>
+        <FormButton :loading="buttonLoading" loading-text="Signing in...">Sign In</FormButton>
         <p class="text-sm text-secondary text-center">
           Not a member yet?
           <nuxt-link to="/auth/signup" class="duration-300 ease-in-out hover:text-primary">

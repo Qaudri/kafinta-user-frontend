@@ -119,6 +119,7 @@
         <FormButton
           class="col-span-2"
           :loading="isLoading"
+          loading-text="Saving..."
           :disabled="isLoading"
         >
           Save & Continue

@@ -35,7 +35,7 @@
                 {{ phoneError }}
               </div>
             </div>
-            <FormButton :loading="isLoading" class="w-full">Send Verification Code</FormButton>
+            <FormButton :loading="isLoading" loading-text="Sending..." class="w-full">Send Verification Code</FormButton>
           </form>
         </div>
 
@@ -45,7 +45,7 @@
             <div class="space-y-4">
               <FormOtpInput v-model="verificationCode" :length="6" integerOnly class="justify-center" :error="codeError"/>
             </div>
-            <FormButton :loading="isLoading" class="w-full">Verify Phone</FormButton>
+            <FormButton :loading="isLoading" loading-text="Verifying..." class="w-full">Verify Phone</FormButton>
           </form>
 
           <div class="text-center">

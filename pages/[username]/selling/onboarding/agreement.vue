@@ -122,6 +122,7 @@
           @click="acceptAgreement"
           :disabled="!agreementChecked || isSubmitting"
           :loading="isSubmitting"
+          loading-text="Accepting..."
           class="w-full"
         >
           Accept Agreement
