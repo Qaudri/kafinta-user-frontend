@@ -9,8 +9,9 @@
 
     <div class="flex items-center justify-center capitalize">
       <div v-if="loading"  >
-        <div class="justify-center flex">
+        <div class="justify-center flex items-center gap-2">
           <UiIconsLoading class="w-7"></UiIconsLoading>
+          <span>{{ loadingText }}</span>
         </div>
       </div>
       <div v-if="!loading" class="flex items-center gap-5">
