@@ -13,6 +13,8 @@
         v-for="provider in Object.keys(oauthProviders)" :key="provider"
         @clicked="handleOAuthLogin(provider)"
         :disabled="isLoading"
+        :loading="isLoading"
+        loading-text="Connecting..."
         :flexdisplay="true"
         :class="[
           isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
