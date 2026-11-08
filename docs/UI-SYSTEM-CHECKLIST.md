@@ -1,0 +1,143 @@
+# UI System Revamp Checklist
+
+This checklist tracks the UI revamp on the `ui-system-revamp` branch.
+
+The goal is to improve consistency without rewriting components that already
+work. Keep existing components when they provide useful behavior, and
+standardize their visual API before replacing them.
+
+## How to use this checklist
+
+- Check an item only after it has been implemented and verified.
+- Record important decisions in the relevant documentation.
+- Do not redesign every page before the shared primitives are stable.
+- Keep API integration work moving in parallel with this branch.
+- A model working on a feature page must not change shared tokens or primitives
+  without updating the component standards and checking for regressions.
+
+## 0. Branch and baseline
+
+- [x] Create the `ui-system-revamp` branch.
+- [ ] Confirm the current application builds before UI changes.
+- [ ] Record the baseline routes and key user flows.
+- [ ] Confirm current uncommitted changes are understood before editing shared files.
+- [ ] Create a screenshot or manual reference for the current UI.
+
+## 1. Design decisions
+
+- [ ] Choose the final brand palette and semantic color names.
+- [ ] Define the typography family, weights, sizes, and line heights.
+- [ ] Define the spacing scale and page gutter rules.
+- [ ] Define container widths and responsive breakpoints.
+- [ ] Define border radii and border colors.
+- [ ] Define the shadow/elevation scale.
+- [ ] Define motion durations, easing, and reduced-motion behavior.
+- [ ] Define the z-index layers for navigation, overlays, drawers, and modals.
+- [ ] Record all decisions in `docs/UI-COMPONENT-STANDARDS.md`.
+
+## 2. Theme and tokens
+
+- [ ] Replace page-specific color values with semantic theme tokens.
+- [ ] Remove new arbitrary color values from feature pages.
+- [ ] Normalize the Tailwind theme in `tailwind.config.js`.
+- [ ] Remove or migrate one-off global CSS values from `assets/css/main.css`.
+- [ ] Verify light, hover, focus, active, disabled, success, warning, and error states.
+- [ ] Verify sufficient color contrast for text and controls.
+
+## 3. Shared primitives
+
+- [ ] Audit existing components under `components/Ui/`.
+- [ ] Keep working primitives whose behavior is already correct.
+- [ ] Standardize `UiButton` variants and sizes.
+- [ ] Standardize `UiInput`, `UiSelect`, `UiTextarea`, and form field states.
+- [ ] Standardize `UiCard`, `UiBadge`, and status indicators.
+- [ ] Standardize `UiContainer` and page section spacing.
+- [ ] Standardize loading, skeleton, empty, alert, and error states.
+- [ ] Standardize modal, drawer, dropdown, and overlay behavior.
+- [ ] Verify keyboard focus and disabled behavior for every interactive primitive.
+- [ ] Add usage examples for primitives that have multiple variants.
+
+## 4. Icons
+
+- [ ] Add `lucide-vue-next` only after agreeing that the dependency is needed.
+- [ ] Create a controlled `UiIcon` wrapper and approved icon-name map.
+- [ ] Define icon sizes and default stroke width.
+- [ ] Define when an icon is decorative and when it needs an accessible label.
+- [ ] Keep brand/provider logos separate from interface icons.
+- [ ] Migrate existing icon usages incrementally.
+- [ ] Confirm there are no remaining imports from `components/Ui/Icons/`.
+- [ ] Remove the old icon directory only after the migration is verified.
+
+## 5. Application shell
+
+- [ ] Redesign and verify the desktop navigation.
+- [ ] Redesign and verify the mobile navigation.
+- [ ] Redesign and verify marketplace layout and page container behavior.
+- [ ] Redesign and verify dashboard layout and sidebar behavior.
+- [ ] Verify responsive behavior at mobile, tablet, and desktop widths.
+- [ ] Verify page-level loading and navigation transitions.
+
+## 6. Page migration
+
+### Marketplace
+
+- [ ] Home/marketplace landing page.
+- [ ] Product listing and filters.
+- [ ] Product detail.
+- [ ] Categories, subcategories, and locations.
+
+### Buying
+
+- [ ] Cart.
+- [ ] Checkout.
+- [ ] Order confirmation and payment states.
+- [ ] Empty cart and cart error states.
+- [ ] Verify server-authoritative totals and validation states.
+
+### Selling
+
+- [ ] Seller onboarding.
+- [ ] Product list.
+- [ ] Create product.
+- [ ] Edit product.
+- [ ] Product specifications and publishing.
+
+### Account and authentication
+
+- [ ] Login and OAuth.
+- [ ] Forgot password and verification.
+- [ ] Profile.
+- [ ] Settings.
+
+For every migrated page:
+
+- [ ] Use shared tokens and primitives.
+- [ ] Verify loading, empty, error, disabled, and success states.
+- [ ] Verify long text and large data sets.
+- [ ] Verify keyboard navigation and visible focus.
+- [ ] Verify mobile and desktop layouts.
+- [ ] Verify the page against real API response shapes when available.
+
+## 7. Quality and cleanup
+
+- [ ] Run the relevant build after shared-component changes.
+- [ ] Run a manual smoke test for authentication, marketplace, cart, and checkout.
+- [ ] Check for duplicated page-specific primitives.
+- [ ] Check for arbitrary spacing, colors, and undocumented exceptions.
+- [ ] Check for console warnings and broken asset requests.
+- [ ] Update related frontend documentation.
+- [ ] Review the branch diff before merging.
+
+## Recommended ownership
+
+Only one model should edit these shared surfaces at a time:
+
+- `tailwind.config.js`
+- `assets/css/main.css`
+- `components/Ui/`
+- the `UiIcon` registry
+- layouts and global navigation
+
+Feature work can be parallelized by page area after the shared primitive
+contract is stable. Each model should claim a page area, avoid editing another
+model's files, and check this document when completing work.
