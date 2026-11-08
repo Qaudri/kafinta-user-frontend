@@ -33,6 +33,7 @@ standardize their visual API before replacing them.
 - [ ] Define the shadow/elevation scale.
 - [ ] Define motion durations, easing, and reduced-motion behavior.
 - [ ] Define the z-index layers for navigation, overlays, drawers, and modals.
+- [ ] Decide the light, dark, and system theme behavior.
 - [ ] Record all decisions in `docs/UI-COMPONENT-STANDARDS.md`.
 
 ## 2. Theme and tokens
@@ -42,7 +43,14 @@ standardize their visual API before replacing them.
 - [ ] Normalize the Tailwind theme in `tailwind.config.js`.
 - [ ] Remove or migrate one-off global CSS values from `assets/css/main.css`.
 - [ ] Verify light, hover, focus, active, disabled, success, warning, and error states.
+- [ ] Define dark-theme values for all semantic surface, text, border, control,
+  and status tokens.
+- [ ] Ensure shared components do not depend on light-only hardcoded colors.
+- [ ] Verify brand color contrast in both themes.
 - [ ] Verify sufficient color contrast for text and controls.
+- [ ] Decide how system preference and manual theme overrides will be persisted.
+- [ ] Add the user-facing theme switch only after shared primitives are stable.
+- [ ] Verify there is no theme flash during Nuxt SSR and hydration.
 
 ## 3. Shared primitives
 
@@ -116,6 +124,7 @@ For every migrated page:
 - [ ] Verify long text and large data sets.
 - [ ] Verify keyboard navigation and visible focus.
 - [ ] Verify mobile and desktop layouts.
+- [ ] Verify light and dark themes, or record the remaining theme gap.
 - [ ] Verify the page against real API response shapes when available.
 
 ## 7. Quality and cleanup
@@ -124,6 +133,7 @@ For every migrated page:
 - [ ] Run a manual smoke test for authentication, marketplace, cart, and checkout.
 - [ ] Check for duplicated page-specific primitives.
 - [ ] Check for arbitrary spacing, colors, and undocumented exceptions.
+- [ ] Check all shared surfaces and overlays in both themes.
 - [ ] Check for console warnings and broken asset requests.
 - [ ] Update related frontend documentation.
 - [ ] Review the branch diff before merging.

@@ -7,6 +7,7 @@ Use this workflow when assigning the UI revamp to multiple models.
 - [ ] Assign one model as the shared-system owner.
 - [ ] Assign each other model a non-overlapping page area.
 - [ ] Ensure the shared-system owner is the only model editing tokens and primitives.
+- [ ] Assign theme-token and theme-state ownership before parallel page work.
 - [ ] Give every model the current branch name and the two UI standards documents.
 - [ ] Define the verification command for the assigned area.
 
@@ -18,6 +19,7 @@ The shared-system owner may edit:
 - `assets/css/main.css`
 - `components/Ui/`
 - icon dependency and icon registry
+- theme tokens and theme-state integration
 - global layouts and navigation
 
 The owner must check all consumers after changing a shared API and update the
@@ -30,6 +32,7 @@ They must:
 
 - use existing primitives
 - use semantic tokens
+- keep components ready for light and dark themes
 - avoid arbitrary colors and spacing
 - avoid creating duplicate primitives
 - avoid editing another owner's files
@@ -40,6 +43,7 @@ They must:
 ## Suggested workstreams
 
 - [ ] Shared tokens and primitives
+- [ ] Theme tokens and theme-state integration
 - [ ] Icon migration
 - [ ] Marketplace
 - [ ] Cart and checkout

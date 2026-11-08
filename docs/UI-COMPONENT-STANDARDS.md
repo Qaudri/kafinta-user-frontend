@@ -15,6 +15,8 @@ consistent before they are visually ambitious.
 5. Every interactive component must have keyboard, focus, disabled, and error
    behavior.
 6. Components must support real API states, not only the successful fixture.
+7. Shared components must be dark-mode-ready even while light mode remains the
+   primary implementation milestone.
 
 ## Existing components versus modules
 
@@ -56,6 +58,12 @@ Use these semantic roles instead of raw values:
 
 Components may use a role only for its intended meaning. For example, do not
 use `danger` as a decorative accent.
+
+Every surface, text, border, status, and control token must have an intentional
+light and dark value. Prefer semantic theme classes or CSS variables over
+hardcoded values such as `bg-white`, `text-black`, or `border-gray-200` in
+shared components. The existing brand gold may need a different shade or
+foreground color in dark mode to maintain contrast.
 
 ### Typography roles
 
@@ -104,6 +112,32 @@ Avoid arbitrary values such as `gap-[13px]` unless the exception is recorded.
 - Prefer opacity and transform transitions.
 - Respect `prefers-reduced-motion`.
 - Do not add decorative animation to every component.
+
+## Theme strategy
+
+The UI system should support light and dark themes without requiring a second
+set of page components. Build the token layer for both themes now, then expose
+the user-facing theme switch after the shared primitives and light theme are
+stable.
+
+Theme rules:
+
+- Treat `system`, `light`, and `dark` as the supported modes.
+- Default to the user's system preference unless the user has chosen an
+  override.
+- Keep theme state separate from component appearance.
+- Prevent a flash of the wrong theme during Nuxt SSR and hydration.
+- Persist a manual choice using the application's chosen cookie or storage
+  strategy.
+- Verify cards, forms, navigation, drawers, modals, dropdowns, alerts, toasts,
+  skeletons, and overlays in both themes.
+- Do not use shadows as the only way to distinguish surfaces in dark mode.
+- Do not solve dark mode by adding `dark:` classes independently on every page
+  when a semantic token can express the role.
+
+Dark mode is a readiness requirement during component work, not a reason to
+delay API integration. The first implementation may prioritize light mode, but
+new shared components must not make dark mode structurally difficult.
 
 ## Component API rules
 
@@ -189,6 +223,8 @@ Before a model edits a feature page:
 - [ ] Avoid changing shared tokens unless explicitly assigned.
 - [ ] Avoid direct imports from the legacy icon directory.
 - [ ] Cover loading, empty, error, disabled, and success states.
+- [ ] Use theme tokens and verify the component does not assume a light-only
+  background, border, shadow, or text color.
 - [ ] Run the relevant verification command.
 - [ ] Update the UI checklist with completed work.
 
@@ -196,6 +232,7 @@ Before merging shared-component work:
 
 - [ ] Verify all known consumers.
 - [ ] Check responsive behavior.
+- [ ] Check light and dark theme behavior or document the remaining theme gap.
 - [ ] Check keyboard and screen-reader behavior.
 - [ ] Check for console warnings.
 - [ ] Run the application build.
