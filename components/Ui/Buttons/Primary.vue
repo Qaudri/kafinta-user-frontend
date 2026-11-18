@@ -1,7 +1,7 @@
 <template>
   <NuxtLink :to="url" v-if="url"
     :class="linkClasses"
-    class="py-2 px-5 text-white font-medium text-base 2xl:text-lg justify-center rounded-md active:bg-primary outline-none"
+    class="min-h-10 py-2 px-5 text-brand-foreground font-medium text-sm 2xl:text-base justify-center rounded-ui bg-brand outline-none focus-visible:ring-2 focus-visible:ring-brand"
     :style="(loading || disabled) ? '' : 'transition: background-color 500ms ease-in-out, opacity 500ms ease-in-out;'"
     :disabled="loading || disabled"
   >
@@ -10,7 +10,7 @@
   <button v-else
     @click="handleClick"
     :class="buttonClasses"
-    class="py-2 px-5 text-white font-medium text-base 2xl:text-lg justify-center rounded-md active:bg-primary outline-none"
+    class="min-h-10 py-2 px-5 text-brand-foreground font-medium text-sm 2xl:text-base justify-center rounded-ui bg-brand outline-none focus-visible:ring-2 focus-visible:ring-brand"
     :style="(loading || disabled) ? '' : 'transition: background-color 500ms ease-in-out, opacity 500ms ease-in-out;'"
     :disabled="loading || disabled"
   >
@@ -73,14 +73,14 @@ export default {
         return [
           this.baseClasses,
           // Disabled/loading state - no transitions, no hover effects
-          this.loading ? 'bg-primary cursor-wait' : 'bg-accent-300 text-accent-500 cursor-not-allowed'
+          this.loading ? 'bg-brand cursor-wait' : 'bg-surface-muted text-content-muted cursor-not-allowed'
         ].filter(Boolean).join(' ')
       }
 
       return [
         this.baseClasses,
         // Normal state with hover effects
-        this.standout ? 'bg-primary hover:bg-opacity-80 focus:bg-opacity-80' : 'bg-secondary hover:bg-primary focus:bg-primary'
+        this.standout ? 'bg-brand hover:brightness-95 focus:brightness-95' : 'bg-secondary hover:bg-brand focus:bg-brand'
       ].filter(Boolean).join(' ')
     },
 
@@ -89,14 +89,14 @@ export default {
         return [
           this.baseClasses,
           // Disabled/loading state - no transitions, no hover effects
-          this.loading ? 'bg-primary cursor-wait' : 'bg-accent-300 text-accent-500 cursor-not-allowed pointer-events-none'
+          this.loading ? 'bg-brand cursor-wait' : 'bg-surface-muted text-content-muted cursor-not-allowed pointer-events-none'
         ].filter(Boolean).join(' ')
       }
 
       return [
         this.baseClasses,
         // Normal state with hover effects
-        this.standout ? 'bg-primary hover:bg-opacity-80 focus:bg-opacity-80' : 'bg-secondary hover:bg-primary focus:bg-primary'
+        this.standout ? 'bg-brand hover:brightness-95 focus:brightness-95' : 'bg-secondary hover:bg-brand focus:bg-brand'
       ].filter(Boolean).join(' ')
     }
   }

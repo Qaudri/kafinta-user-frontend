@@ -1,7 +1,7 @@
 <template>
   <NuxtLink v-if="url" :to="url"
     :class="linkClasses"
-    class="font-medium text-sm xl:text-base 2xl:text-lg select-none outline-none"
+    class="min-h-10 px-4 rounded-ui border border-ui-border bg-surface text-content font-medium text-sm xl:text-base select-none outline-none focus-visible:ring-2 focus-visible:ring-brand"
     :style="isInactive ? '' : 'transition: color 500ms ease-in-out, border-color 500ms ease-in-out;'"
   >
     <span v-if="loading" class="inline-flex items-center gap-2">
@@ -13,7 +13,7 @@
   <button v-else
     @click="handleClick"
     :class="buttonClasses"
-    class="font-medium text-sm xl:text-base 2xl:text-lg select-none outline-none"
+    class="min-h-10 px-4 rounded-ui border border-ui-border bg-surface text-content font-medium text-sm xl:text-base select-none outline-none focus-visible:ring-2 focus-visible:ring-brand"
     :style="isInactive ? '' : 'transition: color 500ms ease-in-out, border-color 500ms ease-in-out;'"
     :disabled="isInactive"
   >
@@ -60,13 +60,13 @@ const buttonClasses = computed(() => {
   if (isInactive.value) {
     return [
       // Disabled state - no transitions, no hover effects
-      props.loading ? 'text-primary border-b border-transparent cursor-wait' : 'text-accent-400 border-b border-transparent cursor-not-allowed'
+      props.loading ? 'text-brand border-ui-border cursor-wait' : 'text-content-muted border-ui-border cursor-not-allowed'
     ].join(' ')
   }
 
   return [
     // Normal state with hover effects
-    'text-secondary hover:text-primary border-b border-transparent hover:border-primary'
+    'text-content hover:text-brand border-ui-border hover:border-brand'
   ].join(' ')
 })
 
@@ -74,13 +74,13 @@ const linkClasses = computed(() => {
   if (isInactive.value) {
     return [
       // Disabled state - no transitions, no hover effects
-      props.loading ? 'text-primary border-b border-transparent cursor-wait pointer-events-none' : 'text-accent-400 border-b border-transparent cursor-not-allowed pointer-events-none'
+      props.loading ? 'text-brand border-ui-border cursor-wait pointer-events-none' : 'text-content-muted border-ui-border cursor-not-allowed pointer-events-none'
     ].join(' ')
   }
 
   return [
     // Normal state with hover effects
-    'text-secondary hover:text-primary border-b border-transparent hover:border-primary'
+    'text-content hover:text-brand border-ui-border hover:border-brand'
   ].join(' ')
 })
 </script>

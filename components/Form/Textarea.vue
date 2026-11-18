@@ -12,7 +12,7 @@
       @focus="!disabled && handleFocus()"
       @blur="!disabled && handleBlur()"
       :class="textareaClasses"
-      class="w-full py-3 px-4 border text-sm outline-none ring-0 focus:outline-none rounded-md bg-white peer placeholder-transparent resize-y"
+      class="w-full py-3 px-4 border text-sm outline-none ring-0 focus:outline-none rounded-ui bg-surface text-content peer placeholder-transparent resize-y"
       :style="disabled ? '' : 'transition: border-color 300ms ease-out, color 300ms ease-out;'"
       :placeholder="label"
     ></textarea>
@@ -78,7 +78,7 @@ export default {
       if (this.disabled) {
         return [
           // Disabled state - no transitions, no hover effects
-          'border-accent-200 bg-accent-50 text-accent-400 cursor-not-allowed',
+          'border-ui-border bg-surface-muted text-content-muted cursor-not-allowed',
           this.centerText ? 'text-center' : '',
           this.extraClass || ''
         ].filter(Boolean).join(' ')
@@ -86,20 +86,20 @@ export default {
 
       return [
         // Base styling
-        'border-accent-200',
+        'border-ui-border',
 
         // Focus states
-        'focus:border-primary focus:border-opacity-100 focus:text-secondary',
-        'active:border-primary active:border-opacity-100 active:text-secondary',
+        'focus:border-brand focus:text-content',
+        'active:border-brand active:text-content',
 
         // Error states
-        this.hasError ? 'border-red-600 focus:border-red-600 active:border-red-600' : '',
+        this.hasError ? 'border-status-danger focus:border-status-danger active:border-status-danger' : '',
 
         // Text alignment
         this.centerText ? 'text-center' : '',
 
         // Default text color
-        'text-secondary',
+        'text-content',
 
         // Extra classes
         this.extraClass || ''
@@ -114,11 +114,11 @@ export default {
         'text-sm',
 
         // Floating state
-        isFloating ? '-top-2 text-xs bg-white px-1' : 'top-3',
+        isFloating ? '-top-2 text-xs bg-surface px-1' : 'top-3',
 
         // Color states
-        this.hasError ? 'text-red-600' :
-        this.isFocused ? 'text-primary' : 'text-secondary',
+        this.hasError ? 'text-status-danger' :
+        this.isFocused ? 'text-brand' : 'text-content',
 
         // Opacity
         this.disabled ? 'opacity-50' : ''

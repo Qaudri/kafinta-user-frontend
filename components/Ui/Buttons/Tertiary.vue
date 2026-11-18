@@ -2,7 +2,7 @@
   <NuxtLink v-if="url"
     :to="url"
     :class="linkClasses"
-    class="py-2 px-5 font-medium text-sm lg:text-base 2xl:text-lg justify-center rounded-md border outline-none"
+    class="min-h-10 py-2 px-4 font-medium text-sm lg:text-base justify-center rounded-ui border border-transparent text-content outline-none focus-visible:ring-2 focus-visible:ring-brand"
     :style="isInactive ? '' : 'transition: color 500ms ease-in-out, border-color 500ms ease-in-out;'"
   >
     <span v-if="loading" class="inline-flex items-center gap-2">
@@ -14,7 +14,7 @@
   <button v-else
     @click="handleClick"
     :class="buttonClasses"
-    class="py-2 px-5 font-medium text-sm lg:text-base 2xl:text-lg justify-center rounded-md border outline-none"
+    class="min-h-10 py-2 px-4 font-medium text-sm lg:text-base justify-center rounded-ui border border-transparent text-content outline-none focus-visible:ring-2 focus-visible:ring-brand"
     :style="isInactive ? '' : 'transition: color 500ms ease-in-out, border-color 500ms ease-in-out;'"
     :disabled="isInactive"
   >
@@ -76,14 +76,14 @@ export default {
         return [
           this.baseClasses,
           // Disabled state - no transitions, no hover effects
-          this.loading ? 'text-primary border-accent-200 cursor-wait' : 'text-accent-400 border-accent-200 cursor-not-allowed'
+          this.loading ? 'text-brand border-ui-border cursor-wait' : 'text-content-muted border-ui-border cursor-not-allowed'
         ].filter(Boolean).join(' ')
       }
 
       return [
         this.baseClasses,
         // Normal state with hover effects
-        'text-secondary border-secondary hover:text-primary hover:border-primary focus:border-primary focus:text-primary active:text-secondary'
+        'text-content border-ui-border hover:text-brand hover:border-brand focus:border-brand focus:text-brand active:text-content'
       ].filter(Boolean).join(' ')
     },
 
@@ -92,14 +92,14 @@ export default {
         return [
           this.baseClasses,
           // Disabled state - no transitions, no hover effects
-          this.loading ? 'text-primary border-accent-200 cursor-wait pointer-events-none' : 'text-accent-400 border-accent-200 cursor-not-allowed pointer-events-none'
+          this.loading ? 'text-brand border-ui-border cursor-wait pointer-events-none' : 'text-content-muted border-ui-border cursor-not-allowed pointer-events-none'
         ].filter(Boolean).join(' ')
       }
 
       return [
         this.baseClasses,
         // Normal state with hover effects
-        'text-secondary border-secondary hover:text-primary hover:border-primary focus:border-primary focus:text-primary active:text-secondary'
+        'text-content border-ui-border hover:text-brand hover:border-brand focus:border-brand focus:text-brand active:text-content'
       ].filter(Boolean).join(' ')
     }
   }

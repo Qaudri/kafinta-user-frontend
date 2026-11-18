@@ -10,7 +10,7 @@
       @focus="!disabled && handleFocus()"
       @blur="!disabled && handleBlur($event)"
       :class="triggerClasses"
-      class="w-full py-3 px-4 pr-10 border text-sm outline-none ring-0 focus:outline-none rounded-md bg-white"
+      class="w-full py-3 px-4 pr-10 border text-sm outline-none ring-0 focus:outline-none rounded-ui bg-surface text-content"
       :style="disabled ? '' : 'transition: border-color 300ms ease-out, color 300ms ease-out;'"
       role="combobox"
       :aria-expanded="isOpen"
@@ -54,7 +54,7 @@
     <div
       v-if="isOpen"
       ref="dropdown"
-      class="absolute z-50 w-full mt-1 bg-white border border-accent-200 rounded-md shadow-lg max-h-60 overflow-auto"
+      class="absolute z-50 w-full mt-1 bg-surface border border-ui-border rounded-ui shadow-ui-elevated max-h-60 overflow-auto"
       role="listbox"
       :aria-labelledby="`${selectId}-label`"
     >
@@ -149,7 +149,7 @@ export default {
       if (this.disabled) {
         return [
           // Disabled state - no transitions, no hover effects
-          'border-accent-200 bg-accent-50 text-accent-400 cursor-not-allowed',
+          'border-ui-border bg-surface-muted text-content-muted cursor-not-allowed',
           this.centerText ? 'text-center' : '',
           this.extraClass || ''
         ].filter(Boolean).join(' ')
@@ -157,22 +157,22 @@ export default {
 
       return [
         // Base styling
-        'border-accent-200 cursor-pointer',
+        'border-ui-border cursor-pointer',
 
         // Focus states
-        'focus:border-primary focus:border-opacity-100 focus:text-secondary',
+        'focus:border-brand focus:text-content',
 
         // Open state
-        this.isOpen ? 'border-primary border-opacity-100' : '',
+        this.isOpen ? 'border-brand' : '',
 
         // Error states
-        this.hasError ? 'border-red-600 focus:border-red-600' : '',
+        this.hasError ? 'border-status-danger focus:border-status-danger' : '',
 
         // Text alignment
         this.centerText ? 'text-center' : '',
 
         // Default text color
-        'text-secondary',
+        'text-content',
 
         // Extra classes
         this.extraClass || ''
@@ -187,11 +187,11 @@ export default {
         'text-sm',
 
         // Floating state
-        isFloating ? '-top-2 text-xs bg-white px-1' : 'top-3',
+        isFloating ? '-top-2 text-xs bg-surface px-1' : 'top-3',
 
         // Color states
-        this.hasError ? 'text-red-600' :
-        (this.isFocused || this.isOpen) ? 'text-primary' : 'text-secondary',
+        this.hasError ? 'text-status-danger' :
+        (this.isFocused || this.isOpen) ? 'text-brand' : 'text-content',
 
         // Opacity
         this.disabled ? 'opacity-50' : ''
@@ -313,13 +313,13 @@ export default {
     optionClasses(option, index) {
       return [
         // Hover state
-        'hover:bg-accent-100',
+        'hover:bg-surface-muted',
 
         // Selected state
-        this.isSelected(option) ? 'bg-primary bg-opacity-10 text-primary' : 'text-secondary',
+        this.isSelected(option) ? 'bg-brand/10 text-brand' : 'text-content',
 
         // Highlighted state (keyboard navigation)
-        index === this.highlightedIndex ? 'bg-accent-200' : ''
+        index === this.highlightedIndex ? 'bg-surface-muted' : ''
       ].filter(Boolean).join(' ')
     },
 

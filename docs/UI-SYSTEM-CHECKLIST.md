@@ -58,8 +58,8 @@ standardize their visual API before replacing them.
 
 - [ ] Audit existing components under `components/Ui/`.
 - [ ] Keep working primitives whose behavior is already correct.
-- [ ] Standardize `UiButton` variants and sizes.
-- [ ] Standardize `UiInput`, `UiSelect`, `UiTextarea`, and form field states.
+- [x] Standardize `UiButton` variants and sizes.
+- [x] Migrate existing form controls to semantic input, select, and textarea states.
 - [ ] Standardize `UiCard`, `UiBadge`, and status indicators.
 - [ ] Standardize `UiContainer` and page section spacing.
 - [ ] Standardize loading, skeleton, empty, alert, and error states.
