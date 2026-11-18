@@ -1,8 +1,9 @@
 <template>
-  <div :class="menu_revealed ? 'translate-x-0' : '-translate-x-full'" class="z-100 w-full overflow-y-scroll fixed h-screen left-0 top-[67px] duration-150 ease-in-out bg-white md:hidden px-6 py-5">
+  <div :class="menu_revealed ? 'translate-x-0' : '-translate-x-full'" class="z-100 w-full overflow-y-scroll fixed h-screen left-0 top-[67px] duration-150 ease-in-out bg-surface md:hidden px-6 py-5">
     <div class="py-3">
       <!-- Unauthenticated User Menu -->
       <ul v-if="!signedIn" class="flex flex-col gap-3">
+        <li><UiThemeToggle /></li>
         <li v-if="showMarketplaceLink">
           <UiButtonsSecondary :url="{path: '/marketplace/'}">Marketplace</UiButtonsSecondary>
         </li>
@@ -25,6 +26,7 @@
 
       <!-- Authenticated User Menu -->
       <ul v-if="signedIn" class="flex flex-col gap-3">
+        <li><UiThemeToggle /></li>
         <!-- Role switching -->
         <li v-if="isSeller && showRoleSwitch">
           <UiButtonsTertiary @clicked="$router.push({name: 'username-selling-dashboard', params: {username}})" class="w-full text-left">Switch to Selling</UiButtonsTertiary>

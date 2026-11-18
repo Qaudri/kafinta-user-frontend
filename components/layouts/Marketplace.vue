@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white">
+  <div class="bg-surface text-content">
     <NavigationNavBar
       :keep_button_hovered="search_button_hovered"
       @toggleSearchBox="toggleSearch()"

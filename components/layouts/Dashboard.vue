@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full select-none">
+  <div class="w-full select-none bg-surface text-content">
     <!-- Seller Mode: Dashboard Navbar -->
     <NavigationDashboardNavBar
       v-if="actualMode === 'seller'"

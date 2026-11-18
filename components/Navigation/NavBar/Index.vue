@@ -1,5 +1,5 @@
 <template>
-  <nav class="fixed z-100 w-full top-0 left-0 border-b border-accent-200 bg-white">
+  <nav class="fixed z-100 w-full top-0 left-0 border-b border-ui-border bg-surface">
     <div class="max-w-7xl 2xl:max-w-8xl mx-auto px-4 sm:px-6 flex items-center justify-between py-4">
       <!-- Logo -->
       <div class="w-28 md:w-36 flex-shrink-0">
@@ -27,6 +27,7 @@
       <div class="hidden md:flex flex-shrink-0">
         <!-- Authenticated User Menu -->
         <ul v-if="isAuthenticated" class="flex gap-2 md:gap-3 lg:gap-5 items-center">
+          <li><UiThemeToggle compact /></li>
           <li v-if="showMarketplaceLink">
             <UiButtonsSecondary :url="{path: '/marketplace/'}" class="text-sm whitespace-nowrap">Marketplace</UiButtonsSecondary>
           </li>
@@ -65,6 +66,7 @@
 
         <!-- Unauthenticated User Menu -->
         <ul v-else class="flex gap-2 md:gap-3 lg:gap-5 items-center">
+          <li><UiThemeToggle compact /></li>
           <li v-if="showMarketplaceLink">
             <UiButtonsSecondary :url="{path: '/marketplace/'}" class="text-sm whitespace-nowrap">Marketplace</UiButtonsSecondary>
           </li>

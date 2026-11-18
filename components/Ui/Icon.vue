@@ -23,6 +23,8 @@ import {
   Menu,
   MessageSquare,
   MoreHorizontal,
+  Monitor,
+  Moon,
   Pencil,
   RefreshCw,
   Search,
@@ -32,6 +34,7 @@ import {
   Trash2,
   User,
   X,
+  Sun,
   type LucideIcon
 } from '@lucide/vue'
 
@@ -66,7 +69,10 @@ const iconMap = {
   star: Star,
   delete: Trash2,
   profile: User,
-  close: X
+  close: X,
+  moon: Moon,
+  sun: Sun,
+  system: Monitor
 } satisfies Record<string, LucideIcon>
 
 export type UiIconName = keyof typeof iconMap
