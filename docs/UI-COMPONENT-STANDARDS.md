@@ -108,6 +108,9 @@ Avoid arbitrary values such as `gap-[13px]` unless the exception is recorded.
 - Use a small radius scale: `sm`, `md`, `lg`, and `full`.
 - Use `full` only for pills, avatars, and circular controls.
 - Use three elevation levels: none, subtle, and elevated.
+- Keep the default visual language flat: buttons, controls, and cards should
+  not use shadows unless a component explicitly needs elevation to communicate
+  layering. Use borders, surface tokens, and spacing for hierarchy instead.
 - Use motion durations of approximately 150ms, 200ms, and 300ms.
 - Prefer opacity and transform transitions.
 - Respect `prefers-reduced-motion`.

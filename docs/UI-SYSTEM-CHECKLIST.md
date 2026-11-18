@@ -52,6 +52,8 @@ standardize their visual API before replacing them.
 - [ ] Decide how system preference and manual theme overrides will be persisted.
 - [x] Add a theme preference control to Account Settings.
 - [x] Remove theme controls from primary navigation.
+- [x] Add an icon-only appearance selector with an accessible label to the far
+      right of the public footer utility row.
 - [x] Add an SSR theme bootstrap to avoid a stored-theme flash.
 
 ## 3. Shared primitives

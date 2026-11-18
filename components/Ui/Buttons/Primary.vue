@@ -1,7 +1,7 @@
 <template>
   <NuxtLink :to="url" v-if="url"
     :class="linkClasses"
-    class="min-h-10 py-2 px-5 text-brand-foreground font-medium text-sm 2xl:text-base justify-center rounded-ui bg-brand outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    class="min-h-11 py-3 px-5 font-medium text-sm 2xl:text-base justify-center rounded-ui outline-none focus-visible:ring-2 focus-visible:ring-brand"
     :style="(loading || disabled) ? '' : 'transition: background-color 500ms ease-in-out, opacity 500ms ease-in-out;'"
     :disabled="loading || disabled"
   >
@@ -10,7 +10,7 @@
   <button v-else
     @click="handleClick"
     :class="buttonClasses"
-    class="min-h-10 py-2 px-5 text-brand-foreground font-medium text-sm 2xl:text-base justify-center rounded-ui bg-brand outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    class="min-h-11 py-3 px-5 font-medium text-sm 2xl:text-base justify-center rounded-ui outline-none focus-visible:ring-2 focus-visible:ring-brand"
     :style="(loading || disabled) ? '' : 'transition: background-color 500ms ease-in-out, opacity 500ms ease-in-out;'"
     :disabled="loading || disabled"
   >
@@ -31,6 +31,11 @@
 <script>
 export default {
   props: {
+    variant: {
+      default: 'primary',
+      type: String,
+      validator: (value) => ['primary', 'secondary', 'danger', 'ghost'].includes(value)
+    },
     flexdisplay: {
       default: false,
       type: Boolean
@@ -77,10 +82,16 @@ export default {
         ].filter(Boolean).join(' ')
       }
 
+      const variants = {
+        primary: this.standout ? 'bg-brand text-brand-foreground hover:brightness-95 focus:brightness-95' : 'bg-secondary text-white hover:bg-brand focus:bg-brand',
+        secondary: 'bg-transparent text-content border border-ui-border hover:border-brand hover:text-brand',
+        danger: 'bg-status-danger text-white hover:brightness-95',
+        ghost: 'bg-transparent text-content hover:bg-surface-muted'
+      }
+
       return [
         this.baseClasses,
-        // Normal state with hover effects
-        this.standout ? 'bg-brand hover:brightness-95 focus:brightness-95' : 'bg-secondary hover:bg-brand focus:bg-brand'
+        variants[this.variant] || variants.primary
       ].filter(Boolean).join(' ')
     },
 
@@ -95,8 +106,12 @@ export default {
 
       return [
         this.baseClasses,
-        // Normal state with hover effects
-        this.standout ? 'bg-brand hover:brightness-95 focus:brightness-95' : 'bg-secondary hover:bg-brand focus:bg-brand'
+        (this.variant ? ({
+          primary: this.standout ? 'bg-brand text-brand-foreground hover:brightness-95 focus:brightness-95' : 'bg-secondary text-white hover:bg-brand focus:bg-brand',
+          secondary: 'bg-transparent text-content border border-ui-border hover:border-brand hover:text-brand',
+          danger: 'bg-status-danger text-white hover:brightness-95',
+          ghost: 'bg-transparent text-content hover:bg-surface-muted'
+        })[this.variant] : '') || 'bg-secondary text-white hover:bg-brand focus:bg-brand'
       ].filter(Boolean).join(' ')
     }
   }

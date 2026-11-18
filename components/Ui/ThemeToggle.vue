@@ -3,32 +3,30 @@ import { useTheme, type ThemePreference } from '~/composables/useTheme'
 
 const { preference, setPreference } = useTheme()
 
-const options: Array<{
-  value: ThemePreference
-  label: string
-  icon: 'system' | 'sun' | 'moon'
-}> = [
-  { value: 'system', label: 'System', icon: 'system' },
-  { value: 'light', label: 'Light', icon: 'sun' },
-  { value: 'dark', label: 'Dark', icon: 'moon' }
-]
+const icons: Record<ThemePreference, 'system' | 'sun' | 'moon'> = {
+  system: 'system',
+  light: 'sun',
+  dark: 'moon'
+}
+
+function cycleTheme() {
+  const next: Record<ThemePreference, ThemePreference> = {
+    system: 'light',
+    light: 'dark',
+    dark: 'system'
+  }
+  setPreference(next[preference.value])
+}
 </script>
 
 <template>
-  <fieldset class="grid gap-2 sm:grid-cols-3" aria-label="Theme preference">
-    <button
-      v-for="option in options"
-      :key="option.value"
-      type="button"
-      class="flex min-h-11 items-center justify-center gap-2 rounded-ui border px-4 py-2 text-sm font-medium transition-colors duration-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      :class="preference === option.value
-        ? 'border-brand bg-brand text-brand-foreground'
-        : 'border-ui-border bg-surface text-content hover:bg-surface-muted'"
-      :aria-pressed="preference === option.value"
-      @click="setPreference(option.value)"
-    >
-      <UiIcon :name="option.icon" size="sm" />
-      <span>{{ option.label }}</span>
-    </button>
-  </fieldset>
+  <button
+    type="button"
+    class="inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface p-0 text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    :aria-label="`Theme: ${preference}. Activate to use the next theme.`"
+    :title="`Theme: ${preference}`"
+    @click="cycleTheme"
+  >
+    <UiIcon :name="icons[preference]" size="sm" />
+  </button>
 </template>

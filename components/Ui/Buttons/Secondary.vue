@@ -1,7 +1,7 @@
 <template>
   <NuxtLink v-if="url" :to="url"
     :class="linkClasses"
-    class="min-h-10 px-4 rounded-ui border border-ui-border bg-surface text-content font-medium text-sm xl:text-base select-none outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    class="min-h-10 py-2 px-4 rounded-ui font-medium text-sm xl:text-base select-none outline-none focus-visible:ring-2 focus-visible:ring-brand"
     :style="isInactive ? '' : 'transition: color 500ms ease-in-out, border-color 500ms ease-in-out;'"
   >
     <span v-if="loading" class="inline-flex items-center gap-2">
@@ -13,7 +13,7 @@
   <button v-else
     @click="handleClick"
     :class="buttonClasses"
-    class="min-h-10 px-4 rounded-ui border border-ui-border bg-surface text-content font-medium text-sm xl:text-base select-none outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    class="min-h-10 py-2 px-4 rounded-ui font-medium text-sm xl:text-base select-none outline-none focus-visible:ring-2 focus-visible:ring-brand"
     :style="isInactive ? '' : 'transition: color 500ms ease-in-out, border-color 500ms ease-in-out;'"
     :disabled="isInactive"
   >
@@ -28,6 +28,11 @@
 import { computed } from 'vue'
 
 const props = defineProps({
+  variant: {
+    type: String,
+    default: 'outline',
+    validator: (value) => ['outline', 'ghost', 'plain'].includes(value)
+  },
   url: {
     type: Object,
     default: null
@@ -64,9 +69,15 @@ const buttonClasses = computed(() => {
     ].join(' ')
   }
 
+  const variants = {
+    outline: 'text-content border border-ui-border bg-transparent hover:text-brand hover:border-brand',
+    ghost: 'text-content border border-transparent bg-surface-muted hover:text-brand',
+    plain: 'text-content border border-transparent bg-transparent hover:text-brand'
+  }
+
   return [
     // Normal state with hover effects
-    'text-content hover:text-brand border-ui-border hover:border-brand'
+    variants[props.variant] || variants.outline
   ].join(' ')
 })
 
@@ -78,9 +89,15 @@ const linkClasses = computed(() => {
     ].join(' ')
   }
 
+  const variants = {
+    outline: 'text-content border border-ui-border bg-transparent hover:text-brand hover:border-brand',
+    ghost: 'text-content border border-transparent bg-surface-muted hover:text-brand',
+    plain: 'text-content border border-transparent bg-transparent hover:text-brand'
+  }
+
   return [
     // Normal state with hover effects
-    'text-content hover:text-brand border-ui-border hover:border-brand'
+    variants[props.variant] || variants.outline
   ].join(' ')
 })
 </script>

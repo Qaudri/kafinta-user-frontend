@@ -16,7 +16,7 @@
 
             <div class="flex gap-5 mt-5 items-center">
               <UiButtonsPrimary :url="{name: 'marketplace'}">Explore Our Store</UiButtonsPrimary>
-              <UiButtonsSecondary class="hidden md:block">Hire Artisans</UiButtonsSecondary>
+              <UiButton variant="hero" class="hidden md:inline-flex">Hire Artisans</UiButton>
             </div>
           </div>
 
