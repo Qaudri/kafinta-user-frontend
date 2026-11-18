@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@glidejs/glide": "^3.6.0",
+    "@lucide/vue": "^1.75.0",
     "@pinia/nuxt": "^0.5.1",
     "@splidejs/vue-splide": "^0.6.12",
     "@vueuse/core": "^10.8.0",

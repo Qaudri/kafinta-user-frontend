@@ -1,7 +1,49 @@
+:root {
+  --color-brand: 201 177 79;
+  --color-brand-foreground: 255 255 255;
+  --color-surface: 255 255 255;
+  --color-surface-muted: 242 242 242;
+  --color-surface-subtle: 250 250 250;
+  --color-text: 51 51 51;
+  --color-text-muted: 102 102 102;
+  --color-text-inverted: 255 255 255;
+  --color-border: 229 229 229;
+  --color-border-strong: 204 204 204;
+  --color-success: 22 163 74;
+  --color-warning: 180 83 9;
+  --color-danger: 220 38 38;
+  --color-info: 37 99 235;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-subtle: 0 1px 3px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-elevated: 0 12px 30px rgb(0 0 0 / 0.14);
+}
+
+.dark {
+  --color-brand: 201 177 79;
+  --color-brand-foreground: 26 26 26;
+  --color-surface: 26 26 26;
+  --color-surface-muted: 51 51 51;
+  --color-surface-subtle: 38 38 38;
+  --color-text: 245 245 245;
+  --color-text-muted: 180 180 180;
+  --color-text-inverted: 26 26 26;
+  --color-border: 64 64 64;
+  --color-border-strong: 82 82 82;
+  --color-success: 74 222 128;
+  --color-warning: 251 146 60;
+  --color-danger: 248 113 113;
+  --color-info: 96 165 250;
+  --shadow-subtle: 0 1px 3px rgb(0 0 0 / 0.24);
+  --shadow-elevated: 0 16px 36px rgb(0 0 0 / 0.38);
+}
+
 body {
   margin: 0;
   padding: 0;
-  background-color: white;
+  background-color: rgb(var(--color-surface));
+  color: rgb(var(--color-text));
 }
 
 *{

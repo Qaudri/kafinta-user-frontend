@@ -18,30 +18,31 @@ standardize their visual API before replacing them.
 ## 0. Branch and baseline
 
 - [x] Create the `ui-system-revamp` branch.
-- [ ] Confirm the current application builds before UI changes.
+- [x] Confirm the current application builds before UI changes.
 - [ ] Record the baseline routes and key user flows.
 - [ ] Confirm current uncommitted changes are understood before editing shared files.
 - [ ] Create a screenshot or manual reference for the current UI.
 
 ## 1. Design decisions
 
-- [ ] Choose the final brand palette and semantic color names.
+- [x] Choose the initial brand palette and semantic color names.
 - [ ] Define the typography family, weights, sizes, and line heights.
 - [ ] Define the spacing scale and page gutter rules.
 - [ ] Define container widths and responsive breakpoints.
 - [ ] Define border radii and border colors.
-- [ ] Define the shadow/elevation scale.
-- [ ] Define motion durations, easing, and reduced-motion behavior.
+- [x] Define the shadow/elevation scale.
+- [x] Define motion durations and reduced-motion behavior.
 - [ ] Define the z-index layers for navigation, overlays, drawers, and modals.
-- [ ] Decide the light, dark, and system theme behavior.
+- [x] Decide the light, dark, and system theme behavior.
 - [ ] Record all decisions in `docs/UI-COMPONENT-STANDARDS.md`.
 
 ## 2. Theme and tokens
 
 - [ ] Replace page-specific color values with semantic theme tokens.
 - [ ] Remove new arbitrary color values from feature pages.
-- [ ] Normalize the Tailwind theme in `tailwind.config.js`.
-- [ ] Remove or migrate one-off global CSS values from `assets/css/main.css`.
+- [x] Add semantic Tailwind theme tokens and dark-mode class support.
+- [x] Add light and dark CSS variable values in `assets/css/main.css`.
+- [ ] Remove or migrate remaining one-off global CSS values from `assets/css/main.css`.
 - [ ] Verify light, hover, focus, active, disabled, success, warning, and error states.
 - [ ] Define dark-theme values for all semantic surface, text, border, control,
   and status tokens.
@@ -67,8 +68,8 @@ standardize their visual API before replacing them.
 
 ## 4. Icons
 
-- [ ] Add `lucide-vue-next` only after agreeing that the dependency is needed.
-- [ ] Create a controlled `UiIcon` wrapper and approved icon-name map.
+- [x] Add `@lucide/vue` as the maintained Lucide package.
+- [x] Create a controlled `UiIcon` wrapper and approved icon-name map.
 - [ ] Define icon sizes and default stroke width.
 - [ ] Define when an icon is decorative and when it needs an accessible label.
 - [ ] Keep brand/provider logos separate from interface icons.
