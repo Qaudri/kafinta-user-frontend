@@ -3,7 +3,6 @@
     <div class="py-3">
       <!-- Unauthenticated User Menu -->
       <ul v-if="!signedIn" class="flex flex-col gap-3">
-        <li><UiThemeToggle /></li>
         <li v-if="showMarketplaceLink">
           <UiButtonsSecondary :url="{path: '/marketplace/'}">Marketplace</UiButtonsSecondary>
         </li>
@@ -26,7 +25,6 @@
 
       <!-- Authenticated User Menu -->
       <ul v-if="signedIn" class="flex flex-col gap-3">
-        <li><UiThemeToggle /></li>
         <!-- Role switching -->
         <li v-if="isSeller && showRoleSwitch">
           <UiButtonsTertiary @clicked="$router.push({name: 'username-selling-dashboard', params: {username}})" class="w-full text-left">Switch to Selling</UiButtonsTertiary>

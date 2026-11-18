@@ -1,34 +1,34 @@
 <script setup lang="ts">
 import { useTheme, type ThemePreference } from '~/composables/useTheme'
 
-const props = withDefaults(defineProps<{
-  compact?: boolean
-}>(), {
-  compact: false
-})
+const { preference, setPreference } = useTheme()
 
-const { preference, isDark, setPreference } = useTheme()
-
-function cycleTheme() {
-  const next: Record<ThemePreference, ThemePreference> = {
-    system: 'light',
-    light: 'dark',
-    dark: 'system'
-  }
-
-  setPreference(next[preference.value])
-}
+const options: Array<{
+  value: ThemePreference
+  label: string
+  icon: 'system' | 'sun' | 'moon'
+}> = [
+  { value: 'system', label: 'System', icon: 'system' },
+  { value: 'light', label: 'Light', icon: 'sun' },
+  { value: 'dark', label: 'Dark', icon: 'moon' }
+]
 </script>
 
 <template>
-  <button
-    type="button"
-    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-ui border border-ui-border bg-surface px-3 text-sm text-content shadow-ui-subtle transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-    :aria-label="`Theme: ${preference}. Activate to change theme.`"
-    :title="`Theme: ${preference}`"
-    @click="cycleTheme"
-  >
-    <UiIcon :name="preference === 'system' ? 'system' : isDark ? 'moon' : 'sun'" size="sm" />
-    <span v-if="!props.compact" class="capitalize">{{ preference }}</span>
-  </button>
+  <fieldset class="grid gap-2 sm:grid-cols-3" aria-label="Theme preference">
+    <button
+      v-for="option in options"
+      :key="option.value"
+      type="button"
+      class="flex min-h-11 items-center justify-center gap-2 rounded-ui border px-4 py-2 text-sm font-medium transition-colors duration-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      :class="preference === option.value
+        ? 'border-brand bg-brand text-brand-foreground'
+        : 'border-ui-border bg-surface text-content hover:bg-surface-muted'"
+      :aria-pressed="preference === option.value"
+      @click="setPreference(option.value)"
+    >
+      <UiIcon :name="option.icon" size="sm" />
+      <span>{{ option.label }}</span>
+    </button>
+  </fieldset>
 </template>

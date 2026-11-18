@@ -50,7 +50,8 @@ standardize their visual API before replacing them.
 - [ ] Verify brand color contrast in both themes.
 - [ ] Verify sufficient color contrast for text and controls.
 - [ ] Decide how system preference and manual theme overrides will be persisted.
-- [x] Add the initial user-facing theme toggle to desktop and mobile navigation.
+- [x] Add a theme preference control to Account Settings.
+- [x] Remove theme controls from primary navigation.
 - [x] Add an SSR theme bootstrap to avoid a stored-theme flash.
 
 ## 3. Shared primitives

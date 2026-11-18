@@ -27,7 +27,6 @@
       <div class="hidden md:flex flex-shrink-0">
         <!-- Authenticated User Menu -->
         <ul v-if="isAuthenticated" class="flex gap-2 md:gap-3 lg:gap-5 items-center">
-          <li><UiThemeToggle compact /></li>
           <li v-if="showMarketplaceLink">
             <UiButtonsSecondary :url="{path: '/marketplace/'}" class="text-sm whitespace-nowrap">Marketplace</UiButtonsSecondary>
           </li>
@@ -66,7 +65,6 @@
 
         <!-- Unauthenticated User Menu -->
         <ul v-else class="flex gap-2 md:gap-3 lg:gap-5 items-center">
-          <li><UiThemeToggle compact /></li>
           <li v-if="showMarketplaceLink">
             <UiButtonsSecondary :url="{path: '/marketplace/'}" class="text-sm whitespace-nowrap">Marketplace</UiButtonsSecondary>
           </li>
