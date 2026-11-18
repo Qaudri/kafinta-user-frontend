@@ -60,6 +60,9 @@
           <UiButtonsTertiary :to="{name: 'username-profile', params: {username}}" class="w-full text-left">Profile</UiButtonsTertiary>
         </li>
         <li>
+          <UiButtonsTertiary :to="{name: 'username-settings', params: {username}}" class="w-full text-left">Settings</UiButtonsTertiary>
+        </li>
+        <li>
           <UiButtonsTertiary :to="{name: 'username-buying-dashboard', params: {username}}" class="w-full text-left">Orders</UiButtonsTertiary>
         </li>
 

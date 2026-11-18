@@ -406,6 +406,10 @@ const userMenuItems = computed(() => {
       label: 'Orders',
       action: () => router.push({ name: 'username-buying-orders', params: { username: username.value } }),
     },
+    {
+      label: 'Settings',
+      action: () => router.push({ name: 'username-settings', params: { username: username.value } }),
+    },
   ]
 
   // Add Switch to Selling for sellers

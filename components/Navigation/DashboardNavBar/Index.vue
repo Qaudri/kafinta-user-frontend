@@ -78,6 +78,13 @@
                   Profile
                 </button>
 
+                <button
+                  @click="navigateToSettings"
+                  class="w-full text-left px-4 py-2 hover:bg-accent-50 transition-colors duration-200 text-sm text-secondary"
+                >
+                  Settings
+                </button>
+
                 <!-- Role Switch (if seller) -->
                 <NuxtLink
                   v-if="isSeller"
@@ -222,6 +229,12 @@ function navigateToCart(): void {
 
 function navigateToProfile(): void {
   router.push({ name: 'username-profile', params: { username: username.value } })
+  mobileMenuOpen.value = false
+  profileMenuOpen.value = false
+}
+
+function navigateToSettings(): void {
+  router.push({ name: 'username-settings', params: { username: username.value } })
   mobileMenuOpen.value = false
   profileMenuOpen.value = false
 }

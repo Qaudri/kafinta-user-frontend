@@ -6,7 +6,7 @@
     </div>
     <!-- Dropdown Menu -->
     <transition name="fade">
-      <div v-if="open" class="absolute right-0 z-20 mt-2 w-44 rounded-md shadow-lg bg-white ring-1 ring-accent-200 focus:outline-none" @click.outside="closeMenu">
+      <div v-if="open" class="absolute right-0 z-20 mt-2 w-44 rounded-ui bg-surface shadow-ui-elevated ring-1 ring-ui-border focus:outline-none" @click.outside="closeMenu">
         <ul class="py-1">
           <li v-for="(item, idx) in items" :key="idx">
             <template v-if="item.separator">
@@ -17,8 +17,8 @@
                 :class="[
                   'w-full flex items-center gap-2 px-4 py-2 text-left transition-colors',
                   item.danger
-                    ? 'text-red-600 hover:bg-accent-100 focus:bg-accent-100'
-                    : 'text-accent-700 hover:bg-accent-100 focus:bg-accent-100'
+                    ? 'text-status-danger hover:bg-surface-muted focus:bg-surface-muted'
+                    : 'text-content hover:bg-surface-muted focus:bg-surface-muted'
                 ]"
                 @click="handleAction(item)"
                 :disabled="item.disabled"

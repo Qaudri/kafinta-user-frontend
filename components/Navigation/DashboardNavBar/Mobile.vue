@@ -59,6 +59,14 @@
             Profile
           </NuxtLink>
 
+          <NuxtLink
+            :to="{ name: 'username-settings', params: { username } }"
+            class="block px-4 py-3 rounded-lg transition-colors duration-200 text-sm font-medium text-secondary hover:bg-accent-100"
+            @click="$emit('navigate')"
+          >
+            Settings
+          </NuxtLink>
+
           <!-- Role Switch (if seller) -->
           <NuxtLink
             v-if="isSeller"
