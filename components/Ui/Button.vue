@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useAttrs } from 'vue'
 
-type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger' | 'hero'
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'tertiary' | 'danger' | 'solid-dark' | 'hero'
 type ButtonSize = 'sm' | 'md' | 'lg'
 
 const props = withDefaults(defineProps<{
@@ -26,18 +26,21 @@ const attrs = useAttrs()
 const inactive = computed(() => props.disabled || props.loading)
 
 const classes = computed(() => {
-  const sizeClasses = {
-    sm: 'min-h-10 px-3 py-2 text-sm',
-    md: 'min-h-11 px-4 py-3 text-sm',
-    lg: 'min-h-12 px-5 py-3 text-base'
+  const sizeClasses: Record<ButtonSize, string> = {
+    sm: 'min-h-9 px-3 py-1.5 text-xs',
+    md: 'min-h-11 px-4 py-2.5 text-sm',
+    lg: 'min-h-12 px-6 py-3 text-base'
   }
 
   const variantClasses: Record<ButtonVariant, string> = {
     primary: 'border border-brand bg-brand text-brand-foreground hover:brightness-95 focus-visible:ring-brand',
-    secondary: 'border border-ui-border bg-transparent text-content hover:border-brand hover:text-brand focus-visible:ring-brand',
+    secondary: 'border border-ui-border bg-surface-muted text-content hover:bg-surface hover:border-ui-border-strong focus-visible:ring-brand',
+    outline: 'border border-ui-border bg-transparent text-content hover:border-brand hover:text-brand hover:bg-surface-subtle focus-visible:ring-brand',
+    ghost: 'border border-transparent bg-transparent text-content-muted hover:text-content hover:bg-surface-muted focus-visible:ring-brand',
     tertiary: 'border border-transparent bg-transparent text-content hover:text-brand hover:bg-surface-muted focus-visible:ring-brand',
     danger: 'border border-status-danger bg-status-danger text-white hover:brightness-95 focus-visible:ring-status-danger',
-    hero: 'border border-white bg-white text-secondary hover:border-primary hover:bg-white hover:text-secondary focus-visible:ring-brand'
+    'solid-dark': 'border border-content bg-content text-surface hover:opacity-90 focus-visible:ring-brand',
+    hero: 'border border-content bg-content text-surface hover:opacity-90 focus-visible:ring-brand'
   }
 
   const stateClasses = inactive.value

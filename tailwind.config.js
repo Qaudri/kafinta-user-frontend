@@ -83,7 +83,9 @@ export default {
         'auto': 'auto',
       },
       borderRadius: {
+        'ui-sm': 'var(--radius-sm)',
         ui: 'var(--radius-md)',
+        'ui-lg': 'var(--radius-lg)',
       },
       boxShadow: {
         'ui-subtle': 'var(--shadow-subtle)',
