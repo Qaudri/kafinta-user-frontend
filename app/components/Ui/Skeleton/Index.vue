@@ -1,61 +1,38 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+
+const props = withDefaults(defineProps<{
+  width?: string | number
+  height?: string | number
+  shape?: 'rectangle' | 'circle'
+}>(), {
+  width: '100%',
+  height: '1rem',
+  shape: 'rectangle'
+})
+
+const skeletonStyles = computed(() => {
+  const w = typeof props.width === 'number' ? `${props.width}px` : props.width
+  const h = typeof props.height === 'number' ? `${props.height}px` : props.height
+
+  if (props.shape === 'circle') {
+    return {
+      width: w,
+      height: w
+    }
+  }
+
+  return {
+    width: w,
+    height: h
+  }
+})
+</script>
+
 <template>
   <div
     :style="skeletonStyles"
-    class="bg-gray-200 animate-pulse"
-    :class="[
-      shape === 'circle' ? 'rounded-full' : 'rounded',
-      $attrs.class
-    ]"
+    class="bg-surface-muted animate-pulse transition-colors duration-fast"
+    :class="shape === 'circle' ? 'rounded-full' : 'rounded-ui'"
   />
 </template>
-
-<script>
-export default {
-  name: "Skeleton",
-  inheritAttrs: false,
-  props: {
-    width: {
-      type: [String, Number],
-      default: '100%'
-    },
-    height: {
-      type: [String, Number],
-      default: '1rem'
-    },
-    shape: {
-      type: String,
-      default: 'rectangle',
-      validator: (value) => ['rectangle', 'circle'].includes(value)
-    }
-  },
-
-  computed: {
-    skeletonStyles() {
-      const styles = {}
-
-      // Width
-      if (typeof this.width === 'number') {
-        styles.width = `${this.width}px`
-      } else {
-        styles.width = this.width
-      }
-
-      // Height
-      if (typeof this.height === 'number') {
-        styles.height = `${this.height}px`
-      } else {
-        styles.height = this.height
-      }
-
-      // For circle, ensure width and height are equal
-      if (this.shape === 'circle') {
-        const size = styles.height || styles.width
-        styles.width = size
-        styles.height = size
-      }
-
-      return styles
-    }
-  }
-}
-</script>

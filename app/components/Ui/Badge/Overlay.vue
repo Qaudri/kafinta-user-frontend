@@ -1,62 +1,44 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+
+type BadgeSeverity = 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'danger' | 'contrast'
+type BadgeSize = 'small' | 'normal' | 'large'
+type BadgePosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+
+const props = withDefaults(defineProps<{
+  value?: string | number | null
+  severity?: BadgeSeverity
+  size?: BadgeSize
+  position?: BadgePosition
+}>(), {
+  value: null,
+  severity: 'primary',
+  size: 'normal',
+  position: 'top-right'
+})
+
+const visible = computed(() => props.value !== null && props.value !== undefined)
+
+const positionClasses: Record<BadgePosition, string> = {
+  'top-right': 'top-0 right-0 -translate-y-1/2 translate-x-1/2',
+  'top-left': 'top-0 left-0 -translate-y-1/2 -translate-x-1/2',
+  'bottom-right': 'bottom-0 right-0 translate-y-1/2 translate-x-1/2',
+  'bottom-left': 'bottom-0 left-0 translate-y-1/2 -translate-x-1/2'
+}
+</script>
+
 <template>
-  <div class="relative inline-block">
-    <!-- Main content -->
+  <div class="relative inline-flex items-center">
     <slot />
-    
-    <!-- Badge overlay -->
-    <Badge
+
+    <UiBadge
       v-if="visible"
       :value="value"
       :severity="severity"
       :size="size"
-      :class="badgePositionClasses"
-      class="absolute"
+      :class="['absolute z-10', positionClasses[position]]"
     >
       <slot name="badge">{{ value }}</slot>
-    </Badge>
+    </UiBadge>
   </div>
 </template>
-
-<script>
-export default {
-  name: "BadgeOverlay",
-  props: {
-    value: {
-      type: [String, Number],
-      default: null
-    },
-    severity: {
-      type: String,
-      default: 'primary',
-      validator: (value) => ['primary', 'secondary', 'success', 'info', 'warning', 'danger', 'contrast'].includes(value)
-    },
-    size: {
-      type: String,
-      default: 'normal',
-      validator: (value) => ['small', 'normal', 'large'].includes(value)
-    },
-    position: {
-      type: String,
-      default: 'top-right',
-      validator: (value) => ['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(value)
-    }
-  },
-
-  computed: {
-    visible() {
-      return this.value != null || this.$slots.badge
-    },
-
-    badgePositionClasses() {
-      const positions = {
-        'top-left': '-top-2 -left-2',
-        'top-right': '-top-2 -right-2',
-        'bottom-left': '-bottom-2 -left-2',
-        'bottom-right': '-bottom-2 -right-2'
-      }
-
-      return positions[this.position] || positions['top-right']
-    }
-  }
-}
-</script>

@@ -1,52 +1,56 @@
-<template>
-  <div>
-    <!-- Backdrop -->
-    <transition name="slide-fade">
-      <div
-        v-show="open"
-        @click="emitCloseDialogEvent()"
-        class="fixed inset-0 h-screen w-full bg-secondary bg-opacity-80 backdrop-blur-sm z-140 cursor-pointer"
-      ></div>
-    </transition>
-
-    <!-- Modal -->
-    <transition name="slide-fade">
-      <div
-        v-show="open"
-        class="fixed top-1/2 left-1/2 w-full sm:w-2/3 lg:w-3/5 xl:w-1/3 bg-white z-150 rounded-xl -translate-x-1/2 -translate-y-1/2 shadow-lg border border-accent-200"
-        role="dialog"
-        aria-modal="true"
-      >
-        <div class="relative">
-          <!-- Header -->
-          <div class="flex justify-between items-center border-b border-accent-200 py-3 pl-6 pr-3">
-            <UiTypographyP class="uppercase"><strong><slot name="title" /></strong></UiTypographyP>
-            <button
-              @click="emitCloseDialogEvent()"
-              class="block outline-none border-none p-2 rounded-md cursor-pointer hover:bg-primary hover:text-white text-secondary bg-accent-100 transition duration-300 focus:ring-2 focus:ring-primary"
-              aria-label="Close dialog"
-              type="button"
-            >
-              <UiIconsClose class="h-5 w-5" />
-            </button>
-          </div>
-
-          <!-- Content -->
-          <div class="p-6 grid gap-6 text-center place-items-center">
-            <slot />
-          </div>
-        </div>
-      </div>
-    </transition>
-  </div>
-</template>
-
-<script setup>
-const props = defineProps({
-  open: Boolean
+<script setup lang="ts">
+withDefaults(defineProps<{
+  open?: boolean
+}>(), {
+  open: false
 })
-const emit = defineEmits(['closeOverlay'])
+
+const emit = defineEmits<{
+  (e: 'closeOverlay'): void
+}>()
+
 function emitCloseDialogEvent() {
   emit('closeOverlay')
 }
 </script>
+
+<template>
+  <Teleport to="body">
+    <div v-if="open" class="relative z-140">
+      <!-- Backdrop -->
+      <div
+        @click="emitCloseDialogEvent"
+        class="fixed inset-0 bg-secondary/70 backdrop-blur-sm transition-opacity duration-fast z-140 cursor-pointer"
+      />
+
+      <!-- Modal Dialog Container -->
+      <div class="fixed inset-0 z-150 flex items-center justify-center p-4 pointer-events-none">
+        <div
+          class="w-full sm:max-w-lg bg-surface text-content rounded-ui-lg shadow-ui-elevated border border-ui-border overflow-hidden pointer-events-auto transform transition-all duration-fast"
+          role="dialog"
+          aria-modal="true"
+        >
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b border-ui-border py-3 px-6 bg-surface">
+            <h3 class="text-base font-semibold text-content uppercase tracking-wide">
+              <slot name="title" />
+            </h3>
+            <button
+              type="button"
+              @click="emitCloseDialogEvent"
+              class="inline-flex items-center justify-center h-8 w-8 rounded-ui text-content-muted hover:text-content hover:bg-surface-muted transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              aria-label="Close dialog"
+            >
+              <UiIcon name="close" size="sm" />
+            </button>
+          </div>
+
+          <!-- Content -->
+          <div class="p-6 text-center place-items-center">
+            <slot />
+          </div>
+        </div>
+      </div>
+    </div>
+  </Teleport>
+</template>
