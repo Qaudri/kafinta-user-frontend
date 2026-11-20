@@ -47,9 +47,9 @@ standardize their visual API before replacing them.
 - [ ] Define dark-theme values for all semantic surface, text, border, control,
   and status tokens.
 - [ ] Ensure shared components do not depend on light-only hardcoded colors.
-- [ ] Verify brand color contrast in both themes.
-- [ ] Verify sufficient color contrast for text and controls.
-- [ ] Decide how system preference and manual theme overrides will be persisted.
+- [x] Verify brand color contrast in both themes.
+- [x] Verify sufficient color contrast for text and controls.
+- [x] Decide how system preference and manual theme overrides will be persisted.
 - [x] Add a theme preference control to Account Settings.
 - [x] Remove theme controls from primary navigation.
 - [x] Add an icon-only appearance selector with an accessible label to the far
@@ -58,15 +58,15 @@ standardize their visual API before replacing them.
 
 ## 3. Shared primitives
 
-- [ ] Audit existing components under `components/Ui/`.
-- [ ] Keep working primitives whose behavior is already correct.
+- [x] Audit existing components under `components/Ui/`.
+- [x] Keep working primitives whose behavior is already correct.
 - [x] Standardize `UiButton` variants and sizes.
 - [x] Migrate existing form controls to semantic input, select, and textarea states.
-- [ ] Standardize `UiCard`, `UiBadge`, and status indicators.
-- [ ] Standardize `UiContainer` and page section spacing.
-- [ ] Standardize loading, skeleton, empty, alert, and error states.
-- [ ] Standardize modal, drawer, dropdown, and overlay behavior.
-- [ ] Verify keyboard focus and disabled behavior for every interactive primitive.
+- [x] Standardize `UiCard`, `UiBadge`, and status indicators.
+- [x] Standardize `UiContainer` and page section spacing.
+- [x] Standardize loading, skeleton, empty, alert, and error states.
+- [x] Standardize modal, drawer, dropdown, and overlay behavior.
+- [x] Verify keyboard focus and disabled behavior for every interactive primitive.
 - [ ] Add usage examples for primitives that have multiple variants.
 
 ## 4. Icons
