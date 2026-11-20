@@ -1,173 +1,160 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+
+const props = withDefaults(defineProps<{
+  label: string
+  modelValue?: string | number
+  inputValue?: string | number
+  type?: string
+  error?: boolean | string
+  disabled?: boolean
+  autocomplete?: string
+  centerText?: boolean
+  fluid?: boolean
+  extraClass?: string
+}>(), {
+  modelValue: undefined,
+  inputValue: undefined,
+  type: 'text',
+  error: false,
+  disabled: false,
+  autocomplete: 'off',
+  centerText: false,
+  fluid: true,
+  extraClass: ''
+})
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: string): void
+  (e: 'update:inputValue', value: string): void
+  (e: 'focus', event: FocusEvent): void
+  (e: 'blur', event: FocusEvent): void
+}>()
+
+const inputRef = ref<HTMLInputElement | null>(null)
+const isFocused = ref(false)
+const isPasswordHidden = ref(true)
+const generatedId = useId()
+const inputId = `input-${generatedId}`
+
+const currentValue = computed(() => {
+  if (props.modelValue !== undefined) return String(props.modelValue)
+  if (props.inputValue !== undefined) return String(props.inputValue)
+  return ''
+})
+
+const hasValue = computed(() => currentValue.value.length > 0)
+const hasError = computed(() => !!props.error)
+
+const computedType = computed(() => {
+  if (props.type === 'password') {
+    return isPasswordHidden.value ? 'password' : 'text'
+  }
+  return props.type || 'text'
+})
+
+const inputClasses = computed(() => {
+  if (props.disabled) {
+    return [
+      'border-ui-border bg-surface-muted text-content-muted cursor-not-allowed opacity-60',
+      props.centerText ? 'text-center' : '',
+      props.extraClass
+    ].filter(Boolean).join(' ')
+  }
+
+  return [
+    'border-ui-border bg-surface text-content placeholder-transparent',
+    'hover:border-ui-border-strong',
+    'focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
+    hasError.value ? 'border-status-danger focus:border-status-danger focus-visible:ring-status-danger/20' : '',
+    props.centerText ? 'text-center' : '',
+    props.extraClass
+  ].filter(Boolean).join(' ')
+})
+
+const labelClasses = computed(() => {
+  const isFloating = isFocused.value || hasValue.value
+
+  return [
+    'text-sm transition-all duration-ui select-none pointer-events-none absolute left-4',
+    isFloating ? '-top-2 text-xs bg-surface px-1' : 'top-3',
+    hasError.value ? 'text-status-danger' : (isFocused.value ? 'text-brand' : 'text-content-muted'),
+    props.disabled ? 'opacity-60' : ''
+  ].filter(Boolean).join(' ')
+})
+
+function handleInput(event: Event) {
+  if (props.disabled) return
+  const val = (event.target as HTMLInputElement).value
+  emit('update:modelValue', val)
+  emit('update:inputValue', val)
+}
+
+function handleFocus(event: FocusEvent) {
+  if (props.disabled) return
+  isFocused.value = true
+  emit('focus', event)
+}
+
+function handleBlur(event: FocusEvent) {
+  if (props.disabled) return
+  isFocused.value = false
+  emit('blur', event)
+}
+
+function toggleReveal() {
+  isPasswordHidden.value = !isPasswordHidden.value
+}
+
+function focus() {
+  inputRef.value?.focus()
+}
+
+defineExpose({
+  focus,
+  input: inputRef
+})
+</script>
+
 <template>
-  <div class="w-full relative">
-    <div class="flex items-center">
-      <!-- Input field -->
+  <div class="relative w-full">
+    <div class="relative flex items-center">
       <input
-        ref="input"
+        ref="inputRef"
         :id="inputId"
         :type="computedType"
-        :value="inputValue"
+        :value="currentValue"
         :disabled="disabled"
-        :autocomplete="autocomplete || 'off'"
-        @input="!disabled && handleInput($event)"
-        @focus="!disabled && handleFocus()"
-        @blur="!disabled && handleBlur()"
+        :autocomplete="autocomplete"
+        @input="handleInput"
+        @focus="handleFocus"
+        @blur="handleBlur"
         :class="inputClasses"
-        class="w-full py-3 px-4 border text-sm outline-none ring-0 focus:outline-none rounded-ui bg-surface text-content peer placeholder-transparent relative"
-        :style="disabled ? '' : 'transition: border-color 300ms ease-out, color 300ms ease-out;'"
+        class="w-full min-h-11 py-2.5 px-4 border text-sm outline-none rounded-ui transition-[border-color,color,box-shadow] duration-ui peer"
         :placeholder="label"
       />
 
-      <!-- Reveal/hide password toggle -->
+      <!-- Password Reveal Toggle -->
       <button
         v-if="type === 'password'"
         type="button"
-        class="absolute right-4 flex items-center text-accent-400 hover:text-primary focus:outline-none"
+        class="absolute right-3.5 flex items-center text-content-muted hover:text-brand focus-visible:outline-none transition-colors duration-fast"
         @click="toggleReveal"
         tabindex="-1"
+        :aria-label="isPasswordHidden ? 'Show password' : 'Hide password'"
       >
-        <UiIconsEye v-if="isHidden" class="h-5 w-5" />
-        <UiIconsEyeOff v-else class="h-5 w-5" />
+        <UiIcon :name="isPasswordHidden ? 'eye' : 'eye-off'" size="sm" />
       </button>
     </div>
 
-    <!-- Floating label -->
-    <label
-      :for="inputId"
-      :class="labelClasses"
-      :style="disabled ? '' : 'transition: all 300ms ease-out;'"
-      class="absolute left-4 pointer-events-none select-none"
-    >
+    <!-- Floating Label -->
+    <label :for="inputId" :class="labelClasses">
       {{ label }}
     </label>
 
-    <p v-if="typeof error === 'string' && error" class="text-xs text-red-500 mt-1">{{ error }}</p>
+    <!-- Error message -->
+    <p v-if="typeof error === 'string' && error" class="text-xs text-status-danger mt-1">
+      {{ error }}
+    </p>
   </div>
 </template>
-
-<script>
-export default {
-  name: "FloatLabelInput",
-  props: {
-    extraClass: String,
-    error: [Boolean, String],
-    label: {
-      type: String,
-      required: true
-    },
-    inputValue: String,
-    type: String,
-    disabled: Boolean,
-    autocomplete: String,
-    centerText: {
-      default: false,
-      type: Boolean
-    },
-    fluid: {
-      default: true,
-      type: Boolean
-    }
-  },
-
-  data() {
-    return {
-      isFocused: false,
-      inputId: `input-${Math.random().toString(36).substring(2, 11)}`,
-      isHidden: true
-    }
-  },
-
-  computed: {
-    computedType() {
-      if (this.type === 'password') {
-        return this.isHidden ? 'password' : 'text';
-      }
-      return this.type || 'text';
-    },
-    hasValue() {
-      return this.inputValue && this.inputValue.length > 0
-    },
-    hasError() {
-      return !!this.error
-    },
-
-    inputClasses() {
-      if (this.disabled) {
-        return [
-          // Disabled state - no transitions, no hover effects
-          'border-ui-border bg-surface-muted text-content-muted cursor-not-allowed',
-          this.centerText ? 'text-center' : '',
-          this.extraClass || ''
-        ].filter(Boolean).join(' ')
-      }
-
-      return [
-        // Base styling
-        'border-ui-border',
-
-        // Focus states
-        'focus:border-brand focus:text-content',
-        'active:border-brand active:text-content',
-
-        // Error states
-        this.hasError ? 'border-status-danger focus:border-status-danger active:border-status-danger' : '',
-
-        // Text alignment
-        this.centerText ? 'text-center' : '',
-
-        // Default text color
-        'text-content',
-
-        // Extra classes
-        this.extraClass || ''
-      ].filter(Boolean).join(' ')
-    },
-
-    labelClasses() {
-      // Label should float if focused or has value
-      const isFloating = this.isFocused || this.hasValue
-
-      return [
-        // Base positioning and styling
-        'text-sm',
-
-        // Floating state
-        isFloating ? '-top-2 text-xs bg-surface px-1' : 'top-3',
-
-        // Color states
-        this.hasError ? 'text-status-danger' :
-        this.isFocused ? 'text-brand' : 'text-content',
-
-        // Opacity
-        this.disabled ? 'opacity-50' : ''
-      ].filter(Boolean).join(' ')
-    }
-  },
-
-  methods: {
-    toggleReveal() {
-      this.isHidden = !this.isHidden;
-    },
-    handleInput(event) {
-      if (this.disabled) return
-      this.$emit('update:inputValue', event.target.value)
-    },
-
-    handleFocus() {
-      if (this.disabled) return
-      this.isFocused = true
-    },
-
-    handleBlur() {
-      if (this.disabled) return
-      this.isFocused = false
-    },
-
-    focus() {
-      if (this.disabled) return
-      this.$refs.input.focus()
-    }
-  }
-}
-</script>
-

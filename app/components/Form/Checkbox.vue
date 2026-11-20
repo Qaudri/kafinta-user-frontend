@@ -1,232 +1,142 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+
+const props = withDefaults(defineProps<{
+  modelValue?: boolean | any[]
+  value?: string | number | boolean | null
+  label?: string
+  name?: string
+  disabled?: boolean
+  error?: boolean | string
+  binary?: boolean
+  checked?: boolean
+}>(), {
+  modelValue: false,
+  value: null,
+  label: '',
+  name: '',
+  disabled: false,
+  error: false,
+  binary: false,
+  checked: false
+})
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: boolean | any[]): void
+  (e: 'change', event: Event): void
+}>()
+
+const inputRef = ref<HTMLInputElement | null>(null)
+const generatedId = useId()
+const inputId = `checkbox-${generatedId}`
+
+const isChecked = computed(() => {
+  if (Array.isArray(props.modelValue)) {
+    return props.modelValue.includes(props.value)
+  }
+  if (typeof props.modelValue === 'boolean') {
+    return props.modelValue
+  }
+  return props.checked
+})
+
+const hasError = computed(() => !!props.error)
+
+const boxClasses = computed(() => {
+  if (props.disabled) {
+    return 'border-ui-border bg-surface-muted text-content-muted cursor-not-allowed opacity-60'
+  }
+
+  if (isChecked.value) {
+    return 'border-brand bg-brand text-brand-foreground'
+  }
+
+  return [
+    'border-ui-border bg-surface text-transparent hover:border-ui-border-strong',
+    hasError.value ? 'border-status-danger' : ''
+  ].filter(Boolean).join(' ')
+})
+
+function toggle() {
+  if (props.disabled) return
+
+  if (Array.isArray(props.modelValue)) {
+    const arr = [...props.modelValue]
+    const idx = arr.indexOf(props.value)
+    if (idx >= 0) {
+      arr.splice(idx, 1)
+    } else if (props.value !== null) {
+      arr.push(props.value)
+    }
+    emit('update:modelValue', arr)
+  } else {
+    emit('update:modelValue', !isChecked.value)
+  }
+}
+
+function handleChange(event: Event) {
+  emit('change', event)
+}
+
+function focus() {
+  inputRef.value?.focus()
+}
+
+defineExpose({
+  focus,
+  input: inputRef
+})
+</script>
+
 <template>
   <div>
-    <!-- Hidden native checkbox for accessibility -->
+    <!-- Hidden native input for form accessibility -->
     <input
       :id="inputId"
-      ref="input"
+      ref="inputRef"
       type="checkbox"
       :checked="isChecked"
       :disabled="disabled"
       :name="name"
-      :value="value"
+      :value="value !== null ? String(value) : undefined"
       @change="handleChange"
       class="sr-only"
     />
 
-    <!-- Clickable wrapper for entire checkbox + label -->
+    <!-- Accessible interactive checkbox wrapper -->
     <div
-      @click="!disabled && toggle()"
-      @keydown.space.prevent="!disabled && toggle()"
-      @keydown.enter.prevent="!disabled && toggle()"
-      :tabindex="disabled ? -1 : 0"
       role="checkbox"
+      :tabindex="disabled ? -1 : 0"
       :aria-checked="isChecked"
       :aria-disabled="disabled"
-      class="flex items-center gap-2"
-      :style="disabled ? '' : 'transition: all 200ms ease-out;'"
+      @click="toggle"
+      @keydown.space.prevent="toggle"
+      @keydown.enter.prevent="toggle"
+      class="inline-flex items-center gap-2.5 cursor-pointer select-none outline-none group"
+      :class="{ 'cursor-not-allowed opacity-60': disabled }"
     >
-      <!-- Custom checkbox -->
+      <!-- Custom Box -->
       <div
-        :class="checkboxClasses"
-        class="relative flex items-center justify-center w-4 h-4 border-2 rounded flex-shrink-0"
+        :class="boxClasses"
+        class="w-4 h-4 rounded-ui-sm flex items-center justify-center border transition-colors duration-fast flex-shrink-0 group-focus-visible:ring-2 group-focus-visible:ring-brand group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-surface"
       >
-        <!-- Checkmark -->
-        <svg
-          v-show="isChecked"
-          class="w-3 h-3 text-white"
-          fill="currentColor"
-          viewBox="0 0 20 20"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            fill-rule="evenodd"
-            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-            clip-rule="evenodd"
-          />
-        </svg>
+        <UiIcon v-if="isChecked" name="check" size="xs" :stroke-width="3" />
       </div>
 
       <!-- Label -->
       <label
         v-if="label || $slots.default"
         :for="inputId"
-        :class="labelClasses"
-        class="select-none"
-        :style="disabled ? '' : 'transition: color 200ms ease-out;'"
+        class="text-sm text-content cursor-pointer select-none"
+        :class="{ 'cursor-not-allowed text-content-muted': disabled }"
       >
         <slot>{{ label }}</slot>
       </label>
     </div>
 
-    <p v-if="typeof error === 'string' && error" class="text-xs text-red-500 mt-1">{{ error }}</p>
+    <!-- Error message -->
+    <p v-if="typeof error === 'string' && error" class="text-xs text-status-danger mt-1">
+      {{ error }}
+    </p>
   </div>
 </template>
-
-<script>
-export default {
-  name: "CustomCheckbox",
-  props: {
-    modelValue: {
-      type: [Boolean, Array],
-      default: false
-    },
-    value: {
-      type: [String, Number, Boolean],
-      default: null
-    },
-    label: {
-      type: String,
-      default: ''
-    },
-    name: {
-      type: String,
-      default: ''
-    },
-    disabled: {
-      type: Boolean,
-      default: false
-    },
-    size: {
-      type: String,
-      default: 'normal',
-      validator: (value) => ['small', 'normal', 'large'].includes(value)
-    },
-    binary: {
-      type: Boolean,
-      default: false
-    },
-    checked: {
-      type: Boolean,
-      default: false
-    },
-    error: {
-      type: [Boolean, String],
-      default: false
-    }
-  },
-
-  emits: ['update:modelValue', 'change'],
-
-  data() {
-    return {
-      inputId: `checkbox-${Math.random().toString(36).substring(2, 11)}`
-    }
-  },
-
-  computed: {
-    isChecked() {
-      if (Array.isArray(this.modelValue)) {
-        return this.modelValue.includes(this.value)
-      }
-      return this.binary ? this.modelValue : (this.modelValue || this.checked)
-    },
-
-    hasError() {
-      return !!this.error
-    },
-
-    checkboxClasses() {
-      const sizeClasses = {
-        small: 'w-3 h-3',
-        normal: 'w-4 h-4',
-        large: 'w-5 h-5'
-      }
-
-      if (this.disabled) {
-        return [
-          // Size
-          sizeClasses[this.size],
-          // Disabled state - no transitions, no hover effects
-          this.isChecked ? 'bg-accent-300 border-accent-300' : 'bg-accent-50 border-accent-200',
-          'cursor-not-allowed',
-          this.hasError ? 'border-red-300' : ''
-        ].filter(Boolean).join(' ')
-      }
-
-      return [
-        // Size
-        sizeClasses[this.size],
-
-        // Base styling
-        this.isChecked ? 'bg-primary border-primary' : 'bg-white border-secondary border-opacity-30',
-
-        // Hover states
-        !this.isChecked ? 'hover:border-primary hover:border-opacity-60' : 'hover:bg-primary hover:bg-opacity-90',
-
-        // Error states
-        this.hasError ? 'border-red-600' : '',
-
-        // Interactive state
-        'cursor-pointer'
-      ].filter(Boolean).join(' ')
-    },
-
-    labelClasses() {
-      if (this.disabled) {
-        return [
-          'text-sm text-accent-400 cursor-not-allowed',
-          this.hasError ? 'text-red-300' : ''
-        ].filter(Boolean).join(' ')
-      }
-
-      return [
-        // Base styling
-        'text-sm cursor-pointer',
-
-        // Color states
-        this.hasError ? 'text-red-600' : 'text-secondary',
-
-        // Hover state
-        'hover:text-primary'
-      ].filter(Boolean).join(' ')
-    }
-  },
-
-  methods: {
-    toggle() {
-      if (this.disabled) return
-
-      let newValue
-
-      if (Array.isArray(this.modelValue)) {
-        // Handle array values (multiple checkboxes)
-        newValue = [...this.modelValue]
-        const index = newValue.indexOf(this.value)
-        
-        if (index > -1) {
-          newValue.splice(index, 1)
-        } else {
-          newValue.push(this.value)
-        }
-      } else {
-        // Handle boolean values (single checkbox)
-        newValue = !this.isChecked
-      }
-
-      this.$emit('update:modelValue', newValue)
-      this.$emit('change', {
-        checked: !this.isChecked,
-        value: newValue,
-        originalEvent: event
-      })
-    },
-
-    handleChange(event) {
-      // This handles the native checkbox change for accessibility
-      this.toggle()
-    },
-
-    // Public method to focus the checkbox
-    focus() {
-      this.$refs.input?.focus()
-    }
-  }
-}
-</script>
-
-<style scoped>
-/* Conditional transitions for the checkmark - only when not disabled */
-svg {
-  transition: opacity 0.2s ease-out;
-}
-</style>
