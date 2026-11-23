@@ -48,7 +48,7 @@ const boxClasses = computed(() => {
   }
 
   if (isChecked.value) {
-    return 'border-brand bg-brand text-brand-foreground'
+    return 'border-brand bg-brand text-white'
   }
 
   return [
@@ -112,13 +112,13 @@ defineExpose({
       @click="toggle"
       @keydown.space.prevent="toggle"
       @keydown.enter.prevent="toggle"
-      class="inline-flex items-center gap-2.5 cursor-pointer select-none outline-none group"
+      class="inline-flex items-center gap-3 cursor-pointer select-none outline-none group"
       :class="{ 'cursor-not-allowed opacity-60': disabled }"
     >
       <!-- Custom Box -->
       <div
         :class="boxClasses"
-        class="w-4 h-4 rounded-ui-sm flex items-center justify-center border transition-colors duration-fast flex-shrink-0 group-focus-visible:ring-2 group-focus-visible:ring-brand group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-surface"
+        class="h-5 w-5 rounded-ui-sm flex items-center justify-center border transition-colors duration-fast flex-shrink-0 group-focus-visible:ring-2 group-focus-visible:ring-brand group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-surface"
       >
         <UiIcon v-if="isChecked" name="check" size="xs" :stroke-width="3" />
       </div>
