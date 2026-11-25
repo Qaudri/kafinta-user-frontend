@@ -1,5 +1,5 @@
 <template>
-  <nav class="fixed z-100 w-full top-0 left-0 border-b border-ui-border bg-surface">
+  <nav class="fixed z-100 w-full top-0 left-0 border-b border-ui-border bg-surface text-content">
     <div class="max-w-7xl 2xl:max-w-8xl mx-auto px-4 sm:px-6 flex items-center justify-between py-4">
       <!-- Logo -->
       <div class="w-28 md:w-36 flex-shrink-0">
@@ -12,14 +12,14 @@
           @focus="focus()"
           @input="$emit('input', $event.target.value)"
           v-model="search_input"
-          class="w-full flex justify-center py-2 md:py-3 px-4 border text-sm outline-none border-secondary ring-0 focus:outline-none focus:border-primary active:border-primary rounded-md active:text-primary focus:text-primary text-secondary border-opacity-20 active:border-opacity-100 focus:border-opacity-100 duration-300 ease-out bg-white"
+          class="w-full flex justify-center rounded-ui border border-ui-border bg-surface px-4 py-2 text-sm text-content outline-none transition-colors duration-ui placeholder:text-content-muted focus:border-brand focus:ring-2 focus:ring-brand/20 md:py-3"
           autocomplete="off"
           ref="input"
           type="text"
           placeholder="What are you looking for?"
         />
-        <button type="submit" class="bg-primary rounded-md p-2 md:p-3 absolute px-3 md:px-4 right-0 top-0">
-          <UiIconsSearch class="text-white w-4 md:w-5 h-4 md:h-[22px]" />
+        <button type="submit" aria-label="Search" class="absolute right-0 top-0 rounded-ui bg-brand px-3 py-2 text-brand-foreground md:px-4 md:py-3">
+          <UiIconsSearch class="h-4 w-4 md:h-[22px] md:w-5" />
         </button>
       </form>
 
@@ -27,23 +27,23 @@
       <div class="hidden md:flex flex-shrink-0">
         <!-- Authenticated User Menu -->
         <ul v-if="isAuthenticated" class="flex gap-2 md:gap-3 lg:gap-5 items-center">
-          <li v-if="showMarketplaceLink">
-            <UiButtonsSecondary :url="{path: '/marketplace/'}" class="text-sm whitespace-nowrap">Marketplace</UiButtonsSecondary>
-          </li>
-
-          <!-- Cart and Notification Icons (grouped together) -->
-          <li class="flex gap-1 items-center">
+          <li class="flex items-center gap-2">
+            <UiThemeToggle />
             <!-- Cart icon -->
-            <button v-if="showCart" title="Cart" @click="handleCartClick" class="p-2 transition-colors duration-200 relative">
-              <UiIconsCart class="w-5 h-5 text-secondary hover:text-primary transition-colors duration-200" />
-              <span v-if="cartItemCountComputed > 0" class="h-2 w-2 bg-primary rounded-full top-1 right-1 absolute"></span>
+            <button v-if="showCart" type="button" aria-label="Cart" title="Cart" @click="handleCartClick" class="relative inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              <UiIconsCart class="h-5 w-5" />
+              <span v-if="cartItemCountComputed > 0" class="h-2 w-2 bg-brand rounded-full top-1 right-1 absolute"></span>
             </button>
 
             <!-- Notification icon -->
-            <button title="Notifications" class="p-2 transition-colors duration-200 relative">
-              <UiIconsNotifications class="w-5 h-5 text-secondary hover:text-primary transition-colors duration-200" />
-              <span v-if="hasNotifications" class="h-2 w-2 bg-primary rounded-full top-1 right-1 absolute"></span>
+            <button type="button" aria-label="Notifications" title="Notifications" class="relative inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              <UiIconsNotifications class="h-5 w-5" />
+              <span v-if="hasNotifications" class="h-2 w-2 bg-brand rounded-full top-1 right-1 absolute"></span>
             </button>
+          </li>
+
+          <li v-if="showMarketplaceLink">
+            <UiButton to="/marketplace/" variant="plain" class="whitespace-nowrap">Marketplace</UiButton>
           </li>
 
           <!-- Role-based navigation (Become a Seller button) -->
@@ -65,20 +65,22 @@
 
         <!-- Unauthenticated User Menu -->
         <ul v-else class="flex gap-2 md:gap-3 lg:gap-5 items-center">
-          <li v-if="showMarketplaceLink">
-            <UiButtonsSecondary :url="{path: '/marketplace/'}" class="text-sm whitespace-nowrap">Marketplace</UiButtonsSecondary>
-          </li>
-
-          <!-- Cart icon -->
-          <li v-if="showCart">
-            <button title="Cart" @click="toggleCart" class="p-2 transition-colors duration-200 relative">
-              <UiIconsCart class="w-5 h-5 text-secondary hover:text-primary transition-colors duration-200" />
-              <span v-if="cartItemCountComputed > 0" class="h-2 w-2 bg-primary rounded-full top-1 right-1 absolute"></span>
+          <li class="flex items-center gap-2">
+            <UiThemeToggle />
+            <!-- Cart icon -->
+            <button v-if="showCart" type="button" aria-label="Cart" title="Cart" @click="toggleCart" class="relative inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              <UiIconsCart class="h-5 w-5" />
+              <span v-if="cartItemCountComputed > 0" class="h-2 w-2 bg-brand rounded-full top-1 right-1 absolute"></span>
             </button>
           </li>
 
-          <li>
-            <UiButtonsSecondary :url="{path: '/auth/login'}" class="text-sm whitespace-nowrap">Sign In</UiButtonsSecondary>
+          <li class="flex items-center gap-2">
+            <UiButton v-if="showMarketplaceLink" to="/marketplace/" variant="plain" class="whitespace-nowrap">
+              Marketplace
+            </UiButton>
+            <UiButton to="/auth/login" variant="plain" class="whitespace-nowrap">
+              Sign In
+            </UiButton>
           </li>
           <li>
             <UiButtonsPrimary :url="{path: '/auth/signup'}" class="text-sm whitespace-nowrap">Sign Up</UiButtonsPrimary>
@@ -87,18 +89,24 @@
       </div>
 
       <!-- Mobile Menu Toggle -->
-      <div class="flex items-center gap-6 md:hidden">
+      <div class="flex items-center gap-3 md:hidden">
         <UiButtonsSecondary @clicked="toggleSearchBox()" class="flex gap-2 group items-center md:hidden">
-          <UiIconsSearch :class="keep_button_hovered ? 'text-primary' : 'text-secondary'" class="group-hover:text-primary w-5 h-5 duration-500 ease-in-out"></UiIconsSearch>
-          <span :class="keep_button_hovered ? 'text-primary border-primary' : ''">Search</span>
+          <UiIconsSearch :class="keep_button_hovered ? 'text-brand' : 'text-content'" class="group-hover:text-brand w-5 h-5 duration-500 ease-in-out"></UiIconsSearch>
+          <span :class="keep_button_hovered ? 'text-brand border-brand' : ''">Search</span>
         </UiButtonsSecondary>
 
-        <button class="flex md:hidden" @click="toggleMenu">
-          <div class="w-8">
-            <div :class="menuRevealed ? 'transition transform rotate-45 items-center w-8' : 'transition w-8'" class="block cursor-pointer bg-primary" style="height: 3px;"></div>
-            <div :class="menuRevealed ? 'transition transform -rotate-45 item-center w-8 -mt-0.5' : 'transition w-8 mt-1.5'" class="block cursor-pointer bg-primary" style="height: 3px;"></div>
-          </div>
-        </button>
+        <div class="flex items-center gap-2">
+          <UiThemeToggle />
+          <button
+            type="button"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            :aria-label="menuRevealed ? 'Close navigation menu' : 'Open navigation menu'"
+            :aria-expanded="menuRevealed"
+            @click="toggleMenu"
+          >
+            <UiIcon :name="menuRevealed ? 'close' : 'menu'" size="md" />
+          </button>
+        </div>
       </div>
 
       <!-- Mobile Menu (rendered conditionally) -->
@@ -124,8 +132,8 @@
 
     <!-- Empty Cart State -->
     <div v-else-if="cartStore.isEmpty" class="text-center py-12">
-      <UiIconsCart class="w-12 h-12 text-accent-400 mx-auto mb-4" />
-      <p class="text-accent-500">Your cart is empty</p>
+      <UiIconsCart class="w-12 h-12 text-content-muted mx-auto mb-4" />
+      <p class="text-content-muted">Your cart is empty</p>
     </div>
 
     <!-- Cart Items and Summary -->
@@ -145,18 +153,18 @@
       </div>
 
       <!-- Summary Section -->
-      <div class="border-t border-accent-200 pt-4 mt-4 space-y-3">
+      <div class="border-t border-ui-border pt-4 mt-4 space-y-3">
         <div class="flex justify-between text-sm">
-          <span class="text-accent-600">Subtotal</span>
-          <span class="text-secondary font-medium">₦{{ formatPrice(cartStore.subtotal) }}</span>
+          <span class="text-content-muted">Subtotal</span>
+          <span class="text-content font-medium">₦{{ formatPrice(cartStore.subtotal) }}</span>
         </div>
         <div class="flex justify-between text-sm">
-          <span class="text-accent-600">Shipping</span>
-          <span class="text-secondary font-medium">Calculated at checkout</span>
+          <span class="text-content-muted">Shipping</span>
+          <span class="text-content font-medium">Calculated at checkout</span>
         </div>
-        <div class="border-t border-accent-100 pt-3 flex justify-between">
-          <span class="text-secondary font-semibold">Total</span>
-          <span class="text-primary font-bold text-lg">₦{{ formatPrice(cartStore.total) }}</span>
+        <div class="border-t border-ui-border pt-3 flex justify-between">
+          <span class="text-content font-semibold">Total</span>
+          <span class="text-brand font-bold text-lg">₦{{ formatPrice(cartStore.total) }}</span>
         </div>
       </div>
     </div>

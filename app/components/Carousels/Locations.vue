@@ -44,28 +44,35 @@
     </Splide>
   </div>
 
-  <!-- Error state - only shown when not loading and either there's an error or no locations -->
+  <div v-else-if="error" class="mt-5">
+    <UiResponse
+      status="error"
+      title="Locations unavailable"
+      :description="error"
+      action-label="Try again"
+      @action="retryFetch"
+    />
+  </div>
+
+  <!-- Empty state -->
   <div v-else class="mt-5 text-center">
-    <div class="mx-auto max-w-md rounded-3xl border border-accent-200 bg-white p-8 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
-      <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5 text-primary">
-        <UiIconsError class="h-10 w-10" />
+    <div class="mx-auto max-w-md rounded-ui border border-ui-border bg-surface p-8">
+      <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-brand/10 text-brand">
+        <UiIcon name="circle-x" size="xl" />
       </div>
-      <div class="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-        <span class="h-2 w-2 rounded-full bg-primary"></span>
+      <div class="inline-flex items-center gap-2 border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-brand">
+        <span class="h-2 w-2 rounded-full bg-brand"></span>
         Locations
       </div>
-      <UiTypographyH3 class="mt-5 text-secondary font-medium">
-        {{ error || 'No locations available' }}
-      </UiTypographyH3>
-      <UiTypographyP v-if="!error" class="mt-2 text-accent-600">
+      <h3 class="mt-5 font-medium text-content">
+        No locations available
+      </h3>
+      <p class="mt-2 text-content-muted">
         Check back later for new locations.
-      </UiTypographyP>
-      <button
-        @click="retryFetch"
-        class="mt-6 w-full rounded-full bg-primary px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-primary/90"
-      >
+      </p>
+      <UiButton variant="outline" class="mt-6 w-full" @click="retryFetch">
         Try Again
-      </button>
+      </UiButton>
     </div>
   </div>
 </template>
@@ -82,7 +89,6 @@ import { Splide, SplideSlide } from '@splidejs/vue-splide'
 import '@splidejs/vue-splide/css'
 // Import shared carousel styles
 import '~/assets/css/carousel.css'
-import UiIconsError from '~/components/Ui/Icons/Error.vue'
 
 // Props
 const props = defineProps({

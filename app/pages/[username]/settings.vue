@@ -12,7 +12,7 @@
         <div class="mb-5">
           <h3 id="theme-heading" class="text-base font-semibold text-content">Theme</h3>
           <p class="mt-1 text-sm text-content-muted">
-            System follows your device preference.
+            Use the toggle to switch between light and dark themes.
           </p>
         </div>
         <UiThemeToggle />

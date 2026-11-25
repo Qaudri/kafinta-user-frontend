@@ -1,19 +1,19 @@
 <template>
-  <section v-if="showSection" class="relative rounded-3xl bg-white">
+  <section v-if="showSection" class="relative">
     <div class="py-4 sm:py-6 lg:py-8">
       <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-2xl space-y-2">
-          <div class="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            <span class="h-2 w-2 rounded-full bg-primary"></span>
+          <div class="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-brand">
+            <span class="h-2 w-2 rounded-full bg-brand"></span>
             {{ tag }}
           </div>
           <div>
-            <UiTypographyH2 class="text-xl md:text-2xl 2xl:text-3xl font-medium text-secondary">
+            <h2 class="text-xl font-semibold text-content md:text-2xl 2xl:text-3xl">
               {{ title }}
-            </UiTypographyH2>
-            <UiTypographyP class="mt-1 max-w-2xl text-accent-500">
+            </h2>
+            <p class="mt-1 max-w-2xl text-content-muted">
               {{ subtitle }}
-            </UiTypographyP>
+            </p>
           </div>
         </div>
 
@@ -24,15 +24,17 @@
       </div>
 
       <div v-if="isLoading" class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <UiSkeleton v-for="i in skeletonCount" :key="`product-skeleton-${endpoint}-${i}`" height="22rem" class="rounded-2xl" />
+        <UiSkeleton v-for="i in skeletonCount" :key="`product-skeleton-${endpoint}-${i}`" height="22rem" class="rounded-ui" />
       </div>
 
-      <div v-else-if="error" class="mt-6 rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-        <UiTypographyH3 class="font-medium text-red-700">{{ error }}</UiTypographyH3>
-        <UiTypographyP class="mt-2 text-sm text-red-600">Try again later or refresh the page.</UiTypographyP>
-        <button @click="fetchProducts" class="mt-5 inline-flex items-center justify-center rounded-full bg-red-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700">
-          Retry
-        </button>
+      <div v-else-if="error" class="mt-6">
+        <UiResponse
+          status="error"
+          title="Products unavailable"
+          :description="error"
+          action-label="Retry"
+          @action="fetchProducts"
+        />
       </div>
 
       <div v-else class="mt-6">

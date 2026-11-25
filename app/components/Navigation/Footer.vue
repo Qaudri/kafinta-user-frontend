@@ -35,7 +35,7 @@
       </div>
     </Container>
 
-    <Container :addTopBottomPadding="false" class="border-t border-ui-border py-6 grid gap-6 md:grid-cols-3 md:items-center">
+    <Container :addTopBottomPadding="false" class="border-t border-ui-border py-6 grid gap-6 md:grid-cols-[1fr_auto_1fr] md:items-center">
       <div class="flex items-center gap-5 md:justify-self-start">
         <NavigationLogo class="m-0 w-28" />
         <UiTypographyP :small_text="true" class="text-content-muted text-xs md:text-sm">&copy; Kafinta {{ new Date().getFullYear() }}</UiTypographyP>
@@ -59,11 +59,6 @@
             <img src="/images/logos/instagram.svg" class="w-6 h-6" alt="">
           </div>
         
-      </div>
-
-      <div class="flex items-center gap-3 md:justify-self-end">
-        <span class="sr-only">Appearance</span>
-        <UiThemeToggle />
       </div>
     </Container>
   </footer>

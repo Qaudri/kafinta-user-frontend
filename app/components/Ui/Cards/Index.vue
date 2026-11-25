@@ -30,7 +30,7 @@ function handleImageLoad() {
   <button
     type="button"
     @click="$emit('clicked')"
-    class="cursor-pointer group rounded-ui p-4 h-full bg-surface border border-ui-border hover:border-brand hover:shadow-ui-subtle text-content w-full transition-[border-color,box-shadow] duration-ui flex flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    class="cursor-pointer group rounded-ui p-4 h-full bg-surface border border-ui-border hover:border-brand text-content w-full transition-colors duration-ui flex flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
   >
     <h3 class="text-sm font-semibold text-content group-hover:text-brand transition-colors duration-fast mb-3 line-clamp-2">
       {{ title }}

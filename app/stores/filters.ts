@@ -60,6 +60,11 @@ export const useFiltersStore = defineStore('filters', () => {
   const activeRequests = ref<Map<string, Promise<any>>>(new Map())
   const failedRequests = ref<Set<string>>(new Set())
 
+  function finishRequest(requestKey: string) {
+    activeRequests.value.delete(requestKey)
+    isLoading.value = activeRequests.value.size > 0
+  }
+
   /**
    * Convert API errors to user-friendly messages
    */
@@ -178,8 +183,7 @@ export const useFiltersStore = defineStore('filters', () => {
         failedRequests.value.add(requestKey)
         return false
       } finally {
-        isLoading.value = false
-        activeRequests.value.delete(requestKey)
+        finishRequest(requestKey)
       }
     })()
 
@@ -239,8 +243,7 @@ export const useFiltersStore = defineStore('filters', () => {
         failedRequests.value.add(requestKey)
         return false
       } finally {
-        isLoading.value = false
-        activeRequests.value.delete(requestKey)
+        finishRequest(requestKey)
       }
     })()
 
@@ -287,8 +290,7 @@ export const useFiltersStore = defineStore('filters', () => {
         failedRequests.value.add(requestKey)
         return false
       } finally {
-        isLoading.value = false
-        activeRequests.value.delete(requestKey)
+        finishRequest(requestKey)
       }
     })()
 
@@ -339,8 +341,7 @@ export const useFiltersStore = defineStore('filters', () => {
         failedRequests.value.add(requestKey)
         return false
       } finally {
-        isLoading.value = false
-        activeRequests.value.delete(requestKey)
+        finishRequest(requestKey)
       }
     })()
 

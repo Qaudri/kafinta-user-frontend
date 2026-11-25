@@ -1,6 +1,7 @@
 <template>
   <div @click="emitClicked()" class="cursor-pointer select-none">
-    <img src="/images/logos/full_logo.svg" alt="" class="w-full">
+    <img src="/images/logos/full_logo.svg" alt="Kafinta" class="w-full dark:hidden">
+    <NavigationLogoInverted class="hidden w-full dark:block" />
   </div>
 </template>
 

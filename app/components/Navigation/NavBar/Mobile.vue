@@ -4,7 +4,7 @@
       <!-- Unauthenticated User Menu -->
       <ul v-if="!signedIn" class="flex flex-col gap-3">
         <li v-if="showMarketplaceLink">
-          <UiButtonsSecondary :url="{path: '/marketplace/'}">Marketplace</UiButtonsSecondary>
+          <UiButton to="/marketplace/" variant="plain">Marketplace</UiButton>
         </li>
         <li v-if="showCart">
           <UiButtonsTertiary class="flex gap-3 items-center justify-start w-full relative" :flexdisplay="true" @clicked="$emit('cartClicked')">
@@ -16,7 +16,7 @@
           </UiButtonsTertiary>
         </li>
         <li>
-          <UiButtonsSecondary :url="{name: 'auth-login'}">Sign In</UiButtonsSecondary>
+          <UiButton to="/auth/login" variant="plain">Sign In</UiButton>
         </li>
         <li>
           <UiButtonsPrimary :url="{name: 'auth-signup'}">Sign Up</UiButtonsPrimary>

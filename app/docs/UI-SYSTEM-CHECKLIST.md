@@ -51,9 +51,8 @@ standardize their visual API before replacing them.
 - [x] Verify sufficient color contrast for text and controls.
 - [x] Decide how system preference and manual theme overrides will be persisted.
 - [x] Add a theme preference control to Account Settings.
-- [x] Remove theme controls from primary navigation.
-- [x] Add an icon-only appearance selector with an accessible label to the far
-      right of the public footer utility row.
+- [x] Keep theme controls out of dashboard navigation.
+- [x] Add an icon-only light/dark toggle to the public navigation bar.
 - [x] Add an SSR theme bootstrap to avoid a stored-theme flash.
 
 ## 3. Shared primitives
@@ -93,7 +92,7 @@ standardize their visual API before replacing them.
 
 ### Marketplace
 
-- [ ] Home/marketplace landing page.
+- [x] Home/marketplace landing page redesign.
 - [ ] Product listing and filters.
 - [ ] Product detail.
 - [ ] Categories, subcategories, and locations.
