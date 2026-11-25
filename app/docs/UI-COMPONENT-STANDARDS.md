@@ -125,13 +125,15 @@ stable.
 
 Theme rules:
 
-- Treat `system`, `light`, and `dark` as the supported modes.
-- Default to the user's system preference unless the user has chosen an
-  override.
+- Default to the user's system preference until they choose light or dark.
+- Expose only light and dark in the theme toggle; system preference is the
+  initial default, not a selectable toggle state.
+- Keep the public theme toggle in the public navigation bar on desktop and
+  mobile. Dashboard users can also access the same toggle from Account Settings.
 - Keep theme state separate from component appearance.
 - Prevent a flash of the wrong theme during Nuxt SSR and hydration.
-- Persist a manual choice using the application's chosen cookie or storage
-  strategy.
+- Persist a manual light or dark choice in local storage. With no saved choice,
+  continue following the system preference.
 - Verify cards, forms, navigation, drawers, modals, dropdowns, alerts, toasts,
   skeletons, and overlays in both themes.
 - Do not use shadows as the only way to distinguish surfaces in dark mode.
@@ -202,6 +204,13 @@ Shared and feature components must account for:
 Loading states must not cause large layout shifts. Error messages should be
 specific and placed next to the affected action or field. Never hide a failed
 request behind an empty success-shaped state.
+
+Use `UiResponse` for shared full-card success, error, warning, and loading
+states. Loading responses announce progress and must not expose an action
+button. The component requires `status` and `title`, accepts optional
+`description` and `actionLabel`, and emits `action` when its button is used.
+Destructive confirmations are a separate interaction with explicit confirm
+and cancel actions, not a response status.
 
 ## Responsive rules
 

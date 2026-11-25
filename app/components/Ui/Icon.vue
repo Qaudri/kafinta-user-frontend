@@ -31,6 +31,7 @@ import {
   Settings,
   ShoppingCart,
   Star,
+  TriangleAlert,
   Trash2,
   User,
   X,
@@ -67,6 +68,7 @@ const iconMap = {
   settings: Settings,
   cart: ShoppingCart,
   star: Star,
+  'triangle-alert': TriangleAlert,
   delete: Trash2,
   profile: User,
   close: X,
@@ -84,7 +86,7 @@ const props = withDefaults(defineProps<{
   strokeWidth?: number
 }>(), {
   size: 'md',
-  strokeWidth: 2
+  strokeWidth: 1.25
 })
 
 const sizeMap = {

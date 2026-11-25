@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useAttrs } from 'vue'
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'tertiary' | 'danger' | 'solid-dark' | 'hero'
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'plain' | 'tertiary' | 'danger' | 'solid-dark' | 'hero'
 type ButtonSize = 'sm' | 'md' | 'lg'
 
 const props = withDefaults(defineProps<{
@@ -37,8 +37,9 @@ const classes = computed(() => {
     secondary: 'border border-ui-border bg-surface-muted text-content hover:bg-surface hover:border-ui-border-strong focus-visible:ring-brand',
     outline: 'border border-ui-border bg-transparent text-content hover:border-brand hover:text-brand hover:bg-surface-subtle focus-visible:ring-brand',
     ghost: 'border border-transparent bg-transparent text-content-muted hover:text-content hover:bg-surface-muted focus-visible:ring-brand',
+    plain: 'border border-transparent bg-transparent text-content hover:text-brand focus-visible:ring-brand',
     tertiary: 'border border-transparent bg-transparent text-content hover:text-brand hover:bg-surface-muted focus-visible:ring-brand',
-    danger: 'border border-status-danger bg-status-danger text-white hover:brightness-95 focus-visible:ring-status-danger',
+    danger: 'border border-status-danger-solid bg-status-danger-solid text-white hover:brightness-95 focus-visible:ring-status-danger',
     'solid-dark': 'border border-content bg-content text-surface hover:opacity-90 focus-visible:ring-brand',
     hero: 'border border-content bg-content text-surface hover:opacity-90 focus-visible:ring-brand'
   }
