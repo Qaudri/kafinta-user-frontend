@@ -205,6 +205,11 @@ Loading states must not cause large layout shifts. Error messages should be
 specific and placed next to the affected action or field. Never hide a failed
 request behind an empty success-shaped state.
 
+Authentication pages should use the shared `AuthFrame` for page width,
+surface, logo, and theme controls. Use `UiResponse` for full-page terminal
+success, error, and loading states; keep validation errors next to their
+fields.
+
 Use `UiResponse` for shared full-card success, error, warning, and loading
 states. Loading responses announce progress and must not expose an action
 button. The component requires `status` and `title`, accepts optional

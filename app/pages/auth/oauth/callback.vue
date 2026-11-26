@@ -1,56 +1,18 @@
 <template>
-  <div class="flex justify-center items-center h-screen">
-    <div class="w-full max-w-md mx-auto rounded-xl p-8 border-accent-200 border text-center space-y-6">
-      <NavigationLogo class="w-48 mx-auto" />
-
-      <!-- Loading State -->
-      <div v-if="isProcessing" class="space-y-4">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-        <UiTypographyH3 class="text-secondary">Processing authentication...</UiTypographyH3>
-        <UiTypographyP class="text-sm text-gray-500">
-          Please wait while we complete your {{ providerName }} login
-        </UiTypographyP>
-      </div>
-
-      <!-- Success State -->
-      <div v-else-if="authStatus === 'success'" class="space-y-4">
-        <div class="text-green-500 text-5xl">✓</div>
-        <UiTypographyH3 class="text-secondary">Authentication Successful!</UiTypographyH3>
-        <UiTypographyP class="text-sm text-gray-500">
-          {{ isNewUser ? 'Welcome! Your account has been created.' : 'Welcome back!' }}
-        </UiTypographyP>
-        <UiTypographyP class="text-xs text-gray-400">
-          Redirecting to dashboard...
-        </UiTypographyP>
-      </div>
-
-      <!-- Error State -->
-      <div v-else-if="authStatus === 'error'" class="space-y-4">
-        <div class="text-red-500 text-5xl">✗</div>
-        <UiTypographyH3 class="text-secondary">Authentication Failed</UiTypographyH3>
-        <UiTypographyP class="text-sm text-red-600">
-          {{ errorMessage }}
-        </UiTypographyP>
-        <div class="space-y-2">
-          <FormButton @click="retryAuth" class="w-full">
-            Try Again
-          </FormButton>
-          <button
-            @click="goToLogin"
-            class="w-full text-sm text-primary hover:underline"
-          >
-            Back to Login
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <AuthFrame :card="false">
+    <UiResponse
+      :status="authStatus"
+      :title="responseTitle"
+      :description="responseDescription"
+      :action-label="responseActionLabel"
+      @action="handleResponseAction"
+    />
+  </AuthFrame>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAppToast } from '~/utils/toastify'
 
 definePageMeta({
   middleware: ['auth'],
@@ -59,13 +21,37 @@ definePageMeta({
 
 const route = useRoute()
 const router = useRouter()
-const toast = useAppToast()
 
-const isProcessing = ref(true)
-const authStatus = ref<'processing' | 'success' | 'error'>('processing')
+const authStatus = ref<'loading' | 'success' | 'error'>('loading')
 const errorMessage = ref('')
 const providerName = ref('')
 const isNewUser = ref(false)
+let redirectTimer: ReturnType<typeof setTimeout> | undefined
+
+onBeforeUnmount(() => {
+  if (redirectTimer) clearTimeout(redirectTimer)
+})
+
+const responseTitle = computed(() => {
+  if (authStatus.value === 'loading') return 'Completing sign in'
+  if (authStatus.value === 'success') return 'Authentication successful'
+  return 'Authentication failed'
+})
+
+const responseDescription = computed(() => {
+  if (authStatus.value === 'loading') {
+    return `Please wait while we complete your ${providerName.value || 'provider'} sign in.`
+  }
+  if (authStatus.value === 'success') {
+    return isNewUser.value ? 'Welcome! Your account has been created.' : 'Welcome back!'
+  }
+  return errorMessage.value
+})
+
+const responseActionLabel = computed(() => {
+  if (authStatus.value === 'error') return 'Back to sign in'
+  return undefined
+})
 
 onMounted(async () => {
   await processOAuthCallback()
@@ -74,7 +60,9 @@ onMounted(async () => {
 const processOAuthCallback = async () => {
   try {
     // Extract provider from URL path or query
-    const provider = route.query.provider as string || extractProviderFromPath()
+    const provider = typeof route.query.provider === 'string'
+      ? route.query.provider
+      : extractProviderFromPath()
 
     if (!provider) {
       throw new Error('OAuth provider not specified')
@@ -117,15 +105,8 @@ const processOAuthCallback = async () => {
         }
       }
 
-      // Show success message
-      if (isNewUser.value) {
-        toast.success(`Welcome! Your account has been created with ${providerName.value}`)
-      } else {
-        toast.success(`Welcome back! Logged in with ${providerName.value}`)
-      }
-
       // Redirect to dashboard after a short delay
-      setTimeout(() => {
+      redirectTimer = setTimeout(() => {
         authApi.navigateToDashboard()
       }, 2000)
 
@@ -137,9 +118,6 @@ const processOAuthCallback = async () => {
     console.error('OAuth callback error:', error)
     authStatus.value = 'error'
     errorMessage.value = error instanceof Error ? error.message : 'An unexpected error occurred'
-    toast.error(errorMessage.value)
-  } finally {
-    isProcessing.value = false
   }
 }
 
@@ -150,24 +128,22 @@ const extractProviderFromPath = (): string => {
   const segments = path.split('/')
 
   // Look for provider in various places
-  if (route.query.provider) {
-    return route.query.provider as string
+  if (typeof route.query.provider === 'string') {
+    return route.query.provider
   }
 
   // Check if provider is in the path
   const providerIndex = segments.indexOf('callback') - 1
-  if (providerIndex >= 0 && segments[providerIndex]) {
+  if (providerIndex >= 0 && segments[providerIndex] && segments[providerIndex] !== 'oauth') {
     return segments[providerIndex]
   }
 
   return ''
 }
 
-const retryAuth = () => {
-  router.push('/auth/login')
-}
-
-const goToLogin = () => {
-  router.push('/auth/login')
+function handleResponseAction() {
+  if (authStatus.value === 'error') {
+    router.push('/auth/login')
+  }
 }
 </script>

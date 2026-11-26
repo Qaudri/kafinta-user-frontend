@@ -102,7 +102,6 @@ export function useEmailVerification() {
         const authApi = useAuthApi();
         authApi.handleAuthSuccess(response);
 
-        toast.success(response?.message || 'Email verified successfully');
         return { success: true, message: response?.message || 'Email verified successfully' };
       } else {
         return { success: false, message: response?.message || 'Token verification failed' };

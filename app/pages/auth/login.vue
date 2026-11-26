@@ -1,16 +1,11 @@
 <template>
-  <div class="flex justify-center items-center h-screen">
-    <main class="w-full max-w-md mx-auto rounded-xl p-5 border-accent-200 border space-y-8">
-      <NavigationLogo @click="router.push('/');" class="w-48 mx-auto" />
-      <div>
-        <UiTypographyH2 class="font-medium text-3xl text-secondary text-center">Welcome back.</UiTypographyH2>
-        <UiTypographyP class="text-sm text-secondary text-center">Enter your details to resume your session.</UiTypographyP>
-      </div>
-      <form @submit.prevent="handleSignin()" class="grid gap-4">
+  <AuthFrame title="Welcome back" description="Enter your details to resume your session.">
+      <form @submit.prevent="handleSignin" class="grid gap-4">
         <FormInput
           label="Email"
           type="email"
           v-model:inputValue="email"
+          autocomplete="email"
           class="w-full"
           :error="errors.email ? (Array.isArray(errors.email) ? errors.email.join(' ') : (typeof errors.email === 'string' ? errors.email : '')) : undefined"
         />
@@ -18,11 +13,12 @@
           label="Password"
           type="password"
           v-model:inputValue="password"
+          autocomplete="current-password"
           class="w-full"
           :error="errors.password ? (Array.isArray(errors.password) ? errors.password.join(' ') : (typeof errors.password === 'string' ? errors.password : '')) : undefined"
         />
         <div class="flex justify-between items-center mb-5">
-          <nuxt-link to="/auth/forgot" class="text-sm text-secondary hover:text-primary duration-300 ease-in-out">Forgot password?</nuxt-link>
+          <NuxtLink to="/auth/forgot" class="text-sm text-content-muted transition-colors duration-ui hover:text-brand">Forgot password?</NuxtLink>
           <FormCheckbox
             v-model="remember_me"
             binary
@@ -31,18 +27,16 @@
           />
         </div>
         <FormButton :loading="buttonLoading" loading-text="Signing in...">Sign In</FormButton>
-        <p class="text-sm text-secondary text-center">
+        <p class="text-sm text-content-muted text-center">
           Not a member yet?
-          <nuxt-link to="/auth/signup" class="duration-300 ease-in-out hover:text-primary">
+          <NuxtLink to="/auth/signup" class="transition-colors duration-ui hover:text-brand">
             Create Account
-          </nuxt-link>
+          </NuxtLink>
         </p>
       </form>
 
-      <!-- OAuth Login Options -->
       <AuthOAuthButtons />
-    </main>
-  </div>
+  </AuthFrame>
 </template>
 
 <script setup>
@@ -58,7 +52,7 @@ useHead({
   ]
 });
 
-import { useRouter, useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { ref, computed } from "vue";
 import { useAuthStore } from '~/stores/auth';
 import { useAppToast } from "~/utils/toastify";

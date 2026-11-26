@@ -36,6 +36,7 @@ const isFocused = ref(false)
 const isPasswordHidden = ref(true)
 const generatedId = useId()
 const inputId = `input-${generatedId}`
+const errorId = `${inputId}-error`
 
 const currentValue = computed(() => {
   if (props.modelValue !== undefined) return String(props.modelValue)
@@ -126,10 +127,12 @@ defineExpose({
         :value="currentValue"
         :disabled="disabled"
         :autocomplete="autocomplete"
+        :aria-invalid="hasError || undefined"
+        :aria-describedby="typeof error === 'string' && error ? errorId : undefined"
         @input="handleInput"
         @focus="handleFocus"
         @blur="handleBlur"
-        :class="inputClasses"
+        :class="[inputClasses, { 'pr-12': type === 'password' }]"
         class="w-full min-h-11 py-2.5 px-4 border text-sm outline-none rounded-ui transition-[border-color,color,box-shadow] duration-ui peer"
         :placeholder="label"
       />
@@ -138,9 +141,9 @@ defineExpose({
       <button
         v-if="type === 'password'"
         type="button"
-        class="absolute right-3.5 flex items-center text-content-muted hover:text-brand focus-visible:outline-none transition-colors duration-fast"
+        :disabled="disabled"
+        class="absolute right-2 inline-flex h-9 w-9 items-center justify-center rounded-ui text-content-muted transition-colors duration-fast hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         @click="toggleReveal"
-        tabindex="-1"
         :aria-label="isPasswordHidden ? 'Show password' : 'Hide password'"
       >
         <UiIcon :name="isPasswordHidden ? 'eye' : 'eye-off'" size="sm" />
@@ -153,7 +156,7 @@ defineExpose({
     </label>
 
     <!-- Error message -->
-    <p v-if="typeof error === 'string' && error" class="text-xs text-status-danger mt-1">
+    <p v-if="typeof error === 'string' && error" :id="errorId" class="mt-1 text-xs text-status-danger">
       {{ error }}
     </p>
   </div>

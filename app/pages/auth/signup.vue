@@ -1,18 +1,11 @@
 <template>
-  <div class="flex justify-center items-center h-screen">
-    <main class="w-full max-w-md mx-auto rounded-xl p-5 border-accent-200 border space-y-8">
-      <NavigationLogo @click="router.push('/');" class="w-48 mx-auto" />
-
-      <div>
-        <UiTypographyH2 class="font-medium text-3xl text-secondary text-center">Create account.</UiTypographyH2>
-        <UiTypographyP class="text-sm text-secondary text-center">You are just a few steps away.</UiTypographyP>
-      </div>
-
-      <form @submit.prevent="handleSignup()" class="grid gap-4">
+  <AuthFrame title="Create your account" description="You are just a few steps away.">
+      <form @submit.prevent="handleSignup" class="grid gap-4">
         <FormInput
           label="Email"
           type="email"
           v-model:inputValue="email"
+          autocomplete="email"
           class="w-full"
           :error="errors.email ? (Array.isArray(errors.email) ? errors.email.join(' ') : (typeof errors.email === 'string' ? errors.email : '')) : undefined"
         />
@@ -20,6 +13,7 @@
           label="Username"
           type="text"
           v-model:inputValue="username"
+          autocomplete="username"
           class="w-full"
           :error="errors.username ? (Array.isArray(errors.username) ? errors.username.join(' ') : (typeof errors.username === 'string' ? errors.username : '')) : undefined"
         />
@@ -27,18 +21,17 @@
           label="Password"
           type="password"
           v-model:inputValue="password"
+          autocomplete="new-password"
           class="w-full"
           :error="errors.password ? (Array.isArray(errors.password) ? errors.password.join(' ') : (typeof errors.password === 'string' ? errors.password : '')) : undefined"
         />
 
         <FormButton :loading="buttonLoading" loading-text="Signing up...">Sign Up</FormButton>
-        <p class="text-sm w-fit -mt-2 mx-auto text-secondary text-center">Already a member? <NuxtLink to="/auth/login" class="duration-500 ease-in-out hover:text-primary">Sign In</NuxtLink></p>
+        <p class="text-sm -mt-2 text-center text-content-muted">Already a member? <NuxtLink to="/auth/login" class="transition-colors duration-ui hover:text-brand">Sign in</NuxtLink></p>
       </form>
 
-      <!-- OAuth Signup Options -->
       <AuthOAuthButtons />
-    </main>
-  </div>
+  </AuthFrame>
 </template>
 
 <script setup>

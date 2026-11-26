@@ -11,8 +11,9 @@
         pattern="[0-9]*"
         maxlength="1"
         :class="inputClasses"
-        class="w-12 h-12 md:w-14 md:h-14 text-center text-lg font-medium border rounded-md outline-none ring-0 focus:outline-none bg-white"
-        :style="disabled ? '' : 'transition: border-color 300ms ease-out, color 300ms ease-out;'"
+        :aria-label="`Digit ${index + 1} of ${length}`"
+        :aria-invalid="!!error"
+        class="h-12 w-12 rounded-ui border text-center text-lg font-medium text-content outline-none transition-[border-color,color,box-shadow] focus-visible:ring-2 focus-visible:ring-brand/20 md:h-14 md:w-14"
         @input="!disabled && handleInput(index, $event)"
         @keydown="!disabled && handleKeydown(index, $event)"
         @focus="!disabled && handleFocus(index)"
@@ -23,7 +24,7 @@
     </div>
 
     <!-- Error message -->
-    <div v-if="error" class="mt-2 text-sm text-red-600">
+    <div v-if="error" class="mt-2 text-sm text-status-danger" role="alert">
       {{ error }}
     </div>
   </div>
@@ -69,27 +70,27 @@ export default {
       if (this.disabled) {
         return [
           // Disabled state - no transitions, no hover effects
-          'border-accent-200 bg-accent-50 text-accent-400 cursor-not-allowed',
-          this.error ? 'border-red-300' : ''
+          'border-ui-border bg-surface-muted text-content-muted cursor-not-allowed',
+          this.error ? 'border-status-danger' : ''
         ].filter(Boolean).join(' ')
       }
 
       return [
         // Base styling
-        'border-accent-200',
+        'border-ui-border bg-surface',
 
         // Focus states
-        'focus:border-primary focus:border-opacity-100 focus:text-secondary',
-        'active:border-primary active:border-opacity-100 active:text-secondary',
+        'focus:border-brand focus:text-content',
+        'active:border-brand active:text-content',
 
         // Error states
-        this.error ? 'border-red-600 focus:border-red-600 active:border-red-600' : '',
+        this.error ? 'border-status-danger focus:border-status-danger active:border-status-danger' : '',
 
         // Default text color
-        'text-secondary',
+        'text-content',
 
         // Hover state
-        'hover:border-primary hover:border-opacity-60'
+        'hover:border-ui-border-strong'
       ].filter(Boolean).join(' ')
     },
 

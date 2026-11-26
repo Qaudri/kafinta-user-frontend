@@ -1,70 +1,64 @@
 <template>
-  <div class="flex justify-center items-center h-screen">
+  <AuthFrame
+    :card="!passwordUpdated"
+    :title="verification_passed ? 'Choose a new password' : 'Reset your password'"
+    :description="verification_passed ? 'Choose a new password to use with your account.' : 'Enter your email to receive a verification code.'"
+  >
+      <UiResponse
+        v-if="passwordUpdated"
+        status="success"
+        title="Password updated"
+        description="Your password has been changed. You can now sign in with your new password."
+        action-label="Sign in"
+        @action="goToLogin"
+      />
 
-    <div class="w-full max-w-md mx-auto rounded-xl p-5 border-accent-200 border space-y-8">
-      <NavigationLogo @click="router.push('/');" class="w-48 mx-auto" />
-      <div v-if="!verification_passed">
-        <UiTypographyH2 class="font-medium text-3xl text-secondary text-center">Reset your password</UiTypographyH2>
-        <UiTypographyP class="text-sm text-secondary text-center">Enter your email to receive a verification code</UiTypographyP>
-
-        <form v-if="!codeSent" @submit.prevent="requestCode()" class="grid gap-4 mt-8">
+      <template v-else-if="!verification_passed">
+        <form v-if="!codeSent" @submit.prevent="requestCode" class="grid gap-4">
           <FormInput
             label="Email"
             type="email"
             v-model:inputValue="email"
+            autocomplete="email"
             class="w-full"
             :error="emailError || undefined"
           />
           <FormButton :loading="loadingState" loading-text="Sending...">Send Reset Code</FormButton>
-          <button type="button" class="text-sm text-primary hover:underline mt-2" @click="codeSent = true">Have a code already?</button>
+          <button type="button" class="text-sm text-brand hover:underline" @click="codeSent = true">Have a code already?</button>
         </form>
 
-        <form v-else @submit.prevent="verify()" class="grid gap-4 mt-8">
-          <UiTypographyP class="text-sm text-secondary text-center">Enter the 6-digit code sent to your email</UiTypographyP>
-          <FormOtpInput v-model="code" :length="6" integerOnly class="justify-between" :error="codeError"/>
+        <form v-else @submit.prevent="verify" class="grid gap-4">
+          <p class="text-sm text-center text-content-muted">Enter the 6-digit code sent to your email</p>
+          <FormOtpInput v-model="code" :length="6" integerOnly :error="codeError" />
           <FormButton :loading="loadingState" loading-text="Verifying...">Verify Code</FormButton>
           <button
             type="button"
-            @click="code = ''"
-            class="text-sm text-primary hover:underline text-center"
+            @click="changeEmail"
+            class="text-sm text-brand hover:underline text-center"
           >
             Change email
           </button>
         </form>
-      </div>
+      </template>
 
-
-      <div v-else>
-        <h1 class="font-medium text-3xl text-secondary text-center">Reset your password</h1>
-        <p class="text-sm text-secondary mb-8 text-center">Choose a new password to use with your account.</p>
-
-        <form @submit.prevent="updatePassword()" class="grid gap-4 mt-8">
-          <FormInput
-            label="New password"
-            type="password"
-            v-model:inputValue="new_password"
-            placeholder="Enter your new password"
-            :error="newPasswordError || undefined"
-          />
-          <FormInput
-            label="New password"
-            type="password"
-            v-model:inputValue="new_password"
-            placeholder="Enter your new password"
-            :error="newPasswordError || undefined"
-          />
-          <FormInput
-            label="Confirm password"
-            type="password"
-            v-model:inputValue="confirm_password"
-            placeholder="Re-enter your new password"
-            :error="confirmPasswordError || undefined"
-          />
-          <FormButton :loading="loadingStatePassword" loading-text="Updating...">Update Password</FormButton>
-        </form>
-      </div>
-    </div>
-  </div>
+      <form v-else @submit.prevent="updatePassword" class="grid gap-4">
+        <FormInput
+          label="New password"
+          type="password"
+          v-model:inputValue="new_password"
+          autocomplete="new-password"
+          :error="newPasswordError || undefined"
+        />
+        <FormInput
+          label="Confirm password"
+          type="password"
+          v-model:inputValue="confirm_password"
+          autocomplete="new-password"
+          :error="confirmPasswordError || undefined"
+        />
+        <FormButton :loading="loadingStatePassword" loading-text="Updating...">Update Password</FormButton>
+      </form>
+  </AuthFrame>
 </template>
 
 <script setup>
@@ -80,7 +74,7 @@ useHead({
   ]
 });
 
-import { ref, watch, onMounted } from "vue";
+import { ref, onBeforeUnmount, onMounted } from "vue";
 import { useRouter, useRoute } from 'vue-router';
 import { useAppToast } from "~/utils/toastify";
 
@@ -91,6 +85,7 @@ const toast = useAppToast();
 const code = ref('');
 const codeSent = ref(false);
 const verification_passed = ref(false);
+const passwordUpdated = ref(false);
 const loadingState = ref(false);
 const loadingStatePassword = ref(false);
 const new_password = ref('');
@@ -101,21 +96,18 @@ const email = ref('');
 const emailError = ref('');
 const codeError = ref('');
 const token = ref('');
+let redirectTimer;
 
-// On mount, check for token in query and restore codeSent from localStorage
-onMounted(() => {
-  const storedCodeSent = localStorage.getItem('forgot_code_sent');
-  codeSent.value = storedCodeSent === 'true';
-  // If token is present in query, show password reset form directly
-  if (route.query.token) {
-    token.value = String(route.query.token);
-    verification_passed.value = true;
-  }
+onBeforeUnmount(() => {
+  if (redirectTimer) clearTimeout(redirectTimer);
 });
 
-// Watch codeSent and persist to localStorage
-watch(codeSent, (val) => {
-  localStorage.setItem('forgot_code_sent', val ? 'true' : 'false');
+// Restore the token-reset flow from its link; the code-reset flow stays in memory.
+onMounted(() => {
+  if (typeof route.query.token === 'string') {
+    token.value = route.query.token;
+    verification_passed.value = true;
+  }
 });
 
 async function requestCode() {
@@ -153,6 +145,12 @@ async function requestCode() {
   }
 }
 
+function changeEmail() {
+  codeSent.value = false;
+  code.value = '';
+  codeError.value = '';
+}
+
 async function verify() {
   if (!code.value || code.value.length !== 6) {
     codeError.value = 'Please enter a valid 6-digit verification code';
@@ -173,8 +171,6 @@ async function verify() {
     if (response.status === 'success') {
       verification_passed.value = true;
       toast.success(response.message || 'Code verified successfully');
-      // Optionally clear codeSent from localStorage
-      localStorage.removeItem('forgot_code_sent');
     } else {
       codeError.value = Array.isArray(response.errors?.code) ? response.errors.code.join(' ') : (typeof response.errors?.code === 'string' ? response.errors.code : (response?.message || 'Invalid verification code'));
       toast.error(response?.message || 'Invalid verification code');
@@ -225,20 +221,20 @@ async function updatePassword() {
         ? {
             token: token.value,
             password: new_password.value,
-            password_confirmation: new_password.value
+            password_confirmation: confirm_password.value
           }
         : {
             code: code.value,
             password: new_password.value,
-            password_confirmation: new_password.value
+            password_confirmation: confirm_password.value
           }
     });
 
     if (response?.success) {
-      toast.success(response.message || 'Password updated successfully');
+      passwordUpdated.value = true;
 
       // Redirect to login page after a short delay
-      setTimeout(() => {
+      redirectTimer = setTimeout(() => {
         router.push('/auth/login');
       }, 1500);
     } else {
@@ -255,7 +251,8 @@ async function updatePassword() {
   }
 }
 
-function returnHome() {
-  router.push('/');
+function goToLogin() {
+  if (redirectTimer) clearTimeout(redirectTimer);
+  router.push('/auth/login');
 }
 </script>

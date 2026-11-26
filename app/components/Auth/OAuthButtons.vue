@@ -2,42 +2,44 @@
   <div class="oauth-buttons">
     <!-- Divider -->
     <div class="flex items-center my-4">
-      <div class="flex-1 border-t border-gray-300"></div>
-      <span class="px-4 text-sm text-gray-500">{{ dividerText }}:</span>
-      <div class="flex-1 border-t border-gray-300"></div>
+      <div class="flex-1 border-t border-ui-border"></div>
+      <span class="px-4 text-sm text-content-muted">{{ dividerText }}</span>
+      <div class="flex-1 border-t border-ui-border"></div>
     </div>
 
     <!-- OAuth Provider Buttons - Row Layout -->
-    <div class="grid grid-cols-3 gap-4">
-      <UiButtonsTertiary
+    <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+      <UiButton
         v-for="provider in Object.keys(oauthProviders)" :key="provider"
-        @clicked="handleOAuthLogin(provider)"
+        variant="outline"
+        size="sm"
+        type="button"
+        @click="handleOAuthLogin(provider)"
         :disabled="isLoading"
-        :loading="isLoading"
+        :loading="isLoading && activeProvider === provider"
         loading-text="Connecting..."
-        :flexdisplay="true"
-        :class="[
-          isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-        ]"
+        class="min-h-11 w-full px-2"
       >
         <!-- Provider Icon -->
         <img
           :src="getProviderIcon(provider)"
           :alt="`${oauthProviders[provider as keyof typeof oauthProviders].name} logo`"
-          :class="getProviderIconClass(provider)"
+          :class="[getProviderIconClass(provider), provider === 'apple' ? 'dark:invert' : '']"
           :style="getProviderIconStyle(provider)"
         />
 
         <!-- Provider Name -->
-        <span class="text-gray-700">
+        <span class="text-content">
           {{ oauthProviders[provider as keyof typeof oauthProviders].name }}
         </span>
-      </UiButtonsTertiary>
+      </UiButton>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+
 interface Props {
   dividerText?: string
 }
@@ -51,6 +53,8 @@ const {
   oauthProviders,
   loginWithProvider
 } = useOAuth()
+
+const activeProvider = ref<string | null>(null)
 
 // Get the SVG icon path for each provider
 const getProviderIcon = (provider: string) => {
@@ -78,9 +82,6 @@ const getProviderIconStyle = (provider: string) => {
     facebook: {
       filter: 'brightness(0) saturate(100%) invert(27%) sepia(96%) saturate(1652%) hue-rotate(213deg) brightness(97%) contrast(97%)'
     },
-    apple: {
-      filter: 'brightness(0) saturate(100%) invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%) contrast(100%)'
-    },
     google: {
       // Google SVG should already have the gradient, no filter needed
     }
@@ -90,18 +91,11 @@ const getProviderIconStyle = (provider: string) => {
 
 // Handle OAuth login - errors will be shown when user clicks
 const handleOAuthLogin = async (provider: string) => {
-  await loginWithProvider(provider)
+  activeProvider.value = provider
+  try {
+    await loginWithProvider(provider)
+  } finally {
+    activeProvider.value = null
+  }
 }
 </script>
-
-<style scoped>
-/* Additional styles if needed */
-.oauth-buttons {
-  width: 100%;
-}
-
-/* Font Awesome icons - ensure they're loaded */
-.fab {
-  font-family: "Font Awesome 6 Brands";
-}
-</style>

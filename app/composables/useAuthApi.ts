@@ -14,7 +14,7 @@ export function useAuthApi() {
   const toast = useAppToast();
 
   // Helper function to handle successful auth responses
-  const handleAuthSuccess = async (response: any) => {
+  const handleAuthSuccess = (response: any) => {
     if (response.data?.user) {
       authStore.setUser(response.data.user);
       authStore.setVerified(!!response.data.user.email_verified_at);
@@ -36,6 +36,19 @@ export function useAuthApi() {
   return {
     // Helper for handling auth success
     handleAuthSuccess,
+
+    fetchProfile: async () => {
+      const response = await useCustomFetch<ApiResponse>('/api/user/profile', {
+        method: 'GET',
+        suppressAuthError: true
+      });
+
+      if (response.status === 'success') {
+        handleAuthSuccess(response);
+      }
+
+      return response;
+    },
 
     logout: async () => {
       const response = await useCustomFetch<ApiResponse>('/api/user/logout', {

@@ -1,13 +1,9 @@
 <template>
-  <div class="flex justify-center items-center py-16">
-    <main class="w-full max-w-md mx-auto rounded-xl p-5 border-accent-200 border space-y-8">
+  <AuthFrame
+    :title="mode === 'verify' ? 'Verify your email' : 'Change your email address'"
+    :description="mode === 'verify' ? `We sent a verification code to ${userEmail}. Enter it below to verify your account.` : undefined"
+  >
       <div v-if="mode === 'verify'">
-        <NavigationLogo @click="router.push('/');" class="w-48 mx-auto mb-6" />
-        <UiTypographyH2 class="font-medium text-3xl text-secondary text-center">Verify your email</UiTypographyH2>
-        <UiTypographyP class="text-sm text-secondary text-center mt-2">
-          We've sent a verification code to <strong>{{ userEmail }}</strong>.
-          Enter it below to verify your account and continue to your dashboard.
-        </UiTypographyP>
         <form @submit.prevent="handleVerifyWithCode" class="grid gap-6 mt-6 w-full">
           <div class="space-y-2">
             <FormOtpInput 
@@ -19,7 +15,7 @@
               :error="codeError"
               @complete="autoSubmitHandler"
             />
-            <p class="text-xs text-accent-600 text-center">
+            <p class="text-xs text-content-muted text-center">
               The code will expire in 10 minutes. You can request a new one anytime.
             </p>
           </div>
@@ -28,7 +24,7 @@
             <button
               type="button"
               @click="mode = 'changeEmail'"
-              class="text-sm text-accent-600 hover:text-primary"
+              class="text-sm text-content-muted transition-colors duration-ui hover:text-brand"
               :disabled="isLoading"
             >
               Use a different email address
@@ -36,7 +32,7 @@
             <button
               type="button"
               @click="resendCode"
-              class="text-sm text-primary hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+              class="text-sm text-brand hover:underline disabled:cursor-not-allowed disabled:opacity-50"
               :disabled="resendCooldown > 0 || isLoading"
             >
               {{ resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : 'Resend verification code' }}
@@ -44,9 +40,9 @@
           </div>
         </form>
         <!-- Troubleshooting Section -->
-        <div class="mt-6 p-4 bg-accent-50 rounded-lg border border-accent-200">
-          <UiTypographyH3 class="text-sm font-medium text-secondary mb-2">Didn't receive the email?</UiTypographyH3>
-          <ul class="text-xs text-accent-600 space-y-1">
+        <div class="mt-6 rounded-ui border border-ui-border bg-surface-muted p-4">
+          <h2 class="mb-2 text-sm font-medium text-content">Didn't receive the email?</h2>
+          <ul class="space-y-1 text-xs text-content-muted">
             <li>• Check your spam or junk folder</li>
             <li>• Make sure you entered the correct email address</li>
             <li>• Wait a few minutes - emails can take time to arrive</li>
@@ -56,8 +52,6 @@
       </div>
 
       <div v-else-if="mode === 'changeEmail'">
-        <NavigationLogo @click="router.push('/');" class="w-48 mx-auto mb-6" />
-        <UiTypographyH3 class="text-lg font-medium text-secondary mb-2 text-center">Change your email address</UiTypographyH3>
         <form @submit.prevent="handleChangeEmail" class="space-y-3 mt-6">
           <FormInput
             label="New Email"
@@ -74,11 +68,10 @@
             class="w-full"
           />
           <FormButton :loading="isLoading" loading-text="Updating...">Update Email</FormButton>
-          <button type="button" @click="mode = 'verify'" class="text-sm text-primary hover:underline block mx-auto mt-2">Back to verification</button>
+          <button type="button" @click="mode = 'verify'" class="text-sm text-brand hover:underline block mx-auto mt-2">Back to verification</button>
         </form>
       </div>
-    </main>
-  </div>
+  </AuthFrame>
 </template>
 
 <script setup>
@@ -101,7 +94,6 @@ import { useAuthApi } from "~/composables/useAuthApi";
 
 const authStore = useAuthStore();
 const route = useRoute();
-const router = useRouter();
 
 const {
   code,
