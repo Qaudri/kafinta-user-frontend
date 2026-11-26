@@ -26,7 +26,7 @@
       <!-- Desktop Navigation -->
       <div class="hidden md:flex flex-shrink-0">
         <!-- Authenticated User Menu -->
-        <ul v-if="isAuthenticated" class="flex gap-2 md:gap-3 lg:gap-5 items-center">
+        <ul v-if="isAuthenticated" class="flex items-center gap-6">
           <li class="flex items-center gap-2">
             <UiThemeToggle />
             <!-- Cart icon -->
@@ -42,17 +42,9 @@
             </button>
           </li>
 
-          <li v-if="showMarketplaceLink">
-            <UiButton to="/marketplace/" variant="plain" class="whitespace-nowrap">Marketplace</UiButton>
-          </li>
-
-          <!-- Role-based navigation (Become a Seller button) -->
-          <li v-if="!isSeller">
-            <UiButtonsSecondary @clicked="switchToSelling" class="text-sm whitespace-nowrap">Become a Seller</UiButtonsSecondary>
-          </li>
-
-          <!-- User profile dropdown (common for authenticated users) -->
-          <li class="relative">
+          <li class="flex items-center gap-2">
+            <UiButton v-if="showMarketplaceLink" to="/marketplace/" variant="plain" class="whitespace-nowrap">Marketplace</UiButton>
+            <UiButtonsSecondary v-if="!isSeller" @clicked="switchToSelling" class="text-sm whitespace-nowrap">Become a Seller</UiButtonsSecondary>
             <UiDropdownMenu :items="userMenuItems">
               <template #trigger="{ open, toggleMenu }">
                 <button @click="toggleMenu" class="profile-trigger" title="Click to open user menu">
@@ -64,7 +56,7 @@
         </ul>
 
         <!-- Unauthenticated User Menu -->
-        <ul v-else class="flex gap-2 md:gap-3 lg:gap-5 items-center">
+        <ul v-else class="flex items-center gap-6">
           <li class="flex items-center gap-2">
             <UiThemeToggle />
             <!-- Cart icon -->
@@ -81,8 +73,6 @@
             <UiButton to="/auth/login" variant="plain" class="whitespace-nowrap">
               Sign In
             </UiButton>
-          </li>
-          <li>
             <UiButtonsPrimary :url="{path: '/auth/signup'}" class="text-sm whitespace-nowrap">Sign Up</UiButtonsPrimary>
           </li>
         </ul>
@@ -97,6 +87,17 @@
 
         <div class="flex items-center gap-2">
           <UiThemeToggle />
+          <button
+            v-if="showCart"
+            type="button"
+            aria-label="Cart"
+            title="Cart"
+            @click="handleCartClick"
+            class="relative inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <UiIconsCart class="h-5 w-5" />
+            <span v-if="cartItemCountComputed > 0" class="absolute right-1 top-1 h-2 w-2 rounded-full bg-brand"></span>
+          </button>
           <button
             type="button"
             class="inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
@@ -114,8 +115,6 @@
         :menu_revealed="menuRevealed"
         :showMarketplaceLink="showMarketplaceLink"
         :hasNotifications="hasNotifications"
-        :cartItemCount="cartItemCount"
-        @cartClicked="toggleCart"
         @logout="logout"
       />
     </div>

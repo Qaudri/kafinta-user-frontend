@@ -1,42 +1,60 @@
 <template>
   <LayoutsMarketplace>
-    <Container :addTopBottomPadding="false" class="py-8 pb-18">
-      <div class="mt-2">
-        <div class="flex items-center justify-between">
-          <div>
-            <UiTypographyH2 class="text-secondary text-xl md:text-2xl 2xl:text-3xl font-medium">Top Locations</UiTypographyH2>
-            <UiTypographyP>Locations our users shop for the most</UiTypographyP>
+    <section class="border-b border-ui-border bg-surface-subtle">
+      <Container :addTopBottomPadding="false" class="py-10 sm:py-12">
+        <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div class="max-w-2xl">
+            <p class="mb-2 text-sm font-medium uppercase tracking-wide text-brand">Find your room</p>
+            <h1 class="text-3xl font-semibold tracking-tight text-content sm:text-4xl">Shop by space</h1>
+            <p class="mt-2 text-content-muted">Explore furniture and home essentials for the places you live in.</p>
           </div>
-          <UiButtonsSecondary @clicked="navigateToAllLocations" class="flex gap-1 items-center">
-            See All
-            <UiIconsChevron class="transform rotate-90 w-4 h-4" />
-          </UiButtonsSecondary>
+          <UiButton to="/marketplace/locations" variant="plain" class="group w-fit whitespace-nowrap">
+            Browse all rooms
+            <UiIcon name="arrow-right" size="sm" class="transition-transform duration-ui group-hover:translate-x-1" />
+          </UiButton>
         </div>
 
-        <!-- Loading state -->
-        <div v-if="isLoading" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-3 mt-6">
-          <UiSkeleton v-for="i in 4" :key="`skeleton-${i}`" height="120px" class="rounded-lg" />
+        <div v-if="isLoading" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <UiSkeleton v-for="i in 4" :key="`room-skeleton-${i}`" height="7.5rem" class="rounded-ui" />
         </div>
 
-        <!-- Loaded state -->
-        <ul v-else class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-3 mt-6">
+        <div v-else-if="locationsError" class="max-w-2xl">
+          <UiResponse
+            status="error"
+            title="Rooms unavailable"
+            :description="locationsError"
+            action-label="Try again"
+            @action="retryFetchLocations"
+          />
+        </div>
+
+        <ul v-else-if="displayedLocations.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <li v-for="location in displayedLocations" :key="location.id">
-            <button @click="navigateToLocation(location)" class="p-5 flex gap-5 border border-secondary border-opacity-20 items-center rounded-lg hover:border-primary duration-300 ease-in-out w-full">
-              <div class="bg-primary h-20 w-20 rounded-full flex items-center justify-center flex-shrink-0">
-                <img class="w-14 h-14" :alt="location.name" :src="location.icon" />
-              </div>
-
-              <div class="text-left">
-                <h3 class="text-secondary text-lg font-medium">{{ location.name }}</h3>
-                <p class="text-secondary text-sm mt-0">{{ location.products }}</p>
-              </div>
+            <button
+              type="button"
+              @click="navigateToLocation(location)"
+              class="group flex min-h-30 w-full items-center gap-4 rounded-ui border border-ui-border bg-surface p-4 text-left transition-colors duration-ui hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-ui bg-brand/10">
+                <img class="h-10 w-10 object-contain" :alt="''" :src="location.icon" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-semibold text-content">{{ location.name }}</span>
+                <span class="mt-1 block text-sm text-content-muted">{{ location.products }}</span>
+              </span>
+              <UiIcon name="arrow-right" size="sm" class="shrink-0 text-content-muted transition-transform duration-ui group-hover:translate-x-1 group-hover:text-brand" />
             </button>
           </li>
         </ul>
-      </div>
-    </Container>
 
-    <section class="py-10">
+        <div v-else class="rounded-ui border border-ui-border bg-surface px-6 py-10 text-center">
+          <h2 class="text-lg font-semibold text-content">No rooms available</h2>
+          <p class="mt-2 text-sm text-content-muted">Check back later for new spaces to explore.</p>
+        </div>
+      </Container>
+    </section>
+
+    <section class="py-6 sm:py-10">
       <Container class="space-y-8">
         <CarouselsProductShowcase
           endpoint="/api/products/top"
@@ -74,15 +92,14 @@ useHead({
 });
 
 import { ref, computed, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
 import { useProductFilters } from '~/composables/useProductFilters';
 import { useFiltersStore } from '~/stores/filters';
 import { storeToRefs } from 'pinia';
 
-const router = useRouter();
 const filtersStore = useFiltersStore();
-const { locations: apiLocations, isLoading } = storeToRefs(filtersStore);
+const { categories, locations: apiLocations, isLoading } = storeToRefs(filtersStore);
 const productFilters = useProductFilters();
+const locationsError = ref('');
 
 // Map location names to local icon paths and product descriptions
 const locationMetadata = {
@@ -121,18 +138,27 @@ const navigateToLocation = async (location) => {
   await productFilters.selectLocationAndNavigate(location);
 };
 
-const navigateToAllLocations = () => {
-  router.push({ name: 'marketplace-locations' });
-};
+async function retryFetchLocations() {
+  filtersStore.clearFailedRequest('locations')
+  await loadLocations()
+}
+
+async function loadLocations() {
+  locationsError.value = ''
+  const result = await filtersStore.fetchLocations()
+  if (result === false && !apiLocations.value.length) {
+    locationsError.value = filtersStore.error || 'Unable to load rooms. Please try again.'
+  }
+}
 
 // Load the category and location data needed by the marketplace landing page
 onMounted(async () => {
-  if (filtersStore.categories.length === 0) {
+  if (categories.value.length === 0) {
     await filtersStore.fetchCategories();
   }
 
   if (apiLocations.value.length === 0) {
-    await filtersStore.fetchLocations();
+    await loadLocations();
   }
 });
 </script>
