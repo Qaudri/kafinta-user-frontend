@@ -1,6 +1,6 @@
 <template>
   <footer class="border-t border-ui-border bg-surface text-content w-full">
-    <Container class="grid grid-cols-2 lg:grid-cols-4 gap-5 max-w-7xl mx-auto py-8">
+    <Container class="grid grid-cols-2 gap-5 py-8 lg:grid-cols-4">
       <div class="flex flex-col gap-2 text-left items-start">
         <h4 class="uppercase text-content text-base font-medium mb-2">Company</h4>
         <NuxtLink to="#" class="text-content-muted hover:text-brand hover:underline underline-offset-4">About</NuxtLink>
@@ -35,30 +35,27 @@
       </div>
     </Container>
 
-    <Container :addTopBottomPadding="false" class="border-t border-ui-border py-6 grid gap-6 md:grid-cols-[1fr_auto_1fr] md:items-center">
-      <div class="flex items-center gap-5 md:justify-self-start">
+    <Container
+      :addTopBottomPadding="false"
+      class="flex flex-col items-center gap-5 border-t border-ui-border py-6 sm:flex-row sm:justify-between"
+    >
+      <div class="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
         <NavigationLogo class="m-0 w-28" />
-        <UiTypographyP :small_text="true" class="text-content-muted text-xs md:text-sm">&copy; Kafinta {{ new Date().getFullYear() }}</UiTypographyP>
+        <p class="text-center text-xs text-content-muted sm:text-left sm:text-sm">
+          &copy; {{ new Date().getFullYear() }} Kafinta. All rights reserved.
+        </p>
       </div>
 
-      <div class="flex items-center gap-3 md:justify-self-center">
-        
-          <div class="duration-500 ease-in-out cursor-pointer h-9 w-9 bg-surface-muted hover:bg-ui-border rounded-ui flex justify-center items-center">
-            <img src="/images/logos/facebook_f.svg" class="w-6 h-6" alt="">
-          </div>
-        
-
-        
-          <div class="duration-500 ease-in-out cursor-pointer h-9 w-9 bg-surface-muted hover:bg-ui-border rounded-ui flex justify-center items-center">
-            <img src="/images/logos/twitter.svg" class="w-6 h-6" alt="">
-          </div>
-        
-
-        
-          <div class="duration-500 ease-in-out cursor-pointer h-9 w-9 bg-surface-muted hover:bg-ui-border rounded-ui flex justify-center items-center">
-            <img src="/images/logos/instagram.svg" class="w-6 h-6" alt="">
-          </div>
-        
+      <div class="flex items-center justify-center gap-3 sm:justify-end">
+        <span class="flex h-9 w-9 items-center justify-center rounded-ui bg-surface-muted transition-colors duration-ui hover:bg-ui-border">
+          <img src="/images/logos/facebook_f.svg" class="h-4 w-4 opacity-60 invert dark:invert-0" alt="">
+        </span>
+        <span class="flex h-9 w-9 items-center justify-center rounded-ui bg-surface-muted transition-colors duration-ui hover:bg-ui-border">
+          <img src="/images/logos/twitter.svg" class="h-4 w-4 opacity-60 invert dark:invert-0" alt="">
+        </span>
+        <span class="flex h-9 w-9 items-center justify-center rounded-ui bg-surface-muted transition-colors duration-ui hover:bg-ui-border">
+          <img src="/images/logos/instagram.svg" class="h-4 w-4 opacity-60 invert dark:invert-0" alt="">
+        </span>
       </div>
     </Container>
   </footer>

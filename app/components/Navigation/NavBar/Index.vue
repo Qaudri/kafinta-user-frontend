@@ -31,7 +31,7 @@
             <UiThemeToggle />
             <!-- Cart icon -->
             <button v-if="showCart" type="button" aria-label="Cart" title="Cart" @click="handleCartClick" class="relative inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-              <UiIconsCart class="h-5 w-5" />
+              <UiIcon name="cart" size="md" />
               <span v-if="cartItemCountComputed > 0" class="h-2 w-2 bg-brand rounded-full top-1 right-1 absolute"></span>
             </button>
 
@@ -61,7 +61,7 @@
             <UiThemeToggle />
             <!-- Cart icon -->
             <button v-if="showCart" type="button" aria-label="Cart" title="Cart" @click="toggleCart" class="relative inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-              <UiIconsCart class="h-5 w-5" />
+              <UiIcon name="cart" size="md" />
               <span v-if="cartItemCountComputed > 0" class="h-2 w-2 bg-brand rounded-full top-1 right-1 absolute"></span>
             </button>
           </li>
@@ -95,7 +95,7 @@
             @click="handleCartClick"
             class="relative inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <UiIconsCart class="h-5 w-5" />
+            <UiIcon name="cart" size="md" />
             <span v-if="cartItemCountComputed > 0" class="absolute right-1 top-1 h-2 w-2 rounded-full bg-brand"></span>
           </button>
           <button
