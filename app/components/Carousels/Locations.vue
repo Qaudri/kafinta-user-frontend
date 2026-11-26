@@ -170,6 +170,7 @@ async function selectLocation(location) {
 }
 
 async function retryFetch() {
+  filtersStore.clearFailedRequest('locations')
   await filtersStore.fetchLocations();
 }
 

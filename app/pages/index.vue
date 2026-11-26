@@ -139,56 +139,63 @@
 
       <section class="border-y border-ui-border bg-surface-subtle">
         <Container>
-          <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
+          <div class="grid gap-8 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
+            <div class="max-w-md">
               <p class="mb-2 text-sm font-medium uppercase tracking-wide text-brand">Explore</p>
               <h2 class="text-3xl font-semibold tracking-tight text-content">Shop by category</h2>
               <p class="mt-2 text-content-muted">Start with what you need and find the right piece.</p>
-            </div>
-            <UiButton to="/marketplace/categories" variant="outline">
-              All categories
-              <UiIcon name="arrow-right" size="sm" />
-            </UiButton>
-          </div>
-
-          <div v-if="isLoading" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-            <UiSkeleton v-for="n in 8" :key="n" height="3.5rem" />
-          </div>
-
-          <ul v-else-if="categories && categories.length" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-            <li v-for="item in categories" :key="item.id">
-              <UiButton
-                variant="outline"
-                class="w-full"
-                @click="selectCategory(item)"
-              >
-                <span class="truncate">{{ item.name }}</span>
-                <UiIcon name="arrow-right" size="sm" class="shrink-0" />
+              <UiButton to="/marketplace/categories" variant="outline" class="group mt-6">
+                Explore categories
+                <UiIcon name="arrow-right" size="sm" class="transition-transform duration-ui group-hover:translate-x-1" />
               </UiButton>
-            </li>
-          </ul>
+            </div>
 
-          <div v-else-if="error" class="py-6">
-            <UiResponse
-              status="error"
-              title="Categories unavailable"
-              :description="error"
-              action-label="Try again"
-              @action="retryFetchCategories"
-            />
-          </div>
+            <div class="min-w-0">
+              <div v-if="isLoading" class="flex flex-wrap gap-3">
+                <UiSkeleton
+                  v-for="(width, index) in categorySkeletonWidths"
+                  :key="index"
+                  :width="width"
+                  height="2.75rem"
+                />
+              </div>
 
-          <div v-else class="mx-auto max-w-xl border border-ui-border bg-surface p-8 text-center">
-            <UiIcon name="circle-x" size="lg" class="mx-auto text-content-muted" />
-            <h3 class="mt-4 text-lg font-semibold text-content">
-              No categories available
-            </h3>
-            <p class="mt-2 text-sm text-content-muted">
-              Check back later for new categories.
-            </p>
-            <UiButton variant="outline" class="mt-5" @click="retryFetchCategories">
-              Try again
-            </UiButton>
+              <ul v-else-if="categories && categories.length" class="flex flex-wrap gap-3">
+                <li v-for="item in categories" :key="item.id" class="max-w-full">
+                  <UiButton
+                    variant="outline"
+                    class="max-w-full"
+                    @click="selectCategory(item)"
+                  >
+                    <span class="max-w-xs break-words text-left">{{ item.name }}</span>
+                    <UiIcon name="arrow-right" size="sm" class="shrink-0" />
+                  </UiButton>
+                </li>
+              </ul>
+
+              <div v-else-if="error" class="py-6">
+                <UiResponse
+                  status="error"
+                  title="Categories unavailable"
+                  :description="error"
+                  action-label="Try again"
+                  @action="retryFetchCategories"
+                />
+              </div>
+
+              <div v-else class="rounded-ui border border-ui-border bg-surface p-6 text-center">
+                <UiIcon name="circle-x" size="lg" class="mx-auto text-content-muted" />
+                <h3 class="mt-4 text-lg font-semibold text-content">
+                  No categories available
+                </h3>
+                <p class="mt-2 text-sm text-content-muted">
+                  Check back later for new categories.
+                </p>
+                <UiButton variant="outline" class="mt-5" @click="retryFetchCategories">
+                  Try again
+                </UiButton>
+              </div>
+            </div>
           </div>
         </Container>
       </section>
@@ -214,6 +221,7 @@ useHead({
 const filtersStore = useFiltersStore()
 const { categories, isLoading, error } = storeToRefs(filtersStore)
 const productFilters = useProductFilters()
+const categorySkeletonWidths = ['8rem', '11rem', '9rem', '13rem', '10rem', '7rem', '12rem', '9rem']
 
 const searchBox = ref(false)
 const searchButtonHovered = ref(false)
@@ -232,6 +240,7 @@ async function selectLocation(locationId) {
 }
 
 async function retryFetchCategories() {
+  filtersStore.clearFailedRequest('categories')
   await filtersStore.fetchCategories()
 }
 

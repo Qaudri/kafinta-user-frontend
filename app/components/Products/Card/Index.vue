@@ -16,7 +16,7 @@
                 <img :src="image" :alt="name" class="w-full aspect-[4/3] object-cover" />
             </template>
             <div v-else class="w-full aspect-[4/3] bg-surface-muted flex flex-col items-center justify-center gap-2 text-center">
-                <UiIcon name="camera" size="xl" class="text-content-muted" />
+                <UiIcon name="image" size="xl" class="text-content-muted" />
                 <span class="text-sm text-content-muted">No image available</span>
             </div>
             <div class="p-4">

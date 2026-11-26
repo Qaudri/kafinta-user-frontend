@@ -49,7 +49,7 @@ function handleImageLoad() {
         v-else
         class="w-full h-full flex flex-col items-center justify-center gap-1.5 p-2 text-content-muted"
       >
-        <UiIcon name="camera" size="lg" />
+        <UiIcon name="image" size="lg" />
         <span class="text-xs text-content-muted truncate max-w-full px-2">{{ alt || 'Image not available' }}</span>
       </div>
     </div>
