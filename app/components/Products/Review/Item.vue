@@ -1,14 +1,14 @@
 <template>
-  <article class="grid gap-2">
-    <div class="flex gap-2">
+  <article class="grid gap-3">
+    <div class="flex gap-2" :aria-label="`Rated ${review} out of 5`">
       <ProductsReviewStars :review="review" />
     </div>
-    <UiTypographyP>{{ text }}</UiTypographyP>
-    <div class="flex justify-between items-center">
-      <UiTypographyP>{{ date }} by {{reviewer}}</UiTypographyP>
-      <div class="text-green-500 flex items-center gap-2">
-        <UiIconsBadge />
-        <UiTypographyP>Verified purchase</UiTypographyP>
+    <p class="text-sm leading-6 text-content">{{ text }}</p>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-xs text-content-muted">{{ date }} by {{ reviewer }}</p>
+      <div class="flex items-center gap-1.5 text-status-success">
+        <UiIcon name="circle-check" size="xs" />
+        <span class="text-xs font-medium">Verified purchase</span>
       </div>
     </div>
   </article>

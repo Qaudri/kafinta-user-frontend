@@ -1,21 +1,18 @@
 <template>
-  <div class="text-secondary flex gap-2 items-baseline">
-    <div class="flex">
-      <!-- Loading state: all gray stars -->
-      <UiIconsStar v-if="loading" v-for="i in 5" :key="i" class="w-4 h-4 text-accent-100" />
-      <!-- Loaded state: filled, half, and empty stars based on rating -->
-      <div v-else class="flex relative">
-        <UiIconsStar v-for="n in 5" :key="n" class="w-4 h-4 text-accent-200" />
-        <div class="absolute top-0 left-0 flex overflow-hidden" :style="{ width: `${(rating || 0) * 20}%` }">
-          <UiIconsStar v-for="n in 5" :key="`filled-${n}`" class="w-4 h-4 text-yellow-500" />
-        </div>
+  <div class="flex items-baseline gap-2 text-content">
+    <div class="relative flex" :aria-label="loading ? 'Loading rating' : `Rated ${rating || 0} out of 5`" role="img">
+      <div class="flex text-content-muted" aria-hidden="true">
+        <UiIcon v-for="star in 5" :key="`empty-${star}`" name="star" size="xs" class="[&>svg]:fill-current" />
+      </div>
+      <div v-if="!loading" class="absolute left-0 top-0 flex overflow-hidden whitespace-nowrap text-brand" :style="{ width: `${Math.min(Math.max(Number(rating || 0), 0), 5) * 20}%` }" aria-hidden="true">
+        <UiIcon v-for="star in 5" :key="`filled-${star}`" name="star" size="xs" class="[&>svg]:fill-current" />
       </div>
     </div>
-    <UiTypographyP v-if="!loading && rating">({{ rating }})</UiTypographyP>
+    <span v-if="!loading && rating" class="text-xs text-content-muted">({{ rating }})</span>
   </div>
 </template>
-<script setup>
-const props = defineProps({
+<script setup lang="ts">
+defineProps({
   loading: Boolean,
   rating: Number
 })

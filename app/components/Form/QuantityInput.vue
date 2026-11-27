@@ -1,6 +1,6 @@
 <template>
   <div>
-    <label v-if="label" class="block mb-2 text-sm font-medium text-secondary">{{ label }}</label>
+    <label v-if="label" :for="inputId" class="mb-2 block text-sm font-medium text-content">{{ label }}</label>
     <div class="flex items-center gap-2" :class="containerClass">
       <button
         type="button"
@@ -9,17 +9,16 @@
         :disabled="modelValue <= 1"
         aria-label="Decrease quantity"
       >
-      <svg :class="iconClass" xmlns="http://www.w3.org/2000/svg" width="800px" height="800px" viewBox="0 0 24 24" fill="none">
-        <path d="M4 12L20 12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+        <UiIcon name="minus" :size="iconSize" />
       </button>
       <input
+        :id="inputId"
         type="number"
         :value="modelValue"
         @input="onInput"
         min="1"
         :class="inputClass"
-        class="text-center rounded no-spinner focus:outline-none active:outline-none"
+        class="rounded-ui border border-ui-border bg-surface text-center text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         aria-label="Quantity"
       />
       <button
@@ -28,9 +27,7 @@
         @click="increment"
         aria-label="Increase quantity"
       >
-      <svg :class="iconClass" xmlns="http://www.w3.org/2000/svg" width="800px" height="800px" viewBox="0 0 24 24" fill="none">
-        <path d="M4 12H20M12 4V20" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+        <UiIcon name="plus" :size="iconSize" />
       </button>
     </div>
   </div>
@@ -54,31 +51,35 @@ const props = defineProps({
   }
 });
 const emit = defineEmits(['update:modelValue']);
+const inputId = `quantity-${useId()}`
 
 const sizeConfig = {
   sm: {
     container: 'gap-1',
-    button: 'aspect-square p-1 flex items-center justify-center border border-accent-200 bg-secondary rounded text-xs font-bold hover:bg-primary duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed',
-    icon: 'w-3 h-3',
-    input: 'w-8 py-1 text-xs'
+    button: 'h-8 w-8',
+    iconSize: 'xs',
+    input: 'w-10 py-1 text-xs'
   },
   md: {
     container: 'gap-2',
-    button: 'aspect-square p-2 flex items-center justify-center border border-accent-200 bg-secondary rounded text-lg font-bold hover:bg-primary duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed',
-    icon: 'w-6 h-6',
-    input: 'w-12 py-2 text-lg'
+    button: 'h-10 w-10',
+    iconSize: 'sm',
+    input: 'w-12 py-2 text-base'
   },
   lg: {
     container: 'gap-3',
-    button: 'aspect-square p-3 flex items-center justify-center border border-accent-200 bg-secondary rounded text-xl font-bold hover:bg-primary duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed',
-    icon: 'w-7 h-7',
-    input: 'w-16 py-3 text-xl'
+    button: 'h-12 w-12',
+    iconSize: 'md',
+    input: 'w-16 py-3 text-lg'
   }
 }
 
 const containerClass = computed(() => sizeConfig[props.size].container)
-const buttonClass = computed(() => sizeConfig[props.size].button)
-const iconClass = computed(() => sizeConfig[props.size].icon)
+const buttonClass = computed(() => [
+  'inline-flex items-center justify-center rounded-ui-sm border border-ui-border bg-surface-muted text-content transition-colors duration-ui hover:border-brand hover:bg-brand hover:text-brand-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-45',
+  sizeConfig[props.size].button
+])
+const iconSize = computed(() => sizeConfig[props.size].iconSize)
 const inputClass = computed(() => sizeConfig[props.size].input)
 
 function decrement() {

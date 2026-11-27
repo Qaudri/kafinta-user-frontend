@@ -1,76 +1,76 @@
 <template>
-  <div class="col-span-1 lg:col-span-2">
+  <div class="min-w-0">
     <template v-if="isLoading">
-      <UiSkeleton height="2.5rem" class="mb-3 full" />
-      <UiSkeleton height="1.5rem" class="mb-2 full" />
-      <UiSkeleton height="1.5rem" class="mb-2 full" />
-      <UiSkeleton height="2rem" class="mb-4 full" />
-      <UiSkeleton height="3rem" class="mb-4 full" />
+      <UiSkeleton height="2.5rem" class="mb-3 w-2/3" />
+      <UiSkeleton height="1.5rem" class="mb-2 w-1/2" />
+      <UiSkeleton height="1.5rem" class="mb-2 w-1/3" />
+      <UiSkeleton height="2rem" class="mb-4 w-2/5" />
+      <UiSkeleton height="3rem" class="mb-4 w-full" />
       <UiSkeleton height="2.5rem" class="w-full" />
     </template>
     <template v-else>
       <UiBreadcrumbs :model="breadcrumbItems" />
       <div class="mt-2 flex flex-wrap items-center gap-2">
-        <span v-if="product?.category?.name" class="inline-flex items-center rounded-full bg-accent-100 px-3 py-1 text-xs font-medium text-secondary">
+        <span v-if="product?.category?.name" class="inline-flex items-center rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-content">
           {{ product.category.name }}
         </span>
-        <span v-if="product?.location?.name" class="inline-flex items-center rounded-full bg-accent-100 px-3 py-1 text-xs font-medium text-secondary">
+        <span v-if="product?.location?.name" class="inline-flex items-center rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-content">
           {{ product.location.name }}
         </span>
-        <span v-if="product?.subcategory?.name" class="inline-flex items-center rounded-full bg-accent-100 px-3 py-1 text-xs font-medium text-secondary">
+        <span v-if="product?.subcategory?.name" class="inline-flex items-center rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-content">
           {{ product.subcategory.name }}
         </span>
       </div>
 
-      <UiTypographyH2 class="mt-3">{{ product?.name || 'N/A' }}</UiTypographyH2>
-      <UiTypographyP class="mt-2 text-accent-500 flex flex-wrap items-center gap-2">
+      <h1 class="mt-3 text-2xl font-semibold tracking-tight text-content sm:text-3xl">{{ product?.name || 'N/A' }}</h1>
+      <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-content-muted">
         <span>Listed by</span>
-        <UiButtonsSecondary>{{ product?.user?.name || 'Seller' }}</UiButtonsSecondary>
-      </UiTypographyP>
+        <span class="font-medium text-content">{{ product?.user?.name || 'Seller' }}</span>
+      </p>
 
-      <div class="flex flex-wrap items-center gap-3 my-4">
+      <div class="my-4 flex flex-wrap items-center gap-3">
         <ProductsReviewStars :review="Number(product?.rating || product?.average_rating || 0)" />
-        <UiTypographyP class="text-sm text-accent-500">
+        <p class="text-sm text-content-muted">
           {{ Number(product?.review_count || product?.reviews_count || 0) }} review{{ Number(product?.review_count || product?.reviews_count || 0) !== 1 ? 's' : '' }}
-        </UiTypographyP>
+        </p>
       </div>
 
-      <div class="rounded-xl border border-accent-200 bg-white p-4 sm:p-5">
+      <div class="rounded-ui border border-ui-border bg-surface p-4 sm:p-5">
         <div class="flex items-end gap-3 flex-wrap">
-          <UiTypographyH2 class="m-0">
+          <p class="m-0 text-2xl font-semibold text-content sm:text-3xl">
             ₦{{ formatPrice(product?.price) }}
-          </UiTypographyH2>
-          <UiTypographyP v-if="product?.previous_price && product?.previous_price !== product?.price" class="text-accent-400 line-through">
+          </p>
+          <p v-if="product?.previous_price && product?.previous_price !== product?.price" class="text-content-muted line-through">
             ₦{{ formatPrice(product?.previous_price) }}
-          </UiTypographyP>
-          <span v-if="product?.discount || (product?.previous_price && product?.previous_price > product?.price)" class="inline-flex items-center rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white">
+          </p>
+          <span v-if="product?.discount || (product?.previous_price && product?.previous_price > product?.price)" class="inline-flex items-center rounded-ui-sm bg-status-danger-solid px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white">
             Sale
           </span>
         </div>
-        <UiTypographyP v-if="product?.discount || (product?.previous_price && product?.previous_price > product?.price)" class="mt-2 text-sm text-red-600">
+        <p v-if="product?.discount || (product?.previous_price && product?.previous_price > product?.price)" class="mt-2 text-sm text-status-danger">
           {{ product?.discount || Math.round(((Number(product?.previous_price || 0) - Number(product?.price || 0)) / Number(product?.previous_price || 1)) * 100) }}% off
-        </UiTypographyP>
+        </p>
       </div>
 
-      <div v-if="product?.description" class="mt-5 rounded-xl border border-accent-200 bg-accent-50 p-4 text-sm text-secondary">
+      <div v-if="product?.description" class="mt-5 rounded-ui border border-ui-border bg-surface-muted p-4 text-sm text-content">
         {{ product.description }}
       </div>
 
-      <div v-if="product?.manage_stock" class="mt-4 text-sm text-accent-500">
-        Stock available: <span class="font-medium text-secondary">{{ product?.stock_quantity ?? 0 }}</span>
+      <div v-if="product?.manage_stock" class="mt-4 text-sm text-content-muted">
+        Stock available: <span class="font-medium text-content">{{ product?.stock_quantity ?? 0 }}</span>
       </div>
 
-      <hr class="mt-5" />
-      <form @submit.prevent="handleAddToCart" class="grid gap-5 mt-5">
-        <div class="flex gap-5 items-end">
-          <FormQuantityInput v-model="quantity" class="col-span-2" />
+      <hr class="mt-5 border-ui-border" />
+      <form @submit.prevent="handleAddToCart" class="mt-5 grid gap-5">
+        <div class="flex flex-wrap items-end gap-4">
+          <FormQuantityInput v-model="quantity" />
           <FormButton
             :loading="isAddingToCart"
             :disabled="isAddingToCart"
             loading-text="Adding..."
-            class="col-span-3 gap-5 h-[46px] items-center"
+            class="h-11 items-center gap-3"
           >
-            <UiIconsCart class="w-5 h-5 block" />Add to cart
+            <UiIcon name="cart" size="sm" />Add to cart
           </FormButton>
         </div>
       </form>

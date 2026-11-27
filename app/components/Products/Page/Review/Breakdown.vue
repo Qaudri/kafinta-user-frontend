@@ -2,7 +2,7 @@
   <div class="grid grid-cols-2 gap-5">
     <div v-for="item in breakdown" :key="item.id">
       <ChartPie :value="item.value" :max="5" :decimals="hasDecimal(item.value) ? 1 : 0" />
-      <UiTypographyP class="text-center mt-3">{{ item.title}}</UiTypographyP>
+      <p class="mt-3 text-center text-sm text-content-muted">{{ item.title }}</p>
     </div>
   </div>
 </template>

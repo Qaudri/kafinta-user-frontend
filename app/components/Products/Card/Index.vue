@@ -1,36 +1,35 @@
 <template>
-    <li v-if="skeleton" class="overflow-hidden rounded-ui border border-ui-border cursor-pointer list-none bg-surface">
+    <li v-if="skeleton" class="list-none overflow-hidden rounded-ui border border-ui-border bg-surface">
         <UiSkeleton class="aspect-[4/3] w-full" height="" />
-        <div class="p-4">
+        <div class="space-y-2 p-4">
             <UiSkeleton height="1.5rem" class="mb-1" />
-            <UiSkeleton height="1.5rem" class="mb-1" />
-            <UiSkeleton height="2rem" class="mt-2 max-w-36"/>
-            <div class="flex items-center justify-between mt-3">
+            <UiSkeleton height="1.25rem" class="max-w-36" />
+            <div class="mt-3 flex items-center justify-between">
                 <ProductsRating :loading="true" />
             </div>
         </div>
     </li>
-    <li v-else class="overflow-hidden rounded-ui border border-ui-border cursor-pointer list-none bg-surface">
-        <NuxtLink :to="`/marketplace/products/${slug}`" class="group block">
-                    <template v-if="image">
-                <img :src="image" :alt="name" class="w-full aspect-[4/3] object-cover" />
+    <li v-else class="group list-none overflow-hidden rounded-ui border border-ui-border bg-surface transition duration-ui hover:border-brand hover:shadow-ui-subtle">
+        <NuxtLink :to="`/marketplace/products/${slug}`" class="block rounded-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+            <template v-if="image">
+                <img :src="image" :alt="name" class="aspect-[4/3] w-full object-cover transition-transform duration-ui group-hover:scale-[1.02]" />
             </template>
-            <div v-else class="w-full aspect-[4/3] bg-surface-muted flex flex-col items-center justify-center gap-2 text-center">
+            <div v-else class="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-surface-muted text-center">
                 <UiIcon name="image" size="xl" class="text-content-muted" />
                 <span class="text-sm text-content-muted">No image available</span>
             </div>
             <div class="p-4">
-                <p class="line-clamp-2 text-sm text-content group-hover:text-brand transition-colors duration-ui">{{ name }}</p>
-                <div v-if="discountPrice" class="uppercase bg-status-danger py-0.5 px-1 rounded-ui text-xs text-white w-fit mt-2">Sale</div>
-                <p class="font-medium text-lg text-content">
+                <p class="line-clamp-2 min-h-10 text-sm text-content transition-colors duration-ui group-hover:text-brand">{{ name }}</p>
+                <div v-if="discountPrice" class="mt-2 w-fit rounded-ui-sm bg-status-danger-solid px-2 py-0.5 text-xs font-medium uppercase text-white">Sale</div>
+                <p class="mt-1 font-semibold text-lg text-content">
                     ₦{{ formatPrice(price) }}
                     <span v-if="discountPrice" class="line-through text-sm text-content-muted font-normal">
                         ₦{{ formatPrice(discountPrice) }}
                     </span>
                 </p>
-                <div class="flex items-center justify-between mt-3">
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ui-border pt-3">
                     <ProductsRating :rating="rating" />
-                    <div v-if="reviewCount !== undefined || salesCount" class="text-xs text-content-muted flex gap-2">
+                    <div v-if="reviewCount !== undefined || salesCount" class="flex gap-2 text-xs text-content-muted">
                         <span>{{ reviewCount || 0 }} review{{ (reviewCount || 0) !== 1 ? 's' : '' }}</span>
                         <span v-if="salesCount">•</span>
                         <span v-if="salesCount">{{ salesCount }} sold</span>

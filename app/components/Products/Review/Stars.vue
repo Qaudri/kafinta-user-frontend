@@ -1,6 +1,13 @@
 <template>
   <div class="flex gap-2 items-center">
-    <UiIconsStar v-for="star in 5" :key="star" :opacity="getStarOpacity(star)" class="w-7 text-primary" />
+    <UiIcon
+      v-for="star in 5"
+      :key="star"
+      name="star"
+      size="sm"
+      :style="{ opacity: getStarOpacity(star) }"
+      class="text-brand [&>svg]:fill-current"
+    />
   </div>
 </template>
 <script>

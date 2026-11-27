@@ -1,8 +1,8 @@
 <template>
-  <aside class="lg:border-r lg:border-accent-200 lg:pr-4 w-full">
-    <UiTypographyP class="mb-4 font-medium text-lg hidden lg:block">Filters</UiTypographyP>
+  <aside class="w-full lg:border-r lg:border-ui-border lg:pr-5">
+    <h2 class="mb-4 hidden text-lg font-semibold text-content lg:block">Filters</h2>
     <div class="space-y-4 pb-20">
-      <div v-if="isLoading" class="space-y-4">
+      <div v-if="isLoading" class="space-y-4" aria-label="Loading filters">
         <UiSkeleton height="32px" />
         <UiSkeleton height="15rem" />
         <UiSkeleton height="32px" />
@@ -15,42 +15,44 @@
             v-for="attribute in attributes"
             :key="attribute.id"
             :active="true"
-            container_class="border-b border-accent-200 pb-2 mb-2"
+            container_class="mb-2 border-b border-ui-border pb-2"
           >
             <template #accordion-trigger>
-              <h3 class="font-medium text-secondary py-2">{{ attribute.name }}</h3>
+              <span class="py-2 font-medium text-content">{{ attribute.name }}</span>
             </template>
             <template #accordion-content>
               <div class="flex flex-wrap gap-2 py-2">
-                <div
+                <button
                   v-for="value in attribute.values"
                   :key="value.id"
+                  type="button"
+                  :aria-pressed="isAttributeValueSelected(attribute.id, value.id)"
                   @click="toggleAttributeValue(attribute.id, value.id, value.name)"
                   :class="[
-                    'py-2 px-5 text-sm font-medium duration-500 ease-in-out rounded-md cursor-pointer border',
+                    'rounded-ui border px-3 py-2 text-sm font-medium transition-colors duration-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                     isAttributeValueSelected(attribute.id, value.id)
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-white text-secondary border-accent-200 hover:text-primary hover:border-primary focus:border-primary focus:text-primary'
+                      ? 'border-brand bg-brand text-brand-foreground'
+                      : 'border-ui-border bg-surface text-content hover:border-brand hover:text-brand'
                   ]"
                 >
                   {{ value.name }}
-                </div>
+                </button>
               </div>
             </template>
           </AccordionItem>
         </AccordionIndex>
       </div>
 
-      <div v-else-if="error" class="text-red-500">
+      <div v-else-if="error" role="alert" class="rounded-ui border border-status-danger/20 bg-status-danger/10 p-4 text-sm text-status-danger">
         {{ error }}
       </div>
 
-      <div v-else class="rounded-2xl border border-accent-200 bg-white p-5 text-center text-secondary shadow-[0_10px_30px_rgba(15,23,42,0.02)]">
-        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-primary/5 text-primary">
-          <UiIconsFilter class="h-6 w-6" />
+      <div v-else class="rounded-ui border border-ui-border bg-surface p-5 text-center text-content">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
+          <UiIcon name="filter" size="md" />
         </div>
         <p class="font-medium">No filters available</p>
-        <p class="mt-1 text-sm text-accent-600">This selection doesn’t have any filter options yet.</p>
+        <p class="mt-1 text-sm text-content-muted">This selection doesn’t have any filter options yet.</p>
       </div>
     </div>
   </aside>

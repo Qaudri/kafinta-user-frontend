@@ -1,71 +1,77 @@
 <template>
   <LayoutsMarketplace>
-    <Container :addTopBottomPadding="false">
-      <!-- Top Section: Carousel and Details Side by Side -->
-      <div v-if="isLoading || product" class="grid grid-cols-1 lg:grid-cols-2 gap-10 relative mb-12">
-        <!-- Left: Product Image Carousel -->
-        <div>
+    <Container :addTopBottomPadding="false" class="py-8 sm:py-10">
+      <div v-if="isLoading || product" class="relative mb-10 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
+        <div class="min-w-0">
           <ProductsPageCarousel :product="product" :isLoading="isLoading" class="relative lg:sticky lg:top-24" />
         </div>
-        <!-- Right: Product Details -->
-        <div>
+        <div class="min-w-0">
           <ProductsPageDetails :product="product" :isLoading="isLoading" />
         </div>
       </div>
 
-      <!-- Bottom Section: Tabs, Description, Specs, and Reviews in Full Width -->
       <div v-if="isLoading || product" class="w-full">
-        <!-- Tabs -->
-        <div class="border-b border-accent-200 flex gap-2 mb-4 bg-white z-10">
-          <button v-for="tab in tabs" :key="tab.key"
+        <nav aria-label="Product information sections" class="mb-5 flex gap-2 overflow-x-auto border-b border-ui-border">
+          <button
+            v-for="tab in tabs"
+            :key="tab.key"
+            type="button"
+            :aria-pressed="activeTab === tab.key"
             @click="handleTabClick(tab.key)"
-            :class="['px-4 py-2 font-medium', activeTab === tab.key ? 'border-b-2 border-primary text-primary' : 'text-secondary']">
+            :class="[
+              'whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition-colors duration-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+              activeTab === tab.key ? 'border-brand text-brand' : 'border-transparent text-content-muted hover:text-content'
+            ]"
+          >
             {{ tab.label }}
           </button>
-          <button @click="scrollToSection('reviews')" class="px-4 py-2 font-medium text-secondary">Reviews</button>
-        </div>
+          <button
+            type="button"
+            @click="scrollToSection('reviews')"
+            class="whitespace-nowrap border-b-2 border-transparent px-4 py-3 text-sm font-medium text-content-muted transition-colors duration-ui hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            Reviews
+          </button>
+        </nav>
 
-        <!-- Description and Specs Content -->
-        <div class="mb-12">
-          <div v-show="activeTab === 'description'">
+        <div class="mb-10">
+          <div role="region" aria-label="Product description" v-show="activeTab === 'description'">
             <ProductsPageDescription :product="product" :isLoading="isLoading" />
           </div>
-          <div v-show="activeTab === 'specs'">
+          <div role="region" aria-label="Product specifications" v-show="activeTab === 'specs'">
             <ProductsPageSpecifications :product="product" :attributes="attributes" :isLoading="isLoading" />
           </div>
         </div>
       </div>
 
-      <!-- Reviews Section -->
-      <section ref="reviewsRef" id="reviews" class="py-8">
+      <section v-if="isLoading || product" ref="reviewsRef" id="reviews" class="scroll-mt-24 py-4">
         <ProductsPageReview :product="product" :isLoading="isLoading" />
       </section>
-      <div v-if="error" class="text-center py-12 flex flex-col items-center justify-center">
-        <div class="rounded-full p-4 flex items-center justify-center mb-4 bg-red-200 w-20 h-20">
-          <UiIconsError class="w-16 h-16 text-red-600" />
-        </div>
-        <UiTypographyP class="text-red-600 mb-2">{{ error }}</UiTypographyP>
-        <UiButtonsPrimary :url="{ name: 'marketplace-products' }" class="mt-2">
-          Back to Products
-        </UiButtonsPrimary>
-      </div>
 
-      <div v-else-if="!isLoading && !product" class="text-center py-12 flex flex-col items-center justify-center">
-        <div class="rounded-full p-4 flex items-center justify-center mb-4 bg-accent-100 w-20 h-20">
-          <UiIconsSearch class="w-16 h-16 text-accent-400" />
-        </div>
-        <UiTypographyH3 class="mb-2 text-secondary">Product not found</UiTypographyH3>
-        <UiTypographyP class="text-accent-500 mb-4">We couldn't load this product. It may have been removed or the link is invalid.</UiTypographyP>
-        <UiButtonsPrimary :url="{ name: 'marketplace-products' }" class="mt-2">
-          Back to Products
-        </UiButtonsPrimary>
+      <div v-if="error" class="py-10">
+        <UiResponse
+          status="error"
+          title="Unable to load product"
+          :description="error"
+          action-label="Browse products"
+          @action="router.push({ name: 'marketplace-products' })"
+        />
+      </div>
+      <div v-else-if="!isLoading && !product" class="py-10">
+        <UiResponse
+          status="warning"
+          title="Product not found"
+          description="This product may have been removed or the link may be invalid."
+          action-label="Browse products"
+          @action="router.push({ name: 'marketplace-products' })"
+        />
       </div>
     </Container>
   </LayoutsMarketplace>
 </template>
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
-import { useRoute } from 'vue-router';
+import { ref, onMounted, watch, nextTick } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useProductsApi } from '~/composables/useProductsApi';
 
 const tabs = [
@@ -81,27 +87,17 @@ const isLoading = ref(true);
 const error = ref('');
 
 const route = useRoute();
+const router = useRouter();
 const { getProductBySlug } = useProductsApi();
-
-function formatPrice(value) {
-  return new Intl.NumberFormat('en-NG', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  }).format(Number(value || 0));
-}
 
 function handleTabClick(key) {
   activeTab.value = key;
 }
 function scrollToSection(section) {
   nextTick(() => {
-    let el = null;
-    if (section === 'reviews') el = reviewsRef.value;
+    const el = section === 'reviews' ? reviewsRef.value : null;
     if (el) {
-      // Height of sticky nav/header (adjust as needed)
-      const yOffset = -96; // e.g., 96px for header + some margin
-      const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
 }
@@ -136,10 +132,6 @@ async function fetchProductAndAttributes(slug) {
 
 onMounted(() => {
   fetchProductAndAttributes(route.params.product);
-});
-
-onBeforeUnmount(() => {
-  // No resize listener needed
 });
 
 watch(() => route.params.product, (newSlug) => {

@@ -2,7 +2,7 @@
   <div class="w-full">
     <!-- Loading state -->
     <template v-if="isLoading">
-      <UiSkeleton class="w-full mb-4 rounded-xl" height="25rem" />
+      <UiSkeleton class="mb-4 w-full rounded-ui" height="25rem" />
       <div class="flex gap-2 mt-3 justify-center">
         <UiSkeleton v-for="i in 4" :key="i" class="rounded-md" height="4rem" width="5rem" />
       </div>
@@ -10,11 +10,11 @@
 
     <!-- No images state -->
     <template v-else-if="!hasImages">
-      <div class="w-full bg-accent-50 border border-accent-200 rounded-xl aspect-[4/3] flex flex-col items-center justify-center">
-        <UiIconsImage class="w-20 h-20 text-accent-300 mb-3" />
-        <UiTypographyP class="text-accent-500 text-center">
+      <div class="flex aspect-[4/3] w-full flex-col items-center justify-center rounded-ui border border-ui-border bg-surface-muted">
+        <UiIcon name="image" size="xl" class="mb-3 text-content-muted" />
+        <p class="text-center text-content-muted">
           No product images available
-        </UiTypographyP>
+        </p>
       </div>
     </template>
 
@@ -24,19 +24,19 @@
         ref="mainSplide"
         :options="carouselOptions"
         aria-label="Product images carousel"
-        class="mb-3"
+        class="mb-3 overflow-hidden rounded-ui"
         @moved="onMainMoved"
       >
         <SplideSlide v-for="(img, idx) in images" :key="img.id || idx">
-          <img :src="img.path || img.url || img" :alt="`Product image ${idx + 1}`" class="rounded-xl border border-accent-200 w-full object-cover aspect-[4/3]" />
+          <img :src="img.path || img.url || img" :alt="`Product image ${idx + 1}`" class="aspect-[4/3] w-full rounded-ui border border-ui-border object-cover" />
         </SplideSlide>
         <template #arrows="{ splide }">
           <div class="splide__arrows">
-            <button class="splide__arrow splide__arrow--prev" @click="splide.go('<')">
-              <UiIconsChevron class="w-7 h-7 -rotate-90 text-white" />
+            <button type="button" aria-label="Previous product image" class="splide__arrow splide__arrow--prev" @click="splide.go('<')">
+              <UiIcon name="chevron-left" size="md" class="text-content" />
             </button>
-            <button class="splide__arrow splide__arrow--next" @click="splide.go('>')">
-              <UiIconsChevron class="w-7 h-7 rotate-90 text-white" />
+            <button type="button" aria-label="Next product image" class="splide__arrow splide__arrow--next" @click="splide.go('>')">
+              <UiIcon name="chevron-right" size="md" class="text-content" />
             </button>
           </div>
         </template>
@@ -48,12 +48,12 @@
           :key="img.id || idx"
           @click="goToSlide(idx)"
           :class="[
-            'rounded-md border',
-            idx === currentSlide ? 'border-primary ring-2 ring-primary' : 'border-accent-200',
-            'overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary',
-            'transition duration-200'
+            'overflow-hidden rounded-ui-sm border transition duration-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+            idx === currentSlide ? 'border-brand ring-2 ring-brand' : 'border-ui-border'
           ]"
-          style="width:5rem;height:4rem"
+          :aria-label="`Show product image ${idx + 1}`"
+          :aria-current="idx === currentSlide ? 'true' : undefined"
+          class="h-16 w-20"
         >
           <img :src="img.path || img.url || img" :alt="`Thumbnail ${idx + 1}`" class="object-cover w-full h-full" />
         </button>
@@ -66,9 +66,6 @@ import { ref, computed } from 'vue';
 import { Splide, SplideSlide } from '@splidejs/vue-splide';
 import '@splidejs/vue-splide/css';
 import UiSkeleton from '~/components/Ui/Skeleton/Index.vue';
-import UiIconsChevron from '~/components/Ui/Icons/Chevron.vue';
-import UiIconsImage from '~/components/Ui/Icons/Image.vue';
-import UiTypographyP from '~/components/Ui/Typography/P.vue';
 
 const props = defineProps({
   product: Object,

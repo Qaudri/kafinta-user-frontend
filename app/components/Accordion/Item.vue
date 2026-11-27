@@ -4,16 +4,18 @@
     :class="container_class"
     :style="container_styles"
   >
-    <div
+    <button
+      type="button"
       class="accordion__trigger"
-      :class="{ accordion__trigger_active: visible } + ' ' + trigger_class"
+      :class="[trigger_class, { accordion__trigger_active: visible }]"
       @click="open"
+      :aria-expanded="visible"
+      :disabled="disabled"
       :style="trigger_styles"
     >
-      <!-- This slot will handle the title/header of the accordion and is the part you click on -->
       <slot name="accordion-trigger"></slot>
-      <UiIconsChevron :class="item.rotate ? 'rotate-0' : 'rotate-180'" class="w-4 h-4 transition-all"/>
-    </div>
+      <UiIcon name="chevron-down" :class="visible ? 'rotate-180' : ''" class="text-content-muted transition-transform duration-ui" />
+    </button>
 
     <transition
       name="accordion"
@@ -28,10 +30,7 @@
         :style="content_styles"
         v-show="visible"
       >
-        <ul>
-          <!-- This slot will handle all the content that is passed to the accordion -->
-          <slot name="accordion-content"></slot>
-        </ul>
+        <slot name="accordion-content"></slot>
       </div>
     </transition>
   </li>
@@ -112,29 +111,20 @@ export default {
         return;
       }
 
-      if(this.allowMultiple){
+      if (this.allowMultiple) {
+        this.item.active = !this.item.active;
+        this.item.rotate = this.item.active;
+        return;
+      }
 
-        if(this.item.active === false){
-          this.item.rotate = false;
-          this.item.active = false;
-          Object.assign({}, ...this.Items, this.item)
-        }else {
-          this.item.rotate = false;
-          this.item.active = false;
-          Object.assign({}, ...this.Items, this.item)
-        }
-
-      }else {
-
-        this.Items.forEach(item => {
+      const shouldOpen = !this.item.active;
+      this.Items.forEach(item => {
           item.active = false
           item.rotate = false
-        });
+      });
 
-        this.item.active = true;
-        this.item.rotate = true;
-        Object.assign({}, ...this.Items, this.item)
-      }
+      this.item.active = shouldOpen;
+      this.item.rotate = shouldOpen;
     },
     start(el) {
       el.style.height = el.scrollHeight + "px";
@@ -158,9 +148,26 @@ export default {
 }
 
 .accordion__trigger {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.accordion__trigger:focus-visible {
+  outline: 2px solid rgb(var(--color-brand));
+  outline-offset: 2px;
+}
+
+.accordion__trigger:disabled {
+  cursor: not-allowed;
 }
 
 .accordion__content ul {

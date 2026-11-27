@@ -1,6 +1,6 @@
 <template>
-  <div class="star-rating">
-    <UiIconsStar class="w-5" />
+  <div class="star-rating text-brand">
+    <UiIcon name="star" size="sm" class="[&>svg]:fill-current" />
   </div>
 </template>
 <style>

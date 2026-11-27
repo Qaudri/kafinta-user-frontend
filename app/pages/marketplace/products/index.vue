@@ -1,156 +1,154 @@
 <template>
-  <LayoutsMarketplace class="px-4 sm:px-6 relative">
-    <div class="flex justify-between items-center flex-wrap gap-6">
-      <div>
-        <UiTypographyH2 v-if="search">Search results for <b>{{ $route.query.query }}</b></UiTypographyH2>
-        <UiTypographyH2 v-else-if="sortMode">Browse {{ headingName }}</UiTypographyH2>
-        <UiTypographyH2 v-else>Browse {{ headingName }}</UiTypographyH2>
-        <UiBreadcrumbs :model="breadcrumbItems" />
-      </div>
-
-      <div class="flex flex-col gap-3 w-full max-w-xs lg:max-w-sm lg:items-end">
-        <FormSelect
-          label="Sort by"
-          :options="sortOptions"
-          :selectedOption="selectedSortOption"
-          @update:selectedOption="onSortChanged"
-          extraClass="w-full"
-        />
-          <UiButtonsPrimary v-if="!sortMode" @clicked="productFilters.changeSubcategory">Change subcategory</UiButtonsPrimary>
-        <UiButtonsPrimary @clicked="openDialog=true" class="lg:hidden">
-          <div class="flex gap-5">
-            <p>Filters</p>
-            <UiIconsFilter class="w-5 flex m-0" />
-          </div>
-        </UiButtonsPrimary>
-      </div>
-    </div>
-
-    <div class="mt-10 relative flex flex-col lg:flex-row gap-6">
-      <!-- Fixed sidebar for filters -->
-      <div v-if="hasFilterSidebar" class="hidden lg:block w-1/4 2xl:w-1/5">
-        <div class="sticky top-20 h-screen overflow-y-auto max-h-[calc(100vh - 140px)]">
-          <Filter @filter-changed="onFilterChanged" />
+  <LayoutsMarketplace>
+    <Container :addTopBottomPadding="false" class="relative py-8 sm:py-10">
+      <header class="flex flex-wrap items-end justify-between gap-5">
+        <div class="min-w-0">
+          <h1 class="text-2xl font-semibold tracking-tight text-content sm:text-3xl">
+            <template v-if="search">Search results for <span class="text-brand">{{ search }}</span></template>
+            <template v-else>Browse {{ headingName }}</template>
+          </h1>
+          <UiBreadcrumbs class="mt-2" :model="breadcrumbItems" />
         </div>
-      </div>
 
-      <!-- Main content area -->
-      <div class="w-full lg:w-3/4 2xl:w-4/5">
-        <!-- Loading state -->
-        <template v-if="isLoading">
-          <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 w-full">
+        <div class="flex w-full flex-col gap-3 sm:w-auto sm:min-w-56 sm:flex-row sm:items-end">
+          <FormSelect
+            label="Sort by"
+            :options="sortOptions"
+            :selectedOption="selectedSortOption"
+            @update:selectedOption="onSortChanged"
+            extraClass="w-full sm:min-w-56"
+          />
+          <UiButton v-if="!sortMode" variant="outline" class="w-full whitespace-nowrap sm:w-auto" @click="productFilters.changeSubcategory">
+            Change subcategory
+          </UiButton>
+          <UiButton v-if="hasFilterSidebar" variant="outline" class="w-full lg:hidden sm:w-auto" @click="openDialog = true">
+            <span class="inline-flex items-center gap-2">
+              <UiIcon name="filter" size="sm" />
+              Filters
+            </span>
+          </UiButton>
+        </div>
+      </header>
+
+      <div class="mt-8 flex flex-col gap-6 lg:flex-row lg:items-start">
+        <aside v-if="hasFilterSidebar" class="hidden w-64 shrink-0 lg:block 2xl:w-72">
+          <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-ui border border-ui-border bg-surface p-4">
+            <Filter @filter-changed="onFilterChanged" />
+          </div>
+        </aside>
+
+        <main class="min-w-0 flex-1">
+          <div v-if="isLoading" class="grid w-full gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             <ProductsCard v-for="n in 12" :key="`skeleton-${n}`" :skeleton="true" />
           </div>
-        </template>
 
-        <!-- Error state -->
-        <template v-else-if="error">
-          <div class="flex flex-col items-center justify-center py-16 text-center">
-            <div class="mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-accent-200 bg-accent-50 text-primary">
-              <UiIconsError class="h-10 w-10" />
-            </div>
-            <div class="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-              <span class="h-2 w-2 rounded-full bg-primary"></span>
-              Error
-            </div>
-            <UiTypographyH3 class="mt-5 text-secondary">Something went wrong</UiTypographyH3>
-            <UiTypographyP class="mt-2 max-w-md text-accent-600">{{ error }}</UiTypographyP>
-            <UiButtonsPrimary @clicked="retryFetch" class="mt-6 flex items-center gap-2">
-              <UiIconsRefresh class="w-4 h-4" />
-              Try Again
-            </UiButtonsPrimary>
+          <div v-else-if="error" class="py-8">
+            <UiResponse
+              status="error"
+              title="Products unavailable"
+              :description="error"
+              action-label="Try again"
+              @action="retryFetch"
+            />
           </div>
-        </template>
 
-        <!-- No products state -->
-        <template v-else-if="!hasProducts">
-          <div class="flex flex-col items-center justify-center py-16 text-center">
-            <div class="mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-accent-200 bg-accent-50 text-primary">
-              <UiIconsSearch class="h-10 w-10" />
-            </div>
-            <div class="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-              <span class="h-2 w-2 rounded-full bg-primary"></span>
-              No results
-            </div>
-            <UiTypographyH3 class="mt-5 text-secondary">No products found</UiTypographyH3>
-            <UiTypographyP class="mt-2 max-w-md text-accent-600">
+          <div v-else-if="!hasProducts" class="rounded-ui border border-ui-border bg-surface px-6 py-12 text-center sm:px-10">
+            <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand">
+              <UiIcon name="search" size="lg" />
+            </span>
+            <p class="text-xs font-semibold uppercase tracking-widest text-brand">No results</p>
+            <h2 class="mt-2 text-xl font-semibold text-content">No products found</h2>
+            <p class="mx-auto mt-2 max-w-lg text-sm text-content-muted">
               <template v-if="search">
-                No products match your search for "<b>{{ $route.query.query }}</b>". Try different keywords or browse categories.
+                No products match your search for "{{ search }}". Try different keywords or browse categories.
               </template>
               <template v-else>
                 We couldn't find any products in this category. Try adjusting your filters or browse other categories.
               </template>
-            </UiTypographyP>
+            </p>
             <div class="mt-6 flex flex-wrap justify-center gap-3">
-              <UiButtonsSecondary @clicked="clearFilters">
-                {{ search ? 'Clear Search' : 'Clear Filters' }}
-              </UiButtonsSecondary>
-              <UiButtonsPrimary :url="{ path: '/marketplace/subcategories', query: { ...route.query } }">
-                Browse Categories
-              </UiButtonsPrimary>
+              <UiButton variant="outline" @click="clearFilters">
+                {{ search ? 'Clear search' : 'Clear filters' }}
+              </UiButton>
+              <UiButton variant="primary" :to="{ path: '/marketplace/subcategories', query: { ...route.query } }">
+                Browse categories
+              </UiButton>
             </div>
           </div>
-        </template>
 
-        <!-- Products grid -->
-        <template v-else>
-          <div class="mb-4 flex justify-between items-center">
-            <UiTypographyP class="text-accent-600">
+          <template v-else>
+            <p class="mb-4 text-sm text-content-muted" aria-live="polite">
               Showing {{ products.length }} product{{ products.length !== 1 ? 's' : '' }}
-            </UiTypographyP>
-          </div>
-          <ul class="grid gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 w-full">
-            <ProductsCard
-              v-for="product in products"
-              :key="product.id"
-              :slug="product.slug"
-              :name="product.name"
-              :price="product.price"
-              :discountPrice="product.previous_price"
-              :image="product.images && product.images.length ? product.images[0].url : ''"
-              :rating="product.average_rating || product.rating"
-              :reviewCount="product.review_count || product.reviews_count || 0"
-              :salesCount="product.sales_count || 0"
-              :skeleton="false"
-            />
-          </ul>
-        </template>
-        <!-- Pagination (only show when products are loaded) -->
-        <div v-if="hasProducts && !isLoading && !error" class="divide-x divide-white mt-10 justify-center w-full flex">
-          <button
-            @click="prev"
-            :disabled="isLoading"
-            class="text-white bg-secondary h-10 w-10 grid place-items-center rounded-l-md hover:bg-accent-400 duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <UiIconsArrow class="w-4"/>
-          </button>
-          <button
-            v-for="page in pageNumbers"
-            :key="page"
-            @click="onPageChanged(page)"
-            :disabled="isLoading || page === currentPage"
-            class="text-white h-10 w-10 grid place-items-center hover:bg-accent-400 duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed"
-            :class="page === currentPage ? 'bg-accent-400' : 'bg-secondary'"
-          >
-            {{ page }}
-          </button>
-          <button
-            @click="next"
-            :disabled="isLoading"
-            class="text-white bg-secondary h-10 w-10 grid place-items-center rounded-r-md hover:bg-accent-400 duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <UiIconsArrow class="w-4 rotate-180"/>
-          </button>
-        </div>
-      </div>
-    </div>
+            </p>
+            <ul class="grid w-full gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              <ProductsCard
+                v-for="product in products"
+                :key="product.id"
+                :slug="product.slug"
+                :name="product.name"
+                :price="product.price"
+                :discountPrice="product.previous_price"
+                :image="product.images && product.images.length ? product.images[0].url : ''"
+                :rating="product.average_rating || product.rating"
+                :reviewCount="product.review_count || product.reviews_count || 0"
+                :salesCount="product.sales_count || 0"
+                :skeleton="false"
+              />
+            </ul>
+          </template>
 
-    <ModalsDrawer v-if="hasFilterSidebar" okText="Apply" :scrollable="true" :footerButtons="true" :openDialog="openDialog" @closeDialog="openDialog=false">
-      <template #title>Filters</template>
-      <div class="h-full">
-        <Filter @filter-changed="onFilterChanged" />
+          <nav v-if="hasProducts && !isLoading && !error" aria-label="Product pages" class="mt-10 flex justify-center">
+            <div class="inline-flex items-center gap-1 rounded-ui border border-ui-border bg-surface p-1">
+              <button
+                type="button"
+                aria-label="Previous page"
+                @click="prev"
+                :disabled="isLoading || currentPage <= 1"
+                class="grid h-9 w-9 place-items-center rounded-ui-sm text-content transition-colors duration-ui hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <UiIcon name="chevron-left" size="sm" />
+              </button>
+              <button
+                v-for="page in pageNumbers"
+                :key="page"
+                type="button"
+                @click="onPageChanged(page)"
+                :disabled="isLoading || page === currentPage"
+                :aria-current="page === currentPage ? 'page' : undefined"
+                class="grid h-9 min-w-9 place-items-center rounded-ui-sm px-2 text-sm transition-colors duration-ui disabled:cursor-default"
+                :class="page === currentPage ? 'bg-brand font-semibold text-brand-foreground' : 'text-content hover:bg-surface-muted'"
+              >
+                {{ page }}
+              </button>
+              <button
+                type="button"
+                aria-label="Next page"
+                @click="next"
+                :disabled="isLoading || !pagination || pagination.current_page >= pagination.last_page"
+                class="grid h-9 w-9 place-items-center rounded-ui-sm text-content transition-colors duration-ui hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <UiIcon name="chevron-right" size="sm" />
+              </button>
+            </div>
+          </nav>
+        </main>
       </div>
-    </ModalsDrawer>
+
+      <ModalsDrawer
+        v-if="hasFilterSidebar"
+        okText="Apply"
+        :scrollable="true"
+        :footerButtons="true"
+        :openDialog="openDialog"
+        @close-drawer="openDialog = false"
+        @ok="openDialog = false"
+      >
+        <template #title>Filters</template>
+        <div class="h-full">
+          <Filter @filter-changed="onFilterChanged" />
+        </div>
+      </ModalsDrawer>
+    </Container>
   </LayoutsMarketplace>
 </template>
 <script setup lang="ts">

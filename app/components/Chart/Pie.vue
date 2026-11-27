@@ -1,8 +1,13 @@
 <template>
   <div class="flex items-center justify-center">
-    <div :style="gradientStyle" class="h-20 w-20 rounded-full p-1.5 radial bg-primary">
-      <div class="bg-white rounded-full h-full w-full grid place-items-center">
-        <UiTypographyP>{{ displayValue }}</UiTypographyP>
+    <div
+      :style="gradientStyle"
+      :aria-label="`${displayValue} out of ${max}${isPercent ? ' percent' : ''}`"
+      role="img"
+      class="radial h-20 w-20 rounded-full bg-brand p-1.5"
+    >
+      <div class="grid h-full w-full place-items-center rounded-full bg-surface">
+        <span class="text-sm font-medium text-content">{{ displayValue }}</span>
       </div>
     </div>
   </div>
@@ -51,7 +56,7 @@ export default {
     },
     gradientStyle() {
       return {
-        background: `conic-gradient(#C9B14F ${this.percentage}%, #eaeaea 0%)`
+        background: `conic-gradient(rgb(var(--color-brand)) ${this.percentage}%, rgb(var(--color-border)) 0%)`
       };
     }
   }
