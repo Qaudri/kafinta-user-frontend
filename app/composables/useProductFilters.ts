@@ -16,8 +16,16 @@ export function useProductFilters() {
     const query = { ...route.query }
 
     // Update query with new selections
-    if (categorySlug) query.category = categorySlug
-    if (locationSlug) query.location = locationSlug
+    if (categorySlug) {
+      query.category = categorySlug
+      const category = filtersStore.categories.find(c => c.slug === categorySlug)
+      if (category) query.category_id = String(category.id)
+    }
+    if (locationSlug) {
+      query.location = locationSlug
+      const location = filtersStore.locations.find(l => l.slug === locationSlug)
+      if (location) query.location_id = String(location.id)
+    }
     if (subcategorySlug) query.subcategory = subcategorySlug
 
     // Get current selections (from query or parameters)
@@ -28,14 +36,8 @@ export function useProductFilters() {
     // Determine target path based on selections
     let targetPath = '/marketplace'
 
-    if (currentSubcategory && currentCategory && currentLocation) {
+    if ((currentSubcategory && currentCategory) || currentCategory || currentLocation) {
       targetPath = '/marketplace/products'
-    } else if (currentCategory && currentLocation) {
-      targetPath = '/marketplace/subcategories'
-    } else if (currentCategory && !currentLocation) {
-      targetPath = '/marketplace/locations'
-    } else if (currentLocation && !currentCategory) {
-      targetPath = '/marketplace/categories'
     } else if (!currentCategory && !currentLocation) {
       // No selections, determine based on current page or default to categories
       targetPath = route.path.includes('/locations') ? '/marketplace/locations' : '/marketplace/categories'
@@ -47,6 +49,21 @@ export function useProductFilters() {
 
   // Function to check current selections and redirect if needed (for page initialization)
   const checkAndRedirect = async () => {
+    if (
+      route.path.includes('/locations') &&
+      route.query.category &&
+      !route.query.location
+    ) {
+      return
+    }
+    if (
+      route.path.includes('/categories') &&
+      route.query.location &&
+      !route.query.category
+    ) {
+      return
+    }
+
     await navigateBasedOnSelections()
   }
 
@@ -55,6 +72,7 @@ export function useProductFilters() {
     // Clear category from query and navigate to categories page
     const query = { ...route.query }
     delete query.category
+    delete query.category_id
     delete query.subcategory // Also clear subcategory since it depends on category
 
     await router.push({
@@ -67,7 +85,8 @@ export function useProductFilters() {
     // Clear location from query and navigate to locations page
     const query = { ...route.query }
     delete query.location
-    delete query.subcategory // Also clear subcategory since it depends on location
+    delete query.location_id
+    delete query['location_id[]']
 
     await router.push({
       path: '/marketplace/locations',
@@ -104,9 +123,9 @@ export function useProductFilters() {
   const subcategorySlug = computed(() => selectedSubcategory.value?.slug);
   const locationSlug = computed(() => selectedLocation.value?.slug);
 
-  // Check if both selections are made
+  // Subcategories are independent of location selection.
   const canFetchSubcategories = computed(() =>
-    !!categorySlug.value && !!locationSlug.value
+    !!categorySlug.value
   )
 
   // Get the subcategories directly as a computed property
@@ -123,11 +142,24 @@ export function useProductFilters() {
     // Start with the current query
     const newQuery = { ...route.query };
     // Update or remove category
-    if (catSlug) newQuery.category = catSlug;
-    else delete newQuery.category;
+    if (catSlug) {
+      newQuery.category = catSlug;
+      const category = filtersStore.categories.find(c => c.slug === catSlug)
+      if (category) newQuery.category_id = String(category.id)
+    } else {
+      delete newQuery.category;
+      delete newQuery.category_id;
+    }
     // Update or remove location
-    if (locSlug) newQuery.location = locSlug;
-    else delete newQuery.location;
+    if (locSlug) {
+      newQuery.location = locSlug;
+      const location = filtersStore.locations.find(l => l.slug === locSlug)
+      if (location) newQuery.location_id = String(location.id)
+    } else {
+      delete newQuery.location;
+      delete newQuery.location_id;
+      delete newQuery['location_id[]'];
+    }
     // Update or remove subcategory
     if (subSlug) newQuery.subcategory = subSlug;
     else delete newQuery.subcategory;
@@ -144,9 +176,6 @@ export function useProductFilters() {
     () => selectedSubcategory.value?.slug
   ], ([catSlug, locSlug, subSlug]) => {
     updateQueryParams(catSlug, locSlug, subSlug)
-    if (catSlug && locSlug) {
-      fetchSubcategories()
-    }
   })
 
   // Watch for URL changes from outside (use slugs)
@@ -189,15 +218,6 @@ export function useProductFilters() {
     if (filtersStore.locations.length === 0) {
       await filtersStore.fetchLocations()
     }
-    // Fetch subcategories if both params are present
-    if (categorySlug.value && locationSlug.value) {
-      await fetchSubcategories()
-    }
-    // If we have a subcategory slug in the URL, fetch its details
-    if (subcategorySlug.value) {
-      const subObj = filtersStore.subcategories.find(s => s.slug === subcategorySlug.value)
-      if (subObj) await fetchSubcategoryDetails(subObj.id)
-    }
   })
 
   // Centralized selection functions with navigation
@@ -213,8 +233,10 @@ export function useProductFilters() {
     }
 
     if (category) {
+      const query = { ...route.query, category: category.slug, category_id: String(category.id) }
+      if (route.query.category !== category.slug) delete query.subcategory
       // Navigate first to avoid URL conflicts
-      await navigateBasedOnSelections(category.slug)
+      await router.push({ path: '/marketplace/products', query })
 
       // Update state after navigation
       if (selectedCategory.value?.id !== category.id) {
@@ -239,14 +261,18 @@ export function useProductFilters() {
 
     if (location) {
       // Navigate first to avoid URL conflicts
-      await navigateBasedOnSelections(undefined, location.slug)
+      const query = {
+        ...route.query,
+        location: location.slug,
+        location_id: String(location.id)
+      }
+      delete query['location_id[]']
+      await router.push({ path: '/marketplace/products', query })
 
       // Update state after navigation
       if (selectedLocation.value?.id !== location.id) {
         selectedLocation.value = location;
         selectedLocationId.value = location.id;
-        selectedSubcategory.value = null;
-        selectedSubcategoryId.value = null;
       }
     }
   }
@@ -307,8 +333,6 @@ export function useProductFilters() {
       if (selectedLocation.value?.id !== location.id) {
         selectedLocation.value = location;
         selectedLocationId.value = location.id;
-        selectedSubcategory.value = null;
-        selectedSubcategoryId.value = null;
       }
     }
   }
@@ -343,11 +367,7 @@ export function useProductFilters() {
   // Fetch subcategories
   async function fetchSubcategories() {
     if (!canFetchSubcategories.value) return
-    // Use IDs for API calls
-    await filtersStore.fetchSubcategories(
-      selectedCategory.value?.id,
-      selectedLocation.value?.id
-    )
+    await filtersStore.fetchSubcategories(selectedCategory.value.id)
   }
 
   // Fetch subcategory details

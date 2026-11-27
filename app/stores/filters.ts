@@ -25,6 +25,10 @@ export interface AttributeValue {
 export interface Attribute {
   id: number
   name: string
+  value_type?: 'options' | 'number' | 'text'
+  is_required?: boolean
+  is_filterable?: boolean
+  help_text?: string | null
   values: AttributeValue[]
 }
 
@@ -32,7 +36,6 @@ export interface Subcategory {
   id: number
   name: string
   category_id?: number
-  location_id?: number
   image_path?: string | null
   attributes?: Attribute[]
   slug?: string // Add slug for URL/query
@@ -240,8 +243,8 @@ export const useFiltersStore = defineStore('filters', () => {
     return requestPromise
   }
 
-  async function fetchSubcategories(category_id: number, location_id: number) {
-    const requestKey = `subcategories-${category_id}-${location_id}`
+  async function fetchSubcategories(category_id: number | string) {
+    const requestKey = `subcategories-${category_id}`
 
     // Return existing request if already in progress
     if (activeRequests.value.has(requestKey)) {
@@ -260,7 +263,7 @@ export const useFiltersStore = defineStore('filters', () => {
     const requestPromise = (async () => {
       try {
         const response = await useCustomFetch<{ data: { subcategories: Subcategory[] } }>(
-          `api/subcategories/?category_id=${category_id}&location_id=${location_id}`
+          `api/subcategories/?category_id=${category_id}`
         )
 
         if (response.data?.subcategories) {

@@ -18,8 +18,8 @@
             @update:selectedOption="onSortChanged"
             extraClass="w-full sm:min-w-56"
           />
-          <UiButton v-if="!sortMode" variant="outline" class="w-full whitespace-nowrap sm:w-auto" @click="productFilters.changeSubcategory">
-            Change subcategory
+          <UiButton v-if="!sortMode" variant="outline" class="w-full whitespace-nowrap sm:w-auto" @click="productFilters.changeCategory">
+            Change category
           </UiButton>
           <UiButton v-if="hasFilterSidebar" variant="outline" class="w-full lg:hidden sm:w-auto" @click="openDialog = true">
             <span class="inline-flex items-center gap-2">
@@ -70,7 +70,7 @@
               <UiButton variant="outline" @click="clearFilters">
                 {{ search ? 'Clear search' : 'Clear filters' }}
               </UiButton>
-              <UiButton variant="primary" :to="{ path: '/marketplace/subcategories', query: { ...route.query } }">
+              <UiButton variant="primary" @click="productFilters.changeCategory">
                 Browse categories
               </UiButton>
             </div>
@@ -169,10 +169,10 @@ import { useProductsApi } from '~/composables/useProductsApi';
 
 interface ProductFilterInput {
   query?: string;
-  location_id?: string | number;
+  location_id?: string | number | Array<string | number>;
   min_price?: string | number;
   max_price?: string | number;
-  attributes?: Record<string, string>;
+  attributes?: Record<string, string | string[] | { min?: string; max?: string }>;
 }
 
 interface ProductsApiResponse {
@@ -211,24 +211,37 @@ const locationOptions = computed(() => [
   { label: 'All locations', value: '' },
   ...filtersStore.locations.map((location) => ({ label: location.name, value: location.slug || String(location.id) }))
 ]);
-const selectedCategoryOption = computed(() => route.query.category || '');
-const selectedLocationOption = computed(() => route.query.location || '');
+const selectedCategoryOption = computed(() => {
+  if (route.query.category) return route.query.category
+  const category = filtersStore.categories.find(item => String(item.id) === String(route.query.category_id || ''))
+  return category?.slug || String(route.query.category_id || '')
+})
+const selectedLocationOption = computed(() => {
+  if (route.query.location) return route.query.location
+  const rawLocationId = route.query['location_id[]'] || route.query.location_id
+  const locationId = Array.isArray(rawLocationId) ? rawLocationId[0] : rawLocationId
+  const location = filtersStore.locations.find(item => String(item.id) === String(locationId || ''))
+  return location?.slug || String(locationId || '')
+})
 const currentPage = computed(() => Number(route.query.page || 1));
 const hasProducts = computed(() => products.value && products.value.length > 0);
 const hasFilterSidebar = computed(() => {
   const availableAttributes = apiFilters.value?.available_attributes;
   const subcategoryAttributes = filtersStore.selectedSubcategory?.attributes;
-  const hasAttributes = Array.isArray(availableAttributes) ? availableAttributes.length > 0 : false;
-  const hasSubcategoryAttributes = Array.isArray(subcategoryAttributes) ? subcategoryAttributes.length > 0 : false;
+  const hasAttributes = Array.isArray(availableAttributes) && availableAttributes.length > 0;
+  const hasSubcategoryAttributes = Array.isArray(subcategoryAttributes)
+    ? subcategoryAttributes.some(attribute => attribute.is_filterable === true)
+    : false;
   return !sortMode.value && (hasAttributes || hasSubcategoryAttributes);
 });
 
 function parseAttributesFromQuery(query: LocationQuery) {
-  const selected: Record<string, string> = {};
+  const selected: Record<string, string | string[]> = {};
   Object.entries(query).forEach(([key, value]) => {
     if (typeof key === 'string' && key.startsWith('attributes[') && typeof value === 'string') {
-      const attributeName = key.replace(/^attributes\[(.*)\]$/, '$1');
-      selected[attributeName] = value;
+      selected[key] = value;
+    } else if (typeof key === 'string' && key.startsWith('attributes[') && Array.isArray(value)) {
+      selected[key] = value.filter((item): item is string => typeof item === 'string');
     }
   });
   return selected;
@@ -242,15 +255,26 @@ function buildQueryFromFilters(filters: ProductFilterInput) {
 
   // Always preserve the current category/subcategory context
   if (route.query.category) query.category = route.query.category;
+  if (route.query.category_id) query.category_id = route.query.category_id;
   if (route.query.subcategory) query.subcategory = route.query.subcategory;
 
   // Search
   if (filters.query) query.query = filters.query;
   else delete query.query;
 
-  // Location filter
-  if (filters.location_id) query.location_id = filters.location_id;
-  else delete query.location_id;
+  // Update the location filter only when the filter form supplies one.
+  if (Object.prototype.hasOwnProperty.call(filters, 'location_id')) {
+    if (Array.isArray(filters.location_id)) {
+      query['location_id[]'] = filters.location_id
+      delete query.location_id
+    } else if (filters.location_id) {
+      query.location_id = filters.location_id
+      delete query['location_id[]']
+    } else {
+      delete query.location_id
+      delete query['location_id[]']
+    }
+  }
 
   // Price filters
   if (filters.min_price) query.min_price = filters.min_price;
@@ -266,9 +290,14 @@ function buildQueryFromFilters(filters: ProductFilterInput) {
   });
 
   if (filters.attributes) {
-    Object.entries(filters.attributes).forEach(([attributeName, value]) => {
-      if (value !== undefined && value !== null && value !== '') {
-        query[`attributes[${attributeName}]`] = String(value);
+    Object.entries(filters.attributes).forEach(([attributeId, value]) => {
+      if (Array.isArray(value)) {
+        if (value.length) query[`attributes[${attributeId}][]`] = value.map(String);
+      } else if (value && typeof value === 'object') {
+        if (value.min) query[`attributes[${attributeId}][min]`] = value.min;
+        if (value.max) query[`attributes[${attributeId}][max]`] = value.max;
+      } else if (value !== undefined && value !== null && value !== '') {
+        query[`attributes[${attributeId}]`] = String(value);
       }
     });
   }
@@ -292,9 +321,14 @@ async function onCategorySelectChanged(value: string) {
   delete query.sort;
 
   if (value) {
-    query.category = value;
+    const category = filtersStore.categories.find(item =>
+      item.slug === value || String(item.id) === value
+    );
+    query.category = category?.slug || value;
+    query.category_id = category?.id || value;
   } else {
     delete query.category;
+    delete query.category_id;
   }
 
   await router.push({ query });
@@ -302,13 +336,19 @@ async function onCategorySelectChanged(value: string) {
 
 async function onLocationSelectChanged(value: string) {
   const query: Record<string, any> = { ...route.query, page: 1 };
-  delete query.subcategory;
   delete query.sort;
 
   if (value) {
-    query.location = value;
+    const location = filtersStore.locations.find(item =>
+      item.slug === value || String(item.id) === value
+    );
+    query.location = location?.slug || value;
+    query.location_id = location?.id || value;
+    delete query['location_id[]']
   } else {
     delete query.location;
+    delete query.location_id;
+    delete query['location_id[]']
   }
 
   await router.push({ query });
@@ -319,9 +359,11 @@ async function onSortChanged(value: string) {
 
   delete query.query;
   delete query.category;
+  delete query.category_id;
   delete query.subcategory;
   delete query.location;
   delete query.location_id;
+  delete query['location_id[]'];
 
   Object.keys(query).forEach((key) => {
     if (key.startsWith('attributes[')) {
@@ -342,7 +384,7 @@ async function onSortChanged(value: string) {
 function getInitialFilters() {
   return {
     query: search.value,
-    location_id: route.query.location_id || '',
+    location_id: route.query['location_id[]'] || route.query.location_id || '',
     min_price: route.query.min_price || '',
     max_price: route.query.max_price || '',
     attributes: parseAttributesFromQuery(route.query)
@@ -351,8 +393,12 @@ function getInitialFilters() {
 
 function clearFilters() {
   const query = {
+    ...(route.query.category_id ? { category_id: route.query.category_id } : {}),
     ...(route.query.category ? { category: route.query.category } : {}),
-    ...(route.query.subcategory ? { subcategory: route.query.subcategory } : {})
+    ...(route.query.subcategory ? { subcategory: route.query.subcategory } : {}),
+    ...(route.query.location_id ? { location_id: route.query.location_id } : {}),
+    ...(route.query['location_id[]'] ? { 'location_id[]': route.query['location_id[]'] } : {}),
+    ...(route.query.location ? { location: route.query.location } : {})
   };
   return router.push({ query });
 }
@@ -389,14 +435,32 @@ const loadProducts = async (ensureData = true) => {
       params.search = search.value;
     }
 
-    if (!search.value && !route.query.subcategory) {
+    const hasBrowseContext = Boolean(
+      route.query.subcategory ||
+      route.query.category ||
+      route.query.category_id ||
+      route.query.location ||
+      route.query.location_id ||
+      route.query['location_id[]']
+    );
+    if (!search.value && !hasBrowseContext) {
       products.value = [];
       pagination.value = null;
       return;
     }
 
-    if (ensureData && route.query.subcategory) {
+    if (ensureData && (route.query.category || route.query.location || route.query.subcategory)) {
       await ensureDataLoaded();
+    }
+
+    if (route.query.subcategory) {
+      const categoryIdFromQuery = route.query.category_id;
+      if (categoryIdFromQuery) {
+        params.category_id = categoryIdFromQuery;
+      } else if (route.query.category) {
+        const category = filtersStore.categories.find(item => item.slug === String(route.query.category));
+        if (category) params.category_id = category.id;
+      }
 
       const subcategorySlug = String(route.query.subcategory);
       const subcategory = filtersStore.subcategories.find(s => s.slug === subcategorySlug);
@@ -409,8 +473,22 @@ const loadProducts = async (ensureData = true) => {
       }
     }
 
-    if (route.query.location_id) {
-      params.location_id = route.query.location_id;
+    if (route.query.category_id) {
+      params.category_id = route.query.category_id;
+    } else if (route.query.category) {
+      const categorySlug = String(route.query.category);
+      const category = filtersStore.categories.find(item => item.slug === categorySlug);
+      if (category) params.category_id = category.id;
+    }
+
+    const bracketLocationIds = route.query['location_id[]'];
+    const locationIds = bracketLocationIds || route.query.location_id;
+    if (bracketLocationIds) {
+      params['location_id[]'] = Array.isArray(bracketLocationIds) ? bracketLocationIds : [bracketLocationIds];
+    } else if (Array.isArray(locationIds)) {
+      params['location_id[]'] = locationIds;
+    } else if (locationIds) {
+      params.location_id = locationIds;
     } else if (route.query.location) {
       const locationSlug = String(route.query.location);
       const location = filtersStore.locations.find(l => l.slug === locationSlug);
@@ -427,8 +505,8 @@ const loadProducts = async (ensureData = true) => {
     }
 
     const attributes = parseAttributesFromQuery(route.query);
-    Object.entries(attributes).forEach(([name, value]) => {
-      params[`attributes[${name}]`] = value;
+    Object.entries(attributes).forEach(([key, value]) => {
+      params[key] = value;
     });
 
     const response = await fetchProductsApi(params) as ProductsApiResponse | undefined;
@@ -454,23 +532,23 @@ const loadProducts = async (ensureData = true) => {
 
 // Initialize data and check page accessibility on mount
 onMounted(async () => {
-  const hasSubcategory = route.query.subcategory;
+  if (
+    route.query.subcategory &&
+    !route.query.category &&
+    !route.query.category_id
+  ) {
+    router.push({ path: '/marketplace/categories' });
+    return;
+  }
+
+  const hasSubcategory = route.query.subcategory && (route.query.category || route.query.category_id);
   const hasSearchQuery = route.query.query;
   const hasSortMode = sortMode.value;
+  const hasBrowseContext = route.query.category || route.query.category_id ||
+    route.query.location || route.query.location_id || route.query['location_id[]'];
 
-  if (!hasSubcategory && !hasSearchQuery && !hasSortMode) {
-    // No valid parameters, redirect to subcategories page
-    const categorySlug = route.query.category;
-    const locationSlug = route.query.location;
-
-    if (categorySlug && locationSlug) {
-      router.push({
-        path: '/marketplace/subcategories',
-        query: { category: categorySlug, location: locationSlug }
-      });
-    } else {
-      router.push({ path: '/marketplace' });
-    }
+  if (!hasSubcategory && !hasSearchQuery && !hasSortMode && !hasBrowseContext) {
+    router.push({ path: '/marketplace' });
     return;
   }
 
@@ -480,37 +558,28 @@ onMounted(async () => {
 
 // Function to ensure all required data is loaded for subcategory mode
 const ensureDataLoaded = async () => {
-  const categorySlug = route.query.category;
-  const locationSlug = route.query.location;
-  const subcategorySlug = route.query.subcategory;
-
-  if (!categorySlug || !locationSlug || !subcategorySlug) {
-    return;
-  }
+  const categorySlug = typeof route.query.category === 'string' ? route.query.category : '';
+  const locationSlug = typeof route.query.location === 'string' ? route.query.location : '';
+  const subcategorySlug = typeof route.query.subcategory === 'string' ? route.query.subcategory : '';
 
   try {
-    // Ensure categories and locations are loaded
-    if (filtersStore.categories.length === 0) {
+    if ((categorySlug || route.query.category_id || subcategorySlug) && filtersStore.categories.length === 0) {
       await filtersStore.fetchCategories();
     }
-    if (filtersStore.locations.length === 0) {
+    if ((locationSlug || route.query.location_id || route.query['location_id[]']) && filtersStore.locations.length === 0) {
       await filtersStore.fetchLocations();
     }
 
-    // Find category and location objects
-    const category = filtersStore.categories.find(c => c.slug === categorySlug);
-    const location = filtersStore.locations.find(l => l.slug === locationSlug);
+    if (!subcategorySlug) return
 
-    if (category && location) {
-      // Check if subcategories are loaded for this category/location combination
-      const subcategory = filtersStore.subcategories.find(s => s.slug === subcategorySlug);
+    const category = filtersStore.categories.find(c =>
+      c.slug === categorySlug || String(c.id) === String(route.query.category_id || '')
+    )
+    const categoryId = category?.id || Number(route.query.category_id)
 
-      if (!subcategory) {
-        // Subcategories not loaded or subcategory not found, fetch them
-        await filtersStore.fetchSubcategories(category.id, location.id);
-      }
+    if (categoryId) {
+      await filtersStore.fetchSubcategories(categoryId);
 
-      // Load subcategory details for the filter sidebar without re-syncing the route.
       const foundSubcategory = filtersStore.subcategories.find(s => s.slug === subcategorySlug);
       if (foundSubcategory && typeof productFilters.fetchSubcategoryDetails === 'function') {
         await productFilters.fetchSubcategoryDetails(foundSubcategory.id);
@@ -531,8 +600,6 @@ watch(
   { deep: true }
 );
 
-// No need to handle subcategory_id, category_id, or location_id in query params anymore
-
 const headingName = computed(() => {
   if (search.value) {
     return `Search results for ${route.query.query}`;
@@ -550,6 +617,20 @@ const headingName = computed(() => {
       return subcategory.name;
     }
   }
+
+  const categorySlug = typeof route.query.category === 'string' ? route.query.category : ''
+  const category = filtersStore.categories.find(item =>
+    item.slug === categorySlug || String(item.id) === String(route.query.category_id || '')
+  )
+  if (category) return category.name
+
+  const locationSlug = typeof route.query.location === 'string' ? route.query.location : ''
+  const locationId = route.query['location_id[]'] || route.query.location_id
+  const firstLocationId = Array.isArray(locationId) ? locationId[0] : locationId
+  const location = filtersStore.locations.find(item =>
+    item.slug === locationSlug || String(item.id) === String(firstLocationId || '')
+  )
+  if (location) return `Products for ${location.name}`
 
   return 'Products';
 });

@@ -74,37 +74,30 @@ onMounted(async () => {
   await ensureSubcategoriesLoaded();
 });
 
-// Function to ensure subcategories are loaded for current category/location
+// Function to ensure subcategories are loaded for the current category
 const ensureSubcategoriesLoaded = async () => {
-  const categorySlug = route.query.category;
-  const locationSlug = route.query.location;
+  const categorySlug = typeof route.query.category === 'string' ? route.query.category : ''
+  const locationSlug = typeof route.query.location === 'string' ? route.query.location : ''
 
-  if (!categorySlug || !locationSlug) {
-    return;
-  }
+  if (!categorySlug) return
 
   try {
-    // Ensure categories and locations are loaded
     if (filtersStore.categories.length === 0) {
       await filtersStore.fetchCategories();
     }
-    if (filtersStore.locations.length === 0) {
+    if (locationSlug && filtersStore.locations.length === 0) {
       await filtersStore.fetchLocations();
     }
 
-    // Find category and location objects
     const category = filtersStore.categories.find(c => c.slug === categorySlug);
-    const location = filtersStore.locations.find(l => l.slug === locationSlug);
+    const location = locationSlug
+      ? filtersStore.locations.find(l => l.slug === locationSlug)
+      : null
 
-    if (category && location) {
-      // Fetch subcategories if not already loaded or if empty
-      if (subcategories.value.length === 0) {
-        await filtersStore.fetchSubcategories(category.id, location.id);
-      }
-
-      // Update the composable state to match URL
+    if (category) {
       productFilters.selectCategory(category);
-      productFilters.selectLocation(location);
+      if (location) productFilters.selectLocation(location);
+      await filtersStore.fetchSubcategories(category.id);
     }
   } catch (error) {
     console.error('Error loading subcategories:', error);
@@ -115,33 +108,16 @@ const ensureSubcategoriesLoaded = async () => {
 const { subcategoriesBreadcrumbs } = useMarketplaceBreadcrumbs()
 const breadcrumbItems = subcategoriesBreadcrumbs
 
-// Add contextual message based on selected category and location
+// Add contextual message based on the selected category and optional location
 const selectionMessage = computed(() => {
   const selectedCategory = productFilters.selectedCategory;
   const selectedLocation = productFilters.selectedLocation;
-  if (
-    selectedCategory &&
-    typeof selectedCategory.name === 'string' &&
-    selectedCategory.name.trim() !== '' &&
-    selectedLocation &&
-    typeof selectedLocation.name === 'string' &&
-    selectedLocation.name.trim() !== ''
-  ) {
-    return `Browse ${selectedLocation.name} ${selectedCategory.name}`;
-  } else if (
-    selectedCategory &&
-    typeof selectedCategory.name === 'string' &&
-    selectedCategory.name.trim() !== ''
-  ) {
-    return `Browse ${selectedCategory.name} subcategories`;
-  } else if (
-    selectedLocation &&
-    typeof selectedLocation.name === 'string' &&
-    selectedLocation.name.trim() !== ''
-  ) {
-    return `Browse ${selectedLocation.name} subcategories`;
-  }
-  return 'Browse subcategories';
+  if (!selectedCategory?.name) return 'Browse subcategories'
+
+  const categoryMessage = `Browse ${selectedCategory.name} subcategories`
+  return selectedLocation?.name
+    ? `${categoryMessage} in ${selectedLocation.name}`
+    : categoryMessage
 });
 
 async function selectSubcategory(subcategory) {
@@ -150,20 +126,16 @@ async function selectSubcategory(subcategory) {
 
 // Retry function for failed requests
 async function retryFetchSubcategories() {
-  const categorySlug = route.query.category;
-  const locationSlug = route.query.location;
+  const categorySlug = typeof route.query.category === 'string' ? route.query.category : ''
 
-  if (!categorySlug || !locationSlug) {
-    return;
-  }
+  if (!categorySlug) return
 
   try {
     const category = filtersStore.categories.find(c => c.slug === categorySlug);
-    const location = filtersStore.locations.find(l => l.slug === locationSlug);
 
-    if (category && location) {
-      filtersStore.clearFailedRequest(`subcategories_${category.id}_${location.id}`)
-      await filtersStore.fetchSubcategories(category.id, location.id);
+    if (category) {
+      filtersStore.clearFailedRequest(`subcategories-${category.id}`)
+      await filtersStore.fetchSubcategories(category.id);
     }
   } catch (error) {
     console.error('Error retrying subcategories:', error);

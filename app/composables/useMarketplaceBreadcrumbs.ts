@@ -13,8 +13,7 @@ export const useMarketplaceBreadcrumbs = () => {
   const filtersStore = useFiltersStore()
 
   /**
-   * Generate marketplace breadcrumbs following the hierarchy:
-   * Home > Location Name > Category Name > Subcategory Name > Current Page
+   * Generate marketplace breadcrumbs for independent room and category filters.
    * 
    * @param currentPageLabel - The label for the current page (e.g., "Products", "Categories")
    * @param currentPageRoute - Optional route for the current page (if it should be clickable)
@@ -27,17 +26,17 @@ export const useMarketplaceBreadcrumbs = () => {
     const categorySlug = route.query.category as string  
     const subcategorySlug = route.query.subcategory as string
 
-    // Add Location if selected
+    // Add selected locations as independent product filters.
     if (locationSlug) {
       const location = filtersStore.locations.find(l => l.slug === locationSlug)
       if (location) {
         items.push({
           label: location.name,
           route: { 
-            path: '/marketplace/locations', 
+            path: '/marketplace/products',
             query: { 
-              // Preserve only location for location page
-              location: locationSlug 
+              location: locationSlug,
+              location_id: location.id
             } 
           }
         })
@@ -51,10 +50,9 @@ export const useMarketplaceBreadcrumbs = () => {
         items.push({
           label: category.name,
           route: { 
-            path: '/marketplace/categories', 
+            path: '/marketplace/products',
             query: { 
-              // Preserve location and category for category page
-              ...(locationSlug && { location: locationSlug }),
+              category_id: category.id,
               category: categorySlug
             } 
           }
@@ -69,11 +67,11 @@ export const useMarketplaceBreadcrumbs = () => {
         items.push({
           label: subcategory.name,
           route: { 
-            path: '/marketplace/subcategories', 
+            path: '/marketplace/products',
             query: { 
-              // Preserve all selections for subcategory page
-              ...(locationSlug && { location: locationSlug }),
-              ...(categorySlug && { category: categorySlug })
+              ...(categorySlug && { category: categorySlug }),
+              ...(categorySlug && { category_id: filtersStore.categories.find(c => c.slug === categorySlug)?.id }),
+              subcategory: subcategorySlug
             } 
           }
         })

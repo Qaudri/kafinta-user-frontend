@@ -21,9 +21,40 @@
               <span class="py-2 font-medium text-content">{{ attribute.name }}</span>
             </template>
             <template #accordion-content>
-              <div class="flex flex-wrap gap-2 py-2">
+              <div v-if="attribute.value_type === 'number'" class="grid grid-cols-2 gap-3 py-2">
+                <label class="text-xs text-content-muted">
+                  Minimum
+                  <input
+                    type="number"
+                    step="any"
+                    :value="getRangeValue(attribute.id, 'min')"
+                    @change="updateRange(attribute.id, 'min', $event.target.value)"
+                    class="mt-1 min-h-10 w-full rounded-ui border border-ui-border bg-surface px-3 text-sm text-content focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+                  />
+                </label>
+                <label class="text-xs text-content-muted">
+                  Maximum
+                  <input
+                    type="number"
+                    step="any"
+                    :value="getRangeValue(attribute.id, 'max')"
+                    @change="updateRange(attribute.id, 'max', $event.target.value)"
+                    class="mt-1 min-h-10 w-full rounded-ui border border-ui-border bg-surface px-3 text-sm text-content focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+                  />
+                </label>
+              </div>
+              <label v-else-if="attribute.value_type === 'text'" class="block py-2 text-xs text-content-muted">
+                Contains
+                <input
+                  type="text"
+                  :value="getTextValue(attribute.id)"
+                  @change="updateText(attribute.id, $event.target.value)"
+                  class="mt-1 min-h-10 w-full rounded-ui border border-ui-border bg-surface px-3 text-sm text-content focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+                />
+              </label>
+              <div v-else class="flex flex-wrap gap-2 py-2">
                 <button
-                  v-for="value in attribute.values"
+                  v-for="value in attribute.values || []"
                   :key="value.id"
                   type="button"
                   :aria-pressed="isAttributeValueSelected(attribute.id, value.id)"
@@ -74,7 +105,7 @@ const productsApi = useProductsApi()
 const { filters: apiFilters } = productsApi
 
 // Selected attribute values - Map of attributeId -> { id, name }
-const selectedAttributes = ref(new Map())
+const selectedAttributes = ref({})
 
 // Get subcategory details
 const subcategoryDetails = computed(() => selectedSubcategory.value)
@@ -82,71 +113,107 @@ const subcategoryDetails = computed(() => selectedSubcategory.value)
 // Attributes to render: prefer selected subcategory attributes, fallback to API-provided available_attributes
 const attributes = computed(() => {
   if (selectedSubcategory.value && Array.isArray(selectedSubcategory.value.attributes) && selectedSubcategory.value.attributes.length) {
-    return selectedSubcategory.value.attributes
+    return selectedSubcategory.value.attributes.filter(attribute => attribute.is_filterable === true)
   }
-  if (apiFilters.value && Array.isArray(apiFilters.value.available_attributes) && apiFilters.value.available_attributes.length) {
-    return apiFilters.value.available_attributes
-  }
-  return []
+  return apiFilters.value && Array.isArray(apiFilters.value.available_attributes)
+    ? apiFilters.value.available_attributes
+    : []
 })
 
-// Check if an attribute value is selected
 function isAttributeValueSelected(attributeId, valueId) {
-  if (!selectedAttributes.value.has(attributeId)) return false
-  const selectedValue = selectedAttributes.value.get(attributeId)
-  return selectedValue.id === valueId
+  const selected = selectedAttributes.value[attributeId]
+  return Array.isArray(selected) && selected.includes(String(valueId))
 }
 
-// Toggle attribute value selection
-function toggleAttributeValue(attributeId, valueId, valueName) {
-  // If the value is already selected, deselect it
-  if (selectedAttributes.value.has(attributeId) &&
-      selectedAttributes.value.get(attributeId).id === valueId) {
-    selectedAttributes.value.delete(attributeId)
+function toggleAttributeValue(attributeId, valueId) {
+  const selected = Array.isArray(selectedAttributes.value[attributeId])
+    ? [...selectedAttributes.value[attributeId]]
+    : []
+  const value = String(valueId)
+  const index = selected.indexOf(value)
+  if (index >= 0) {
+    selected.splice(index, 1)
   } else {
-    // Otherwise, set this value as the only selected value for this attribute
-    selectedAttributes.value.set(attributeId, { id: valueId, name: valueName })
+    selected.push(value)
   }
+  if (selected.length) selectedAttributes.value[attributeId] = selected
+  else delete selectedAttributes.value[attributeId]
+  emitSelectedAttributes()
+}
 
-  // Emit selected attributes
+function getRangeValue(attributeId, bound) {
+  return selectedAttributes.value[attributeId]?.[bound] || ''
+}
+
+function updateRange(attributeId, bound, value) {
+  const range = { ...(selectedAttributes.value[attributeId] || {}) }
+  if (value) range[bound] = value
+  else delete range[bound]
+  if (Object.keys(range).length) selectedAttributes.value[attributeId] = range
+  else delete selectedAttributes.value[attributeId]
+  emitSelectedAttributes()
+}
+
+function getTextValue(attributeId) {
+  const selected = selectedAttributes.value[attributeId]
+  return typeof selected === 'string' ? selected : ''
+}
+
+function updateText(attributeId, value) {
+  if (value) selectedAttributes.value[attributeId] = value
+  else delete selectedAttributes.value[attributeId]
   emitSelectedAttributes()
 }
 
 function getSelectedAttributesFromRoute() {
-  const map = new Map()
-  if (!route.query) return map
+  const selected = {}
+  if (!route.query) return selected
 
   Object.entries(route.query).forEach(([key, value]) => {
-    if (typeof key !== 'string' || !key.startsWith('attributes[') || typeof value !== 'string') {
-      return
-    }
+    if (typeof key !== 'string' || !key.startsWith('attributes[')) return
+    const optionMatch = key.match(/^attributes\[([^\]]+)\](?:\[\])?$/)
+    const rangeMatch = key.match(/^attributes\[([^\]]+)\]\[(min|max)\]$/)
+    const identifier = optionMatch?.[1] || rangeMatch?.[1]
+    if (!identifier) return
 
-    const attributeName = key.replace(/^attributes\[(.*)\]$/, '$1')
-    const attribute = attributes.value?.find(item => item.name === attributeName)
+    const attribute = attributes.value.find(item =>
+      String(item.id) === identifier || item.name === identifier
+    )
     if (!attribute) return
 
-    const matchingValue = attribute.values.find(option => String(option.id) === String(value))
-    if (matchingValue) {
-      map.set(attribute.id, { id: matchingValue.id, name: matchingValue.name })
+    if (rangeMatch) {
+      const current = selected[attribute.id] || {}
+      const rangeValue = Array.isArray(value) ? value[0] : value
+      if (typeof rangeValue === 'string' && rangeValue) {
+        selected[attribute.id] = { ...current, [rangeMatch[2]]: rangeValue }
+      }
+    } else if (optionMatch) {
+      const values = Array.isArray(value) ? value : [value]
+      const normalizedValues = values.filter(item => typeof item === 'string')
+      if (normalizedValues.length) {
+        const isOptionsAttribute = attribute.value_type === 'options' ||
+          (!attribute.value_type && Array.isArray(attribute.values) && attribute.values.length > 0)
+        if (isOptionsAttribute) {
+          selected[attribute.id] = normalizedValues
+        } else {
+          selected[attribute.id] = normalizedValues[0]
+        }
+      }
     }
   })
 
-  return map
+  return selected
 }
 
 function syncSelectedAttributes() {
   selectedAttributes.value = getSelectedAttributesFromRoute()
 }
 
-// Emit selected attributes as an object
 function emitSelectedAttributes() {
   const result = {}
 
-  selectedAttributes.value.forEach((selectedValue, attributeId) => {
-    const attribute = attributes.value?.find(attr => attr.id === attributeId)
-    if (attribute) {
-      result[attribute.name] = String(selectedValue.id)
-    }
+  Object.entries(selectedAttributes.value).forEach(([attributeId, value]) => {
+    result[attributeId] = Array.isArray(value) ? [...value] : value
   })
 
   emit('filter-changed', { attributes: result })

@@ -121,7 +121,7 @@ export function useProductsApi() {
 
   /**
    * Create a new product (basic info)
-   * @param {object} payload - Product info (name, description, price, subcategory_id, location_id, manage_stock, stock_quantity)
+   * @param {object} payload - Product info (name, description, price, subcategory_id, optional location_ids, manage_stock, stock_quantity)
    */
   async function createProduct(payload: any): Promise<any> {
     isLoading.value = true
@@ -175,7 +175,7 @@ export function useProductsApi() {
   /**
    * Add or update product attributes
    * @param {number} productId
-   * @param {Array} attributes - [{ attribute_id, value_id }]
+   * @param {Array} attributes - [{ attribute_id, value_id }] or [{ attribute_id, custom_value }]
    */
   async function updateAttributes(productId: any, attributes: any): Promise<any> {
     isLoading.value = true

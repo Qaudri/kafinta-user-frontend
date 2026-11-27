@@ -33,7 +33,7 @@
         label="Subcategory"
         :options="subcategoryOptions"
         v-model:selectedOption="filters.subcategory"
-        :disabled="!filters.category || !filters.location"
+        :disabled="!filters.category"
         @update:selectedOption="emitFilters"
         class="w-full"
       />
@@ -113,7 +113,6 @@ function onCategoryChange() {
   emitFilters()
 }
 function onLocationChange() {
-  filters.subcategory = ''
   emitFilters()
 }
 
