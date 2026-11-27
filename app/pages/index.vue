@@ -173,7 +173,7 @@
                 </li>
               </ul>
 
-              <div v-else-if="error" class="py-6">
+              <div v-else-if="error" class="grid min-h-64 place-items-center py-6">
                 <UiResponse
                   status="error"
                   title="Categories unavailable"
@@ -183,17 +183,14 @@
                 />
               </div>
 
-              <div v-else class="rounded-ui border border-ui-border bg-surface p-6 text-center">
-                <UiIcon name="circle-x" size="lg" class="mx-auto text-content-muted" />
-                <h3 class="mt-4 text-lg font-semibold text-content">
-                  No categories available
-                </h3>
-                <p class="mt-2 text-sm text-content-muted">
-                  Check back later for new categories.
-                </p>
-                <UiButton variant="outline" class="mt-5" @click="retryFetchCategories">
-                  Try again
-                </UiButton>
+              <div v-else class="grid min-h-64 place-items-center py-6">
+                <UiResponse
+                  status="warning"
+                  title="No categories available"
+                  description="Check back later for new categories."
+                  action-label="Try again"
+                  @action="retryFetchCategories"
+                />
               </div>
             </div>
           </div>

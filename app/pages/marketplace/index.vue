@@ -18,7 +18,7 @@
           <UiSkeleton v-for="i in 4" :key="`room-skeleton-${i}`" height="7.5rem" class="rounded-ui" />
         </div>
 
-        <div v-else-if="locationsError" class="max-w-2xl">
+        <div v-else-if="locationsError" class="grid min-h-56 place-items-center">
           <UiResponse
             status="error"
             title="Rooms unavailable"
