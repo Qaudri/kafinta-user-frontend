@@ -14,8 +14,8 @@
         <span v-if="product?.category?.name" class="inline-flex items-center rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-content">
           {{ product.category.name }}
         </span>
-        <span v-if="product?.location?.name" class="inline-flex items-center rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-content">
-          {{ product.location.name }}
+        <span v-for="location in product?.locations || []" :key="location.id" class="inline-flex items-center rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-content">
+          {{ location.name }}
         </span>
         <span v-if="product?.subcategory?.name" class="inline-flex items-center rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-content">
           {{ product.subcategory.name }}
@@ -99,13 +99,16 @@ const breadcrumbItems = computed(() => {
 
   const items = []
 
-  // Add location if available
-  if (props.product.location?.name) {
+  // Add each room as an independent product filter.
+  for (const location of props.product.locations || []) {
     items.push({
-      label: props.product.location.name,
+      label: location.name,
       route: {
-        path: '/marketplace/locations',
-        query: { location: props.product.location.slug }
+        path: '/marketplace/products',
+        query: {
+          location: location.slug,
+          location_id: location.id
+        }
       }
     })
   }
@@ -115,9 +118,9 @@ const breadcrumbItems = computed(() => {
     items.push({
       label: props.product.category.name,
       route: {
-        path: '/marketplace/categories',
+        path: '/marketplace/products',
         query: {
-          ...(props.product.location?.slug && { location: props.product.location.slug }),
+          category_id: props.product.category.id,
           category: props.product.category.slug
         }
       }
@@ -131,7 +134,6 @@ const breadcrumbItems = computed(() => {
       route: {
         path: '/marketplace/subcategories',
         query: {
-          ...(props.product.location?.slug && { location: props.product.location.slug }),
           ...(props.product.category?.slug && { category: props.product.category.slug })
         }
       }
@@ -144,9 +146,12 @@ const breadcrumbItems = computed(() => {
     route: {
       path: '/marketplace/products',
       query: {
-        ...(props.product.location?.slug && { location: props.product.location.slug }),
+        ...(props.product.category?.id && { category_id: props.product.category.id }),
         ...(props.product.category?.slug && { category: props.product.category.slug }),
-        ...(props.product.subcategory?.slug && { subcategory: props.product.subcategory.slug })
+        ...(props.product.subcategory?.slug && { subcategory: props.product.subcategory.slug }),
+        ...(props.product.locations?.length && {
+          'location_id[]': props.product.locations.map(location => location.id)
+        })
       }
     }
   })

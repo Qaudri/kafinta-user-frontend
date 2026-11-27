@@ -39,7 +39,7 @@
           <div class="flex flex-wrap gap-2 text-accent-700 text-sm mb-2">
             <span v-if="product?.category?.name">{{ product.category.name }}</span>
             <span v-if="product?.subcategory?.name">› {{ product.subcategory.name }}</span>
-            <span v-if="product?.location?.name">› {{ product.location.name }}</span>
+            <span v-for="location in product?.locations || []" :key="location.id">› {{ location.name }}</span>
           </div>
           <div v-if="product?.description" class="mb-2">
             <UiTypographyP class="line-clamp-3">{{ product.description }}</UiTypographyP>
@@ -51,7 +51,7 @@
           <table class="border border-accent-200 border-collapse table-fixed w-full">
             <tr v-for="attr in product.attributes" :key="attr.id">
               <td class="border border-accent-200 bg-accent-100 px-5 py-3 font-medium">{{ attr.name }}</td>
-              <td class="border border-accent-200 px-5 py-3">{{ attr.value?.name || attr.value }}</td>
+              <td class="border border-accent-200 px-5 py-3">{{ attr.value?.custom_value ?? attr.value?.name ?? attr.value }}</td>
             </tr>
           </table>
         </div>
@@ -139,7 +139,7 @@ function isStepComplete(idx) {
   switch (idx) {
     case 0:
       // Details: name, description, price, category, location, subcategory
-      return !!(product.value.name && product.value.description && product.value.price && product.value.category?.id && product.value.location?.id && product.value.subcategory?.id);
+      return !!(product.value.name && product.value.description && product.value.price && product.value.category?.id && product.value.subcategory?.id);
     case 1:
       // Specifications: attributes (assume attributes or specifications field or similar)
       return Array.isArray(product.value.attributes) ? product.value.attributes.length > 0 : false;

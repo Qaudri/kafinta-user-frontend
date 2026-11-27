@@ -133,7 +133,7 @@ function isStepComplete(idx) {
   switch (idx) {
     case 0:
       // Details: name, description, price, category, location, subcategory
-      return !!(product.value.name && product.value.description && product.value.price && product.value.category?.id && product.value.location?.id && product.value.subcategory?.id);
+      return !!(product.value.name && product.value.description && product.value.price && product.value.category?.id && product.value.subcategory?.id);
     case 1:
       // Specifications: attributes (assume attributes or specifications field or similar)
       return Array.isArray(product.value.attributes) ? product.value.attributes.length > 0 : false;

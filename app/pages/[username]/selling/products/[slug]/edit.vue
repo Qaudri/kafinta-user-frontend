@@ -37,7 +37,7 @@
           :error="!!errors.name"
         />
 
-        <!-- Category & Location Row (needed for subcategory) -->
+        <!-- Classification and optional room tags are independent -->
         <FormSelect
           label="Category"
           placeholder="Select the category of your product"
@@ -48,15 +48,18 @@
           class="col-span-2 lg:col-span-1"
         />
 
-        <FormSelect
-          label="Location"
-          placeholder="Select the location of your product"
-          :selectedOption="formData.location_id"
-          @update:selectedOption="handleLocationChange"
-          :options="locationOptions"
-          :error="!!errors.location_id"
-          class="col-span-2 lg:col-span-1"
-        />
+        <fieldset class="col-span-2 lg:col-span-1">
+          <legend class="text-sm font-medium text-content">Locations <span class="font-normal text-content-muted">(optional)</span></legend>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <FormCheckbox
+              v-for="location in locationOptions"
+              :key="location.value"
+              v-model="formData.location_ids"
+              :value="location.value"
+              :label="location.label"
+            />
+          </div>
+        </fieldset>
 
         <!-- Subcategory & Price Row -->
         <FormSelect
@@ -65,7 +68,7 @@
           :selectedOption="formData.subcategory_id"
           @update:selectedOption="formData.subcategory_id = $event"
           :options="subcategoryOptions"
-          :disabled="!formData.category_id || !formData.location_id"
+          :disabled="!formData.category_id"
           :error="!!errors.subcategory_id"
           class="col-span-2 lg:col-span-1"
         />
@@ -172,7 +175,7 @@ const formData = reactive({
   description: '',
   price: '',
   category_id: null,
-  location_id: null,
+  location_ids: [],
   subcategory_id: null,
   manage_stock: false,
   stock_quantity: ''
@@ -205,20 +208,7 @@ const handleCategoryChange = (categoryId) => {
   formData.category_id = categoryId
   formData.subcategory_id = null // Reset subcategory when category changes
 
-  // Fetch subcategories if both category and location are selected
-  if (categoryId && formData.location_id) {
-    filtersStore.fetchSubcategories(categoryId, formData.location_id)
-  }
-}
-
-const handleLocationChange = (locationId) => {
-  formData.location_id = locationId
-  formData.subcategory_id = null // Reset subcategory when location changes
-
-  // Fetch subcategories if both category and location are selected
-  if (formData.category_id && locationId) {
-    filtersStore.fetchSubcategories(formData.category_id, locationId)
-  }
+  if (categoryId) filtersStore.fetchSubcategories(categoryId)
 }
 
 // Load existing product data
@@ -239,20 +229,16 @@ const loadProduct = async () => {
 
       // Use the new structure for IDs
       formData.category_id = product.value.category?.id || null
-      formData.location_id = product.value.location?.id || null
+      formData.location_ids = (product.value.locations || []).map(location => location.id)
       formData.subcategory_id = product.value.subcategory?.id || null
 
-      // After setting formData.category_id, formData.location_id, formData.subcategory_id
+      // Fetch category subcategories when they are not yet in the store.
       const subcatInOptions = filtersStore.subcategories.some(
         subcat => subcat.id === formData.subcategory_id
       );
 
-      if (
-        formData.category_id &&
-        formData.location_id &&
-        !subcatInOptions
-      ) {
-        await filtersStore.fetchSubcategories(formData.category_id, formData.location_id);
+      if (formData.category_id && !subcatInOptions) {
+        await filtersStore.fetchSubcategories(formData.category_id);
       }
     } else {
       product.value = null
@@ -295,10 +281,6 @@ const updateProduct = async () => {
       validationErrors.subcategory_id = ['Subcategory is required']
     }
 
-    if (!formData.location_id) {
-      validationErrors.location_id = ['Location is required']
-    }
-
     // Validate stock quantity if stock management is enabled
     if (formData.manage_stock && (!formData.stock_quantity || parseInt(formData.stock_quantity) < 0)) {
       validationErrors.stock_quantity = ['Valid stock quantity is required when managing stock']
@@ -318,19 +300,21 @@ const updateProduct = async () => {
       description: formData.description.trim(),
       price: parseFloat(formData.price),
       subcategory_id: formData.subcategory_id,
-      location_id: formData.location_id,
+      location_ids: formData.location_ids,
       manage_stock: formData.manage_stock,
       stock_quantity: formData.manage_stock ? parseInt(formData.stock_quantity || '0') : 0
     }
 
     // Check if data has changed
     const original = product.value
+    const originalLocationIds = (original.locations || []).map(location => location.id).sort((a, b) => a - b)
+    const currentLocationIds = [...formData.location_ids].sort((a, b) => a - b)
     const unchanged =
       productData.name === (original.name || '') &&
       productData.description === (original.description || '') &&
       productData.price === Number(original.price || 0) &&
       productData.subcategory_id === (original.subcategory?.id || null) &&
-      productData.location_id === (original.location?.id || null) &&
+      JSON.stringify(currentLocationIds) === JSON.stringify(originalLocationIds) &&
       productData.manage_stock === (original.manage_stock || false) &&
       productData.stock_quantity === (original.stock_quantity || 0)
 
@@ -423,7 +407,7 @@ function isStepComplete(idx) {
   switch (idx) {
     case 0:
       // Details: name, description, price, category, location, subcategory
-      return !!(product.value.name && product.value.description && product.value.price && product.value.category?.id && product.value.location?.id && product.value.subcategory?.id);
+      return !!(product.value.name && product.value.description && product.value.price && product.value.category?.id && product.value.subcategory?.id);
     case 1:
       // Specifications: attributes (assume attributes or specifications field or similar)
       return Array.isArray(product.value.attributes) ? product.value.attributes.length > 0 : false;

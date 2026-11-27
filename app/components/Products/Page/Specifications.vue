@@ -21,7 +21,7 @@
         <tbody>
           <tr v-for="attr in attributes" :key="attr.id" class="last:[&>td]:border-b-0">
             <th scope="row" class="w-1/2 border-b border-ui-border bg-surface-muted px-4 py-3 text-left text-sm font-medium text-content">{{ attr.name }}</th>
-            <td class="border-b border-ui-border px-4 py-3 text-sm text-content-muted">{{ attr.value?.name || 'N/A' }}</td>
+            <td class="border-b border-ui-border px-4 py-3 text-sm text-content-muted">{{ attr.value?.custom_value ?? attr.value?.name ?? 'N/A' }}</td>
           </tr>
         </tbody>
       </table>

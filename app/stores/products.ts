@@ -11,10 +11,12 @@ export interface ProductImage {
 export interface ProductAttribute {
   id: number
   name: string
+  value_type?: 'options' | 'number' | 'text'
   value: {
-    id: number
-    name: string
-    representation?: string
+    id: number | null
+    name: string | null
+    representation?: string | Record<string, unknown> | null
+    custom_value?: string | null
   }
 }
 
@@ -29,11 +31,11 @@ export interface Product {
   manage_stock: boolean
   stock_quantity: number
   subcategory_id: number
-  location_id?: number
+  location_ids?: number[]
   user_id: number
   denial_reason?: string | null
   subcategory?: Subcategory
-  location?: Location
+  locations?: Location[]
   attributes?: ProductAttribute[]
   images?: ProductImage[]
   created_at?: string

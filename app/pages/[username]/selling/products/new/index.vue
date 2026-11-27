@@ -21,7 +21,7 @@
           :error="typeof errors.name === 'string' ? errors.name : !!errors.name"
         />
 
-        <!-- Category & Location Row (needed for subcategory) -->
+        <!-- Classification and optional room tags are independent -->
         <FormSelect
           label="Category"
           placeholder="Select the category of your product"
@@ -32,25 +32,28 @@
           class="col-span-2 lg:col-span-1"
         />
 
-        <FormSelect
-          label="Location"
-          placeholder="Select the location of your product"
-          :selectedOption="formData.location_id"
-          @update:selectedOption="handleLocationChange"
-          :options="locationOptions"
-          :error="typeof errors.location_id === 'string' ? errors.location_id : !!errors.location_id"
-          class="col-span-2 lg:col-span-1"
-        />
+        <fieldset class="col-span-2 lg:col-span-1">
+          <legend class="text-sm font-medium text-content">Locations <span class="font-normal text-content-muted">(optional)</span></legend>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <FormCheckbox
+              v-for="location in locationOptions"
+              :key="location.value"
+              v-model="formData.location_ids"
+              :value="location.value"
+              :label="location.label"
+            />
+          </div>
+        </fieldset>
 
         <!-- Helpful tip when subcategory is disabled (full width) -->
         <div
-          v-if="!formData.category_id || !formData.location_id"
+          v-if="!formData.category_id"
           class="col-span-2 flex items-start gap-2 text-sm text-accent-600 bg-accent-50 p-3 rounded-md border border-accent-200"
         >
           <svg class="w-4 h-4 mt-0.5 text-accent-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
           </svg>
-          <span>Please select both category and location above to enable subcategory options.</span>
+          <span>Please select a category above to enable subcategory options.</span>
         </div>
 
         <!-- Subcategory & Price Row -->
@@ -60,7 +63,7 @@
           :selectedOption="formData.subcategory_id"
           @update:selectedOption="formData.subcategory_id = $event"
           :options="subcategoryOptions"
-          :disabled="!formData.category_id || !formData.location_id"
+          :disabled="!formData.category_id"
           :error="typeof errors.subcategory_id === 'string' ? errors.subcategory_id : !!errors.subcategory_id"
           class="col-span-2 lg:col-span-1"
         />
@@ -162,7 +165,7 @@ const formData = reactive({
   description: '',
   price: '',
   category_id: null,
-  location_id: null,
+  location_ids: [],
   subcategory_id: null,
   manage_stock: false,
   stock_quantity: ''
@@ -199,20 +202,7 @@ const handleCategoryChange = (categoryId) => {
   formData.category_id = categoryId
   formData.subcategory_id = null // Reset subcategory when category changes
 
-  // Fetch subcategories if both category and location are selected
-  if (categoryId && formData.location_id) {
-    filtersStore.fetchSubcategories(categoryId, formData.location_id)
-  }
-}
-
-const handleLocationChange = (locationId) => {
-  formData.location_id = locationId
-  formData.subcategory_id = null // Reset subcategory when location changes
-
-  // Fetch subcategories if both category and location are selected
-  if (formData.category_id && locationId) {
-    filtersStore.fetchSubcategories(formData.category_id, locationId)
-  }
+  if (categoryId) filtersStore.fetchSubcategories(categoryId)
 }
 
 // Form submission
@@ -226,7 +216,6 @@ const createProduct = async () => {
     if (!formData.description?.trim()) validationErrors.description = 'Description is required.'
     if (!formData.price || parseFloat(formData.price) <= 0) validationErrors.price = 'Price must be greater than 0.'
     if (!formData.subcategory_id) validationErrors.subcategory_id = 'Please select a subcategory.'
-    if (!formData.location_id) validationErrors.location_id = 'Please select a location.'
     if (formData.manage_stock && (!formData.stock_quantity || parseInt(formData.stock_quantity) < 0)) validationErrors.stock_quantity = 'Stock quantity must be greater than 0.'
     if (Object.keys(validationErrors).length > 0) {
       errors.value = validationErrors
@@ -239,7 +228,7 @@ const createProduct = async () => {
       description: formData.description.trim(),
       price: parseFloat(formData.price),
       subcategory_id: formData.subcategory_id,
-      location_id: formData.location_id,
+      location_ids: formData.location_ids,
       manage_stock: formData.manage_stock,
       stock_quantity: formData.manage_stock ? parseInt(formData.stock_quantity || '0') : 0
     }

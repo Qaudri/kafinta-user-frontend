@@ -283,16 +283,10 @@ const selectedSubcategory = ref('')
 
 const onCategoryChange = async () => {
   selectedSubcategory.value = ''
-  if (selectedCategory.value && selectedLocation.value) {
-    await filtersStore.fetchSubcategories(selectedCategory.value, selectedLocation.value)
-  }
+  if (selectedCategory.value) await filtersStore.fetchSubcategories(selectedCategory.value)
   await onFilterChange()
 }
 const onLocationChange = async () => {
-  selectedSubcategory.value = ''
-  if (selectedCategory.value && selectedLocation.value) {
-    await filtersStore.fetchSubcategories(selectedCategory.value, selectedLocation.value)
-  }
   await onFilterChange()
 }
 
@@ -342,8 +336,8 @@ onMounted(async () => {
   if (route.query.keyword) keyword.value = route.query.keyword
   if (route.query.category_id) selectedCategory.value = route.query.category_id
   if (route.query.location_id) selectedLocation.value = route.query.location_id
-  if (selectedCategory.value && selectedLocation.value) {
-    await filtersStore.fetchSubcategories(selectedCategory.value, selectedLocation.value)
+  if (selectedCategory.value) {
+    await filtersStore.fetchSubcategories(selectedCategory.value)
     if (route.query.subcategory_id) selectedSubcategory.value = route.query.subcategory_id
   }
   await loadProducts(page)
@@ -362,8 +356,8 @@ watch(
     if (newKeyword !== undefined) keyword.value = newKeyword
     if (newCat !== undefined) selectedCategory.value = newCat
     if (newLoc !== undefined) selectedLocation.value = newLoc
-    if (selectedCategory.value && selectedLocation.value) {
-      await filtersStore.fetchSubcategories(selectedCategory.value, selectedLocation.value)
+    if (selectedCategory.value) {
+      await filtersStore.fetchSubcategories(selectedCategory.value)
       if (newSubcat !== undefined) selectedSubcategory.value = newSubcat
     } else {
       selectedSubcategory.value = ''
@@ -464,6 +458,12 @@ const onSidebarFilterChange = async (newFilters) => {
   selectedCategory.value = newFilters.category
   selectedLocation.value = newFilters.location
   selectedSubcategory.value = newFilters.subcategory
+  if (selectedCategory.value) {
+    await filtersStore.fetchSubcategories(selectedCategory.value)
+  } else {
+    filtersStore.subcategories = []
+    selectedSubcategory.value = ''
+  }
   // If newFilters is empty, clear all filter params from the route
   if (Object.keys(newFilters).length === 0) {
     await loadProducts(1)

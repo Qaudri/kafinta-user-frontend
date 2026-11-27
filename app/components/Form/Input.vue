@@ -6,6 +6,7 @@ const props = withDefaults(defineProps<{
   modelValue?: string | number
   inputValue?: string | number
   type?: string
+  step?: string | number
   error?: boolean | string
   disabled?: boolean
   autocomplete?: string
@@ -16,6 +17,7 @@ const props = withDefaults(defineProps<{
   modelValue: undefined,
   inputValue: undefined,
   type: 'text',
+  step: undefined,
   error: false,
   disabled: false,
   autocomplete: 'off',
@@ -124,6 +126,7 @@ defineExpose({
         ref="inputRef"
         :id="inputId"
         :type="computedType"
+        :step="step"
         :value="currentValue"
         :disabled="disabled"
         :autocomplete="autocomplete"
