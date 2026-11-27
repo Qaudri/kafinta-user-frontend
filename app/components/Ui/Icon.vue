@@ -25,7 +25,9 @@ import {
   MoreHorizontal,
   Monitor,
   Moon,
+  Minus,
   Pencil,
+  Plus,
   RefreshCw,
   Search,
   Settings,
@@ -74,7 +76,9 @@ const iconMap = {
   close: X,
   moon: Moon,
   sun: Sun,
-  system: Monitor
+  system: Monitor,
+  minus: Minus,
+  plus: Plus
 } satisfies Record<string, LucideIcon>
 
 export type UiIconName = keyof typeof iconMap

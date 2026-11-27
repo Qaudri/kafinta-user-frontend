@@ -1,20 +1,17 @@
 <template>
   <nav aria-label="Breadcrumb">
-    <ol class="flex items-center gap-2 flex-wrap text-accent-400 text-base">
-      <!-- Home item -->
+    <ol class="flex flex-wrap items-center gap-2 text-sm text-content-muted">
       <li>
         <slot name="home">
-          <nuxt-link :to="homeRoute" class="breadcrumb-link " aria-label="Home">
-            <UiIconsHome class="w-5 h-5 hover:text-primary duration-300" />
+          <nuxt-link :to="homeRoute" class="inline-flex rounded-ui-sm transition-colors duration-fast hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Home">
+            <UiIcon name="home" size="sm" />
           </nuxt-link>
         </slot>
       </li>
 
-      <!-- Dynamic breadcrumb items -->
       <template v-for="(item, index) in validatedModel" :key="index">
-        <!-- Separator before each item -->
         <li aria-hidden="true">
-          <UiIconsChevron class="w-3 h-3 rotate-90" />
+          <UiIcon name="chevron-right" size="xs" class="text-content-muted" />
         </li>
 
         <li>
@@ -59,36 +56,25 @@ const props = defineProps({
   }
 });
 
-// Process model items and set the last one as active
+// The last breadcrumb represents the current page.
 const validatedModel = computed(() => {
   const items = props.model.map((item, index, array) => ({
     ...item,
     label: item.label || 'Unnamed',
     route: item.route || null,
-    // Set the last item as active, ignore any active flag in the original items
     active: index === array.length - 1
   }));
 
   return items;
 });
 
-// Get class for breadcrumb item based on its state
 const getBreadcrumbItemClass = (item) => {
-  const baseClass = 'font-normal';
-
   if (item.active) {
-    return `${baseClass} text-primary`;
+    return 'font-medium text-brand';
   }
 
   return item.route
-    ? `${baseClass} text-accent-400 hover:text-primary duration-300 breadcrumb-link`
-    : `${baseClass} text-accent-400`;
+    ? 'text-content-muted transition-colors duration-fast hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand'
+    : 'text-content-muted';
 };
 </script>
-
-<style scoped>
-.breadcrumb-link {
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-</style>

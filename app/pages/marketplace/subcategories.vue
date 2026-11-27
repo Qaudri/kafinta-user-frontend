@@ -1,55 +1,49 @@
 <template>
   <LayoutsMarketplace>
-    <Container :addTopBottomPadding="false" class="pb-18 py-8">
-      <div class="flex justify-between items-center gap-4 flex-wrap">
-        <div>
-          <UiTypographyH2>{{ selectionMessage }}</UiTypographyH2>
-          <UiBreadcrumbs :model="breadcrumbItems" />
+    <Container :addTopBottomPadding="false" class="pb-16 py-8 sm:py-10">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h1 class="text-2xl font-semibold tracking-tight text-content sm:text-3xl">{{ selectionMessage }}</h1>
+          <UiBreadcrumbs class="mt-2" :model="breadcrumbItems" />
         </div>
-        <div class="flex gap-2 lg:flex-col justify-stretch items-end">
-          <UiButtonsPrimary @clicked="productFilters.changeCategory">Change Category</UiButtonsPrimary>
-          <UiButtonsPrimary @clicked="productFilters.changeLocation">Change Room</UiButtonsPrimary>
+        <div class="flex flex-wrap gap-2">
+          <UiButton variant="outline" @click="productFilters.changeCategory">Change category</UiButton>
+          <UiButton variant="outline" @click="productFilters.changeLocation">
+            <span class="inline-flex items-center gap-2">
+              <UiIcon name="map-pin" size="sm" />
+              Change room
+            </span>
+          </UiButton>
         </div>
-      </div>
-      <ul class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mt-16">
+      </header>
+
+      <ul class="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <li v-if="isLoading" v-for="n in 12" :key="n">
-          <UiSkeleton height="15rem" />
+          <UiCards skeleton />
         </li>
-        <li v-else-if="error" class="col-span-2 md:col-span-3 lg:col-span-4 place-content-center">
-          <div class="max-w-md mx-auto text-center space-y-6">
-            <div class="w-20 h-20 mx-auto bg-red-200 rounded-full flex items-center justify-center">
-              <UiIconsError class="w-16 h-16 text-red-600" />
-            </div>
-            <div>
-              <UiTypographyH3 class="text-secondary font-medium mb-2">
-                {{ error || 'Error loading subcategories' }}
-              </UiTypographyH3>
-              <UiTypographyP v-if="!error" class="text-accent-500 text-sm">
-                Check back later for new subcategories.
-              </UiTypographyP>
-            </div>
-            <button
-              @click="retryFetchSubcategories"
-              class="w-full py-2 px-4 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors text-sm font-medium"
-            >
-              Try Again
-            </button>
-          </div>
+        <li v-else-if="error" class="col-span-full">
+          <UiResponse
+            status="error"
+            title="Subcategories unavailable"
+            :description="error"
+            action-label="Try again"
+            @action="retryFetchSubcategories"
+          />
         </li>
-        <li v-else-if="subcategories.length === 0" class="col-span-2 md:col-span-3 lg:col-span-4 place-content-center">
-          <div class="text-center py-8">
-            <UiTypographyH3>No items found</UiTypographyH3>
-            <UiTypographyP class="mt-2">
+        <li v-else-if="subcategories.length === 0" class="col-span-full">
+          <div class="rounded-ui border border-ui-border bg-surface p-8 text-center">
+            <h2 class="text-lg font-semibold text-content">No subcategories found</h2>
+            <p class="mt-2 text-sm text-content-muted">
               We couldn't find any items that match your selection.
-            </UiTypographyP>
-            <div class="mt-4 flex gap-4 items-center justify-center">
-              <UiButtonsPrimary :url="{ name: 'marketplace-categories' }">Change Category</UiButtonsPrimary>
-              <UiButtonsPrimary :url="{ name: 'marketplace-locations' }">Change Room</UiButtonsPrimary>
+            </p>
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <UiButton variant="outline" :to="{ name: 'marketplace-categories' }">Change category</UiButton>
+              <UiButton variant="outline" :to="{ name: 'marketplace-locations' }">Change room</UiButton>
             </div>
           </div>
         </li>
         <li v-else v-for="subcategory in subcategories" :key="subcategory.id">
-          <UiCards @clicked="selectSubcategory(subcategory)" :title="subcategory.name" :src="subcategory.image_path" class="w-full"/>
+          <UiCards @clicked="selectSubcategory(subcategory)" :title="subcategory.name" :src="subcategory.image_path" class="w-full" />
         </li>
       </ul>
     </Container>

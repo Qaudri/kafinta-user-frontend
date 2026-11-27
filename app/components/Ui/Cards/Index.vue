@@ -5,10 +5,12 @@ withDefaults(defineProps<{
   src?: string
   title?: string
   alt?: string
+  skeleton?: boolean
 }>(), {
   src: '',
   title: '',
-  alt: ''
+  alt: '',
+  skeleton: false
 })
 
 defineEmits<{
@@ -27,20 +29,34 @@ function handleImageLoad() {
 </script>
 
 <template>
+  <div
+    v-if="skeleton"
+    aria-hidden="true"
+    class="flex h-full w-full flex-col rounded-ui border border-ui-border bg-surface p-3 sm:p-4"
+  >
+    <div class="mb-3 space-y-1">
+      <UiSkeleton height="1rem" class="w-5/6" />
+      <UiSkeleton height="1rem" class="w-2/3" />
+    </div>
+    <div class="mt-auto aspect-[4/3] w-full overflow-hidden rounded-ui-sm">
+      <UiSkeleton height="100%" class="h-full w-full" />
+    </div>
+  </div>
   <button
+    v-else
     type="button"
     @click="$emit('clicked')"
-    class="cursor-pointer group rounded-ui p-4 h-full bg-surface border border-ui-border hover:border-brand text-content w-full transition-colors duration-ui flex flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    class="group flex h-full w-full cursor-pointer flex-col rounded-ui border border-ui-border bg-surface p-3 text-left text-content transition duration-ui hover:border-brand hover:shadow-ui-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:p-4"
   >
-    <h3 class="text-sm font-semibold text-content group-hover:text-brand transition-colors duration-fast mb-3 line-clamp-2">
+    <h3 class="mb-3 line-clamp-2 text-sm font-semibold text-content transition-colors duration-fast group-hover:text-brand sm:text-base">
       {{ title }}
     </h3>
 
-    <div class="relative w-full aspect-[4/3] rounded-ui-sm overflow-hidden bg-surface-muted mt-auto">
+    <div class="relative mt-auto aspect-[4/3] w-full overflow-hidden rounded-ui-sm bg-surface-muted">
       <img
         v-if="src && imageLoaded !== false"
         :src="src"
-        class="w-full h-full object-cover transition-transform duration-ui group-hover:scale-105"
+        class="h-full w-full object-cover transition-transform duration-ui group-hover:scale-105"
         :alt="alt || title"
         @error="handleImageError"
         @load="handleImageLoad"

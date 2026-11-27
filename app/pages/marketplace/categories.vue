@@ -1,40 +1,40 @@
 <template>
   <LayoutsMarketplace>
-    <Container :addTopBottomPadding="false" class="pb-18 py-8">
-      <div class="flex justify-between flex-wrap items-center gap-4">
-        <div>
-          <UiTypographyH2>{{ selectionMessage }}</UiTypographyH2>
-          <UiBreadcrumbs :model="breadcrumbItems" />
+    <Container :addTopBottomPadding="false" class="pb-16 py-8 sm:py-10">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h1 class="text-2xl font-semibold tracking-tight text-content sm:text-3xl">{{ selectionMessage }}</h1>
+          <UiBreadcrumbs class="mt-2" :model="breadcrumbItems" />
         </div>
-        <UiButtonsPrimary @clicked="productFilters.changeLocation">Change Room</UiButtonsPrimary>
-      </div>
-      <ul class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mt-12">
+        <UiButton variant="outline" @click="productFilters.changeLocation">
+          <span class="inline-flex items-center gap-2">
+            <UiIcon name="map-pin" size="sm" />
+            Change room
+          </span>
+        </UiButton>
+      </header>
+
+      <ul class="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <li v-if="isLoading" v-for="n in 12" :key="n">
-          <UiSkeleton height="15rem" />
+          <UiCards skeleton />
         </li>
-        <li v-else-if="error" class="col-span-2 md:col-span-3 lg:col-span-4 place-content-center">
-          <div class="max-w-md mx-auto text-center space-y-6">
-            <div class="w-20 h-20 mx-auto bg-red-200 rounded-full flex items-center justify-center">
-              <UiIconsError class="w-16 h-16 text-red-600" />
-            </div>
-            <div>
-              <UiTypographyH3 class="text-secondary font-medium mb-2">
-                {{ error || 'Error loading categories' }}
-              </UiTypographyH3>
-              <UiTypographyP v-if="!error" class="text-accent-500 text-sm">
-                Check back later for new categories.
-              </UiTypographyP>
-            </div>
-            <button
-              @click="retryFetchCategories"
-              class="w-full py-2 px-4 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors text-sm font-medium"
-            >
-              Try Again
-            </button>
+        <li v-else-if="error" class="col-span-full">
+          <UiResponse
+            status="error"
+            title="Categories unavailable"
+            :description="error"
+            action-label="Try again"
+            @action="retryFetchCategories"
+          />
+        </li>
+        <li v-else-if="!categories.length" class="col-span-full">
+          <div class="rounded-ui border border-ui-border bg-surface px-6 py-10 text-center">
+            <h2 class="text-lg font-semibold text-content">No categories available</h2>
+            <p class="mt-2 text-sm text-content-muted">Check back later for new categories.</p>
           </div>
         </li>
         <li v-else v-for="category in categories" :key="category.id">
-          <UiCards @clicked="selectCategory(category)" :title="category.name" :src="category.image_path" class="w-full"/>
+          <UiCards @clicked="selectCategory(category)" :title="category.name" :src="category.image_path" class="w-full" />
         </li>
       </ul>
     </Container>
