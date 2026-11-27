@@ -139,16 +139,6 @@ export const useFiltersStore = defineStore('filters', () => {
       return categories.value
     }
 
-    // Check for cached data first
-    const storedCategories = loadFromStorage('categories')
-    if (storedCategories) {
-      categories.value = storedCategories.map((category: Category) => ({
-        ...category,
-        slug: category.slug || normalizeSlug(category.name)
-      }))
-      return storedCategories
-    }
-
     // Return existing request if already in progress
     if (activeRequests.value.has(requestKey)) {
       return activeRequests.value.get(requestKey)
@@ -171,7 +161,6 @@ export const useFiltersStore = defineStore('filters', () => {
             ...category,
             slug: category.slug || normalizeSlug(category.name)
           }))
-          saveToStorage('categories', response.data)
           failedRequests.value.delete(requestKey) // Clear failed status on success
           return response.data
         }
