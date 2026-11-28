@@ -1,68 +1,73 @@
-<template>
-  <button
-    :disabled="isDisabled"
-    :class="[
-      'group flex items-center px-8 w-full py-3 gap-3 transition-all duration-300',
-      isDisabled
-        ? 'cursor-not-allowed opacity-50 pointer-events-none'
-        : (is_active ? 'bg-white' : 'hover:bg-accent-500 duration-500 ease-in-out')
-    ]"
-  >
-    <div
-      :class="[
-        'w-7 h-7 2xl:w-8 2xl:h-8 duration-500 ease-in-out',
-        iconColorClass
-      ]"
-    >
-      <slot />
-    </div>
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { UiIconName } from '~/components/Ui/Icon.vue'
 
-    <div
-      :class="[
-        'text-base 2xl:text-lg duration-500 ease-in-out',
-        textColorClass
-      ]"
-    >
-      {{ menu_text }}
-    </div>
-  </button>
-</template>
+const props = withDefaults(defineProps<{
+  menuText?: string
+  menu_text?: string
+  icon?: UiIconName
+  isActive?: boolean
+  is_active?: boolean
+  isSeller?: boolean
+  disabled?: boolean
+  to?: string | Record<string, any>
+}>(), {
+  menuText: '',
+  menu_text: '',
+  icon: undefined,
+  isActive: false,
+  is_active: false,
+  isSeller: true,
+  disabled: false,
+  to: undefined
+})
 
-<script setup>
-import { computed } from 'vue';
+const label = computed(() => props.menuText || props.menu_text)
+const active = computed(() => props.isActive || props.is_active)
+const isDisabled = computed(() => props.disabled || (!props.isSeller && label.value !== 'Onboarding'))
 
-// Props with validation
-const props = defineProps({
-  menu_text: {
-    type: String,
-    required: true
-  },
-  is_active: {
-    type: Boolean,
-    default: false
-  },
-  isSeller: {
-    type: Boolean,
-    default: true
-  },
-  disabled: {
-    type: Boolean,
-    default: false
+const itemClasses = computed(() => {
+  if (isDisabled.value) {
+    return 'cursor-not-allowed opacity-50 text-content-muted pointer-events-none'
   }
-});
+  if (active.value) {
+    return 'bg-brand/15 text-brand font-medium'
+  }
+  return 'text-content-muted hover:bg-surface-muted hover:text-content'
+})
 
-// Computed properties for better performance
-const isDisabled = computed(() => props.disabled || (!props.isSeller && props.menu_text !== 'Onboarding'));
-
-const iconColorClass = computed(() => {
-  if (isDisabled.value) return 'text-accent-400';
-  if (props.is_active) return 'text-primary';
-  return 'text-accent-600 group-hover:text-accent-300';
-});
-
-const textColorClass = computed(() => {
-  if (isDisabled.value) return 'text-accent-400';
-  if (props.is_active) return 'font-medium text-secondary';
-  return 'font-normal text-accent-600 group-hover:text-accent-300';
-});
+const iconClasses = computed(() => {
+  if (isDisabled.value) return 'text-content-muted'
+  if (active.value) return 'text-brand'
+  return 'text-content-muted group-hover:text-content'
+})
 </script>
+
+<template>
+  <NuxtLink
+    v-if="to && !isDisabled"
+    :to="to"
+    :class="itemClasses"
+    class="group flex w-full min-h-11 items-center gap-3 rounded-ui px-3 py-2.5 text-sm transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    :aria-current="active ? 'page' : undefined"
+  >
+    <UiIcon v-if="icon" :name="icon" size="sm" :class="iconClasses" class="shrink-0 transition-colors duration-fast" />
+    <span v-else :class="iconClasses" class="flex h-5 w-5 shrink-0 items-center justify-center">
+      <slot />
+    </span>
+    <span class="truncate">{{ label }}</span>
+  </NuxtLink>
+
+  <div
+    v-else
+    :class="itemClasses"
+    class="group flex w-full min-h-11 items-center gap-3 rounded-ui px-3 py-2.5 text-sm transition-colors duration-fast"
+    :aria-disabled="isDisabled || undefined"
+  >
+    <UiIcon v-if="icon" :name="icon" size="sm" :class="iconClasses" class="shrink-0 transition-colors duration-fast" />
+    <span v-else :class="iconClasses" class="flex h-5 w-5 shrink-0 items-center justify-center">
+      <slot />
+    </span>
+    <span class="truncate">{{ label }}</span>
+  </div>
+</template>

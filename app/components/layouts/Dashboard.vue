@@ -1,55 +1,98 @@
-<template>
-  <div class="w-full select-none bg-surface text-content">
-    <!-- Seller Mode: Dashboard Navbar -->
-    <NavigationDashboardNavBar
-      v-if="actualMode === 'seller'"
-      :mode="actualMode"
-      :show-cart="false"
-      :has-notifications="true"
-    />
-
-    <!-- Buyer Mode: Marketplace Navbar -->
-    <NavigationNavBar
-      v-else
-      :showMarketplaceLink="false"
-    />
-
-    <!-- Main content area -->
-    <main class="w-full pt-20 md:pt-24 px-6 md:px-8 lg:px-10 py-6 mx-auto min-h-screen">
-      <slot />
-    </main>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '~/stores/auth'
 
-// Props with validation
-const props = defineProps({
-  // Mode can be 'seller' or 'buyer'
-  mode: {
-    type: String,
-    default: 'buyer',
-    validator: (value: string) => ['seller', 'buyer'].includes(value)
-  }
+const props = withDefaults(defineProps<{
+  mode?: 'seller' | 'buyer'
+  pageTitle?: string
+}>(), {
+  mode: 'buyer',
+  pageTitle: ''
 })
 
-// Route and auth store
 const route = useRoute()
 const authStore = useAuthStore()
+const mobileSidebarOpen = ref(false)
 
-// Determine the actual mode based on route and user role
-// This ensures onboarding pages show the buyer navbar even though they're in /selling/
-const actualMode = computed(() => {
-  // If the route is in the selling path but user is not a seller, show buyer mode
-  // This handles the onboarding flow where users are not yet sellers
+const username = computed(() => authStore.user?.username || 'user')
+
+// Determine the actual mode based on route and user role.
+// Ensures onboarding pages show the buyer navbar even though they are under /selling/.
+const actualMode = computed<'seller' | 'buyer'>(() => {
   if (route.name && typeof route.name === 'string' && route.name.includes('selling') && !authStore.isSeller) {
     return 'buyer'
   }
-
-  // Otherwise use the provided mode prop
   return props.mode
 })
 </script>
+
+<template>
+  <div class="min-h-screen w-full bg-surface text-content">
+    <!-- Seller Mode: Persistent Sidebar + Top Utility Bar -->
+    <template v-if="actualMode === 'seller'">
+      <NavigationSideBar
+        :username="username"
+        default-mode="seller"
+        :mobile-open="mobileSidebarOpen"
+        @close-mobile="mobileSidebarOpen = false"
+      />
+
+      <header class="sticky top-0 z-40 h-16 border-b border-ui-border bg-surface/95 backdrop-blur lg:pl-64">
+        <div class="mx-auto flex h-full max-w-page items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              @click="mobileSidebarOpen = true"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-ui border border-ui-border bg-surface text-content hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:hidden"
+              aria-label="Open navigation menu"
+            >
+              <UiIcon name="menu" size="sm" />
+            </button>
+            <span v-if="pageTitle" class="text-base font-semibold text-content truncate">
+              {{ pageTitle }}
+            </span>
+            <span v-else class="text-sm font-medium text-content-muted hidden sm:inline">
+              Seller Workspace
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="relative inline-flex h-10 w-10 items-center justify-center rounded-ui text-content-muted hover:bg-surface-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              aria-label="Notifications"
+            >
+              <UiIcon name="bell" size="sm" />
+            </button>
+
+            <UiThemeToggle />
+
+            <NuxtLink
+              :to="{ name: 'username-profile', params: { username } }"
+              class="ml-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              aria-label="Profile"
+            >
+              <UserProfilePicture :username="username" :large_dimensions="false" />
+            </NuxtLink>
+          </div>
+        </div>
+      </header>
+
+      <main class="min-h-[calc(100vh-4rem)] lg:pl-64">
+        <div class="mx-auto max-w-page px-4 py-6 sm:px-6 lg:px-8">
+          <slot />
+        </div>
+      </main>
+    </template>
+
+    <!-- Buyer Mode: Marketplace Navbar -->
+    <template v-else>
+      <NavigationNavBar :showMarketplaceLink="false" />
+
+      <main class="mx-auto min-h-screen w-full max-w-page px-4 pb-10 pt-20 sm:px-6 md:pt-24 lg:px-8">
+        <slot />
+      </main>
+    </template>
+  </div>
+</template>
