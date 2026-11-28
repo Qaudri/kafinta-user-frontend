@@ -16,9 +16,9 @@
           <UiTypographyP class="text-accent-500 mb-6 max-w-md">
             Start shopping to add items to your cart
           </UiTypographyP>
-          <UiButtonsPrimary :url="{ path: '/marketplace' }">
+          <UiButton variant="primary" :to="{ path: '/marketplace' }">
             Continue Shopping
-          </UiButtonsPrimary>
+          </UiButton>
         </div>
       </template>
 
@@ -86,12 +86,13 @@
                 Proceed to Checkout
               </FormButton>
 
-              <UiButtonsSecondary
+              <UiButton
+                variant="secondary"
+                class="w-full"
                 @click="handleContinueShopping"
-                class="w-full justify-center"
               >
                 Continue Shopping
-              </UiButtonsSecondary>
+              </UiButton>
             </div>
           </div>
         </div>

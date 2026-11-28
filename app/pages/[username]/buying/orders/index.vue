@@ -37,7 +37,7 @@
 
           <!-- Action Button -->
           <div class="flex-shrink-0">
-            <UiButtonsPrimary :url="{ name: 'username-buying-orders-id', params: { username, id: order.order_number || order.id } }" class="whitespace-nowrap">View Details</UiButtonsPrimary>
+            <UiButton variant="primary" :to="{ name: 'username-buying-orders-id', params: { username, id: order.order_number || order.id } }" class="whitespace-nowrap">View Details</UiButton>
           </div>
         </div>
       </li>

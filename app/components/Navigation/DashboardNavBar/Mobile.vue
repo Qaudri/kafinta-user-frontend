@@ -23,13 +23,14 @@
           </NuxtLink>
 
           <!-- Become a Seller Button (Buyer mode only, for non-sellers) -->
-          <UiButtonsPrimary
+          <UiButton
             v-if="isBuyerMode && !isSeller"
-            @clicked="becomeASeller"
+            variant="primary"
             class="w-full"
+            @click="becomeASeller"
           >
             Become a Seller
-          </UiButtonsPrimary>
+          </UiButton>
 
           <!-- Cart Link (Buyer only) -->
           <NuxtLink

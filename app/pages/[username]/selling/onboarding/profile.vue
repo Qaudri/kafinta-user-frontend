@@ -29,12 +29,13 @@
 
         <!-- Success/Already Created State -->
         <div v-else-if="profileCreated" class="space-y-6 text-center">
-          <UiButtonsPrimary
-            :url="{ name: 'username-selling-onboarding', params: { username: $route.params.username } }"
+          <UiButton
+            variant="primary"
             class="w-full"
+            :to="{ name: 'username-selling-onboarding', params: { username: $route.params.username } }"
           >
             Continue Onboarding
-          </UiButtonsPrimary>
+          </UiButton>
         </div>
 
         <!-- Profile Creation Form -->

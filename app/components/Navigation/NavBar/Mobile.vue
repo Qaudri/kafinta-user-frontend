@@ -10,7 +10,7 @@
           <UiButton to="/auth/login" variant="plain">Sign In</UiButton>
         </li>
         <li>
-          <UiButtonsPrimary :url="{name: 'auth-signup'}">Sign Up</UiButtonsPrimary>
+          <UiButton variant="primary" :to="{name: 'auth-signup'}">Sign Up</UiButton>
         </li>
       </ul>
 
@@ -18,38 +18,45 @@
       <ul v-if="signedIn" class="flex flex-col gap-3">
         <!-- Role switching -->
         <li v-if="isSeller && showRoleSwitch">
-          <UiButtonsTertiary @clicked="$router.push({name: 'username-selling-dashboard', params: {username}})" class="w-full text-left">Switch to Selling</UiButtonsTertiary>
+          <UiButton
+            variant="tertiary"
+            align="start"
+            class="w-full"
+            @click="$router.push({name: 'username-selling-dashboard', params: {username}})"
+          >
+            Switch to Selling
+          </UiButton>
         </li>
 
         <!-- Optional features -->
         <!-- Notifications -->
         <li>
-          <UiButtonsTertiary class="flex gap-3 items-center justify-start w-full" :flexdisplay="true">
+          <UiButton variant="tertiary" align="start" class="w-full">
             <div class="relative">
-              <UiIconsNotifications class="w-5 h-5" />
+              <UiIcon name="bell" size="sm" />
               <UiBadge value="1" size="small" v-if="hasNotifications" class="h-2 w-2 -top-0.5 -right-0.5 absolute scale-75"></UiBadge>
             </div>
             <span>Notifications</span>
-          </UiButtonsTertiary>
+          </UiButton>
         </li>
 
         <!-- Common dashboard items -->
         <li>
-          <UiButtonsTertiary :to="dashboardRoute" class="w-full text-left">Dashboard</UiButtonsTertiary>
+          <UiButton variant="tertiary" align="start" class="w-full" :to="dashboardRoute">Dashboard</UiButton>
         </li>
         <li>
-          <UiButtonsTertiary :to="{name: 'username-profile', params: {username}}" class="w-full text-left">Profile</UiButtonsTertiary>
+          <UiButton variant="tertiary" align="start" class="w-full" :to="{name: 'username-profile', params: {username}}">Profile</UiButton>
         </li>
         <li>
-          <UiButtonsTertiary :to="{name: 'username-settings', params: {username}}" class="w-full text-left">Settings</UiButtonsTertiary>
+          <UiButton variant="tertiary" align="start" class="w-full" :to="{name: 'username-settings', params: {username}}">Settings</UiButton>
         </li>
         <li>
-          <UiButtonsTertiary :to="{name: 'username-buying-dashboard', params: {username}}" class="w-full text-left">Orders</UiButtonsTertiary>
+          <UiButton variant="tertiary" align="start" class="w-full" :to="{name: 'username-buying-dashboard', params: {username}}">Orders</UiButton>
         </li>
 
         <!-- Logout button -->
         <li>
-          <UiButtonsTertiary @clicked="handleLogout" class="w-full text-left">Log out</UiButtonsTertiary>
+          <UiButton variant="tertiary" align="start" class="w-full" @click="handleLogout">Log out</UiButton>
         </li>
       </ul>
     </div>

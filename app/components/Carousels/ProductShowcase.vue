@@ -17,10 +17,10 @@
           </div>
         </div>
 
-        <UiButtonsSecondary v-if="seeAllUrl" :url="seeAllUrl" class="w-fit flex items-center gap-2">
+        <UiButton v-if="seeAllUrl" variant="secondary" :to="seeAllUrl" class="flex w-fit items-center gap-2">
           See All
-          <UiIconsChevron class="w-4 h-4 rotate-90" />
-        </UiButtonsSecondary>
+          <UiIcon name="chevron-right" size="sm" />
+        </UiButton>
       </div>
 
       <div v-if="isLoading" class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

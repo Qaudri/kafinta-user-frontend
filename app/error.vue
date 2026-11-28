@@ -24,12 +24,12 @@
         </p>
 
         <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <UiButtonsSecondary @clicked="handleReload" class="w-full sm:w-auto">
+          <UiButton variant="secondary" class="w-full sm:w-auto" @click="handleReload">
             Try again
-          </UiButtonsSecondary>
-          <UiButtonsPrimary @clicked="handleError" class="w-full sm:w-auto">
+          </UiButton>
+          <UiButton variant="primary" class="w-full sm:w-auto" @click="handleError">
             Back home
-          </UiButtonsPrimary>
+          </UiButton>
         </div>
       </div>
     </div>

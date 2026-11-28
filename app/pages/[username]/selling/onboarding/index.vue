@@ -48,20 +48,20 @@
             </UiTypographyP>
 
             <ClientOnly>
-              <UiButtonsPrimary
+              <UiButton
                 v-if="step.completed"
+                variant="primary"
                 disabled
-                :flexdisplay="true"
               >
                 {{ getCompletedButtonText(step.id) }}
-              </UiButtonsPrimary>
-              <UiButtonsPrimary
+              </UiButton>
+              <UiButton
                 v-else
-                :url="getStepUrl(step.id)"
-                :flexdisplay="true"
+                variant="primary"
+                :to="getStepUrl(step.id)"
               >
                 {{ getActionButtonText(step.id) }}
-              </UiButtonsPrimary>
+              </UiButton>
             </ClientOnly>
           </li>
         </template>
@@ -100,25 +100,26 @@
             </span>
           </UiTypographyP>
 
-          <UiButtonsPrimary
+          <UiButton
             v-if="!step.completed"
-            :url="getOptionalStepUrl(step.id)"
-            size="small"
+            variant="primary"
+            size="sm"
             class="w-full"
+            :to="getOptionalStepUrl(step.id)"
           >
             {{ getOptionalActionButtonText(step.id) }}
-          </UiButtonsPrimary>
-          <UiButtonsPrimary v-else disabled size="small" class="w-full">
+          </UiButton>
+          <UiButton v-else variant="primary" size="sm" class="w-full" disabled>
             {{ getOptionalCompletedButtonText(step.id) }}
-          </UiButtonsPrimary>
+          </UiButton>
         </div>
       </div>
 
       <!-- Complete Onboarding Button -->
       <div class="text-center">
-        <UiButtonsPrimary @clicked="completeOnboarding" :loading="isCompletingOnboarding" loading-text="Completing..." class="w-full max-w-md mx-auto">
-          Complete Onboarding & Start Selling
-        </UiButtonsPrimary>
+        <UiButton variant="primary" :loading="isCompletingOnboarding" loading-text="Completing..." class="w-full max-w-md mx-auto" @click="completeOnboarding">
+          Complete Onboarding &amp; Start Selling
+        </UiButton>
       </div>
     </div>
 

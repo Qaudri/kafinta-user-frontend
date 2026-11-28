@@ -3,10 +3,12 @@ import { computed, useAttrs } from 'vue'
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'plain' | 'tertiary' | 'danger' | 'solid-dark' | 'hero'
 type ButtonSize = 'sm' | 'md' | 'lg'
+type ButtonAlign = 'center' | 'start' | 'between'
 
 const props = withDefaults(defineProps<{
   variant?: ButtonVariant
   size?: ButtonSize
+  align?: ButtonAlign
   loading?: boolean
   disabled?: boolean
   loadingText?: string
@@ -15,6 +17,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   variant: 'primary',
   size: 'md',
+  align: 'center',
   loading: false,
   disabled: false,
   loadingText: 'Loading...',
@@ -48,12 +51,19 @@ const classes = computed(() => {
     ? 'cursor-not-allowed opacity-55'
     : ''
 
+  const alignClasses: Record<ButtonAlign, string> = {
+    center: 'justify-center',
+    start: 'justify-start',
+    between: 'justify-between'
+  }
+
   return [
-    'inline-flex items-center justify-center gap-2 rounded-ui font-medium outline-none',
+    'inline-flex items-center gap-2 rounded-ui font-medium outline-none',
     'transition-[color,background-color,border-color,box-shadow,opacity] duration-ui',
     'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
     sizeClasses[props.size],
     variantClasses[props.variant],
+    alignClasses[props.align],
     stateClasses
   ]
 })

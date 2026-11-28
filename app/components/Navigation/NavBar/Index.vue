@@ -44,7 +44,7 @@
 
           <li class="flex items-center gap-2">
             <UiButton v-if="showMarketplaceLink" to="/marketplace/" variant="plain" class="whitespace-nowrap">Marketplace</UiButton>
-            <UiButtonsSecondary v-if="!isSeller" @clicked="switchToSelling" class="text-sm whitespace-nowrap">Become a Seller</UiButtonsSecondary>
+            <UiButton v-if="!isSeller" variant="secondary" class="text-sm whitespace-nowrap" @click="switchToSelling">Become a Seller</UiButton>
             <UiDropdownMenu :items="userMenuItems">
               <template #trigger="{ open, toggleMenu }">
                 <button @click="toggleMenu" class="profile-trigger" title="Click to open user menu">
@@ -73,17 +73,17 @@
             <UiButton to="/auth/login" variant="plain" class="whitespace-nowrap">
               Sign In
             </UiButton>
-            <UiButtonsPrimary :url="{path: '/auth/signup'}" class="text-sm whitespace-nowrap">Sign Up</UiButtonsPrimary>
+            <UiButton variant="primary" :to="{path: '/auth/signup'}" class="text-sm whitespace-nowrap">Sign Up</UiButton>
           </li>
         </ul>
       </div>
 
       <!-- Mobile Menu Toggle -->
       <div class="flex items-center gap-3 md:hidden">
-        <UiButtonsSecondary @clicked="toggleSearchBox()" class="flex gap-2 group items-center md:hidden">
-          <UiIconsSearch :class="keep_button_hovered ? 'text-brand' : 'text-content'" class="group-hover:text-brand w-5 h-5 duration-500 ease-in-out"></UiIconsSearch>
-          <span :class="keep_button_hovered ? 'text-brand border-brand' : ''">Search</span>
-        </UiButtonsSecondary>
+        <UiButton variant="secondary" class="flex items-center gap-2 md:hidden" @click="toggleSearchBox()">
+          <UiIcon name="search" size="sm" :class="keep_button_hovered ? 'text-brand' : 'text-content'" class="transition-colors duration-500 group-hover:text-brand" />
+          <span :class="keep_button_hovered ? 'text-brand' : ''">Search</span>
+        </UiButton>
 
         <div class="flex items-center gap-2">
           <UiThemeToggle />

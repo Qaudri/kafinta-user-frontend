@@ -22,14 +22,14 @@
       <ClientOnly>
         <div class="hidden md:flex items-center gap-4">
           <!-- Become a Seller Button (Buyer mode only, for non-sellers) -->
-          <UiButtonsPrimary
+          <UiButton
             v-if="isBuyerMode && !isSeller"
-            @clicked="becomeASeller"
-            :standout="true"
+            variant="primary"
             class="text-sm"
+            @click="becomeASeller"
           >
             Become a Seller
-          </UiButtonsPrimary>
+          </UiButton>
 
           <!-- Cart Icon (Buyer only) -->
           <button
