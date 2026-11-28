@@ -3,10 +3,10 @@
     <div class="w-full">
       <!-- Filter Button Row -->
       <div class="flex justify-end items-center gap-3 mb-4">
-        <UiButtonsTertiary @click="showFilterSidebar = true" class="flex gap-2 items-center">
-          <UiIconsFilter class="w-5 h-5" />
+        <UiButton variant="secondary" @click="showFilterSidebar = true" class="flex gap-2 items-center">
+          <UiIcon name="filter" class="w-5 h-5" />
           Filters
-        </UiButtonsTertiary>
+        </UiButton>
         <UiButtonsPrimary :url="{ path: 'products/new' }">List a New Product</UiButtonsPrimary>
       </div>
       <!-- Filter Sidebar Drawer -->
@@ -45,7 +45,7 @@
             <li
               v-for="product in products"
               :key="product.id"
-              class="flex flex-row lg:flex-row gap-4 border items-center border-accent-200 rounded-lg w-full p-2 h-full bg-white"
+              class="flex flex-row gap-4 border border-ui-border items-center rounded-ui w-full p-2 h-full bg-surface"
               style="max-width:100%;"
             >
               <!-- Product Image -->
@@ -107,7 +107,7 @@
             <div class="text-center">
               <UiTypographyH3>No products yet.</UiTypographyH3>
               <UiTypographyP class="text-accent-500 mt-2 mb-4">Start by creating your first product listing.</UiTypographyP>
-              <UiButtonsPrimary class="mx-auto" :url="{path: 'products/new'}">List a New Product</UiButtonsPrimary>
+              <UiButton variant="primary" :to="{ path: 'products/new' }" class="mx-auto">List a New Product</UiButton>
             </div>
           </div>
           
@@ -203,14 +203,10 @@ import { useFiltersStore } from '~/stores/filters'
 import { storeToRefs } from 'pinia'
 import FilterSellerSidebar from '~/components/Filter/SellerSidebar.vue'
 import UiIconsFilter from '~/components/Ui/Icons/Filter.vue'
-import UiButtonsSecondary from '~/components/Ui/Buttons/Secondary.vue'
+import UiButton from '~/components/Ui/Buttons/Button.vue'
 import ModalsOverlay from '~/components/Modals/Overlay.vue'
-import UiIconsPause from '~/components/Ui/Icons/Pause.vue'
+import UiIcon from '~/components/Ui/Icon.vue'
 import UiDropdownMenu from '~/components/Ui/DropdownMenu.vue'
-import UiIconsEye from '~/components/Ui/Icons/Eye.vue'
-import UiIconsEdit from '~/components/Ui/Icons/Edit.vue'
-import UiIconsDelete from '~/components/Ui/Icons/Delete.vue'
-import UiIconsChevronDown from '~/components/Ui/Icons/Chevron.vue'
 
 const router = useRouter()
 const route = useRoute()
