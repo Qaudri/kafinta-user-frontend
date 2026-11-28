@@ -58,7 +58,7 @@
                   style="display:block;"
                 >
                 <div v-else class="w-full h-full flex items-center justify-center text-accent-400">
-                  <UiIconsCamera class="w-8 h-8" />
+                  <UiIcon name="camera" class="w-8 h-8" />
                 </div>
               </div>
 
