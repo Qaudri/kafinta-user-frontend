@@ -29,14 +29,18 @@ export function useProductFilters() {
     if (subcategorySlug) query.subcategory = subcategorySlug
 
     // Get current selections (from query or parameters)
-    const currentCategory = categorySlug || route.query.category
+    const currentCategory = categorySlug || route.query.category || route.query.category_id
     const currentLocation = locationSlug || route.query.location
     const currentSubcategory = subcategorySlug || route.query.subcategory
 
-    // Determine target path based on selections
+    // Categories lead to subcategories; location-only browsing can go straight to products.
     let targetPath = '/marketplace'
 
-    if ((currentSubcategory && currentCategory) || currentCategory || currentLocation) {
+    if (currentCategory && currentSubcategory) {
+      targetPath = '/marketplace/products'
+    } else if (currentCategory) {
+      targetPath = '/marketplace/subcategories'
+    } else if (currentLocation) {
       targetPath = '/marketplace/products'
     } else if (!currentCategory && !currentLocation) {
       // No selections, determine based on current page or default to categories
@@ -51,15 +55,24 @@ export function useProductFilters() {
   const checkAndRedirect = async () => {
     if (
       route.path.includes('/locations') &&
-      route.query.category &&
-      !route.query.location
+      (route.query.category || route.query.category_id) &&
+      !route.query.location &&
+      !route.query.location_id &&
+      !route.query['location_id[]']
     ) {
       return
     }
     if (
       route.path.includes('/categories') &&
-      route.query.location &&
-      !route.query.category
+      (route.query.location || route.query.location_id || route.query['location_id[]']) &&
+      !route.query.category &&
+      !route.query.category_id
+    ) {
+      return
+    }
+    if (
+      route.path.includes('/subcategories') &&
+      (route.query.category || route.query.category_id)
     ) {
       return
     }
@@ -74,6 +87,9 @@ export function useProductFilters() {
     delete query.category
     delete query.category_id
     delete query.subcategory // Also clear subcategory since it depends on category
+    Object.keys(query).forEach((key) => {
+      if (key.startsWith('attributes[')) delete query[key]
+    })
 
     await router.push({
       path: '/marketplace/categories',
@@ -98,6 +114,9 @@ export function useProductFilters() {
     // Clear subcategory from query and navigate to subcategories page
     const query = { ...route.query }
     delete query.subcategory
+    Object.keys(query).forEach((key) => {
+      if (key.startsWith('attributes[')) delete query[key]
+    })
 
     await router.push({
       path: '/marketplace/subcategories',
@@ -185,13 +204,19 @@ export function useProductFilters() {
     const subSlug = typeof newQuery.subcategory === 'string' ? newQuery.subcategory : undefined
 
     // Look up objects by slug from the store
-    if (catSlug !== selectedCategory.value?.slug) {
-      const catObj = filtersStore.categories.find(c => c.slug === catSlug)
+    const categoryId = newQuery.category_id
+    const catObj = filtersStore.categories.find(c => c.slug === catSlug) ||
+      filtersStore.categories.find(c => String(c.id) === String(categoryId || ''))
+    if (catObj?.id !== selectedCategory.value?.id) {
       selectedCategory.value = catObj || null
       selectedCategoryId.value = catObj?.id || null
     }
-    if (locSlug !== selectedLocation.value?.slug) {
-      const locObj = filtersStore.locations.find(l => l.slug === locSlug)
+
+    const rawLocationId = newQuery['location_id[]'] || newQuery.location_id
+    const locationId = Array.isArray(rawLocationId) ? rawLocationId[0] : rawLocationId
+    const locObj = filtersStore.locations.find(l => l.slug === locSlug) ||
+      filtersStore.locations.find(l => String(l.id) === String(locationId || ''))
+    if (locObj?.id !== selectedLocation.value?.id) {
       selectedLocation.value = locObj || null
       selectedLocationId.value = locObj?.id || null
     }
@@ -234,9 +259,13 @@ export function useProductFilters() {
 
     if (category) {
       const query = { ...route.query, category: category.slug, category_id: String(category.id) }
-      if (route.query.category !== category.slug) delete query.subcategory
-      // Navigate first to avoid URL conflicts
-      await router.push({ path: '/marketplace/products', query })
+      if (route.query.category !== category.slug) {
+        delete query.subcategory
+        Object.keys(query).forEach((key) => {
+          if (key.startsWith('attributes[')) delete query[key]
+        })
+      }
+      await router.push({ path: '/marketplace/subcategories', query })
 
       // Update state after navigation
       if (selectedCategory.value?.id !== category.id) {

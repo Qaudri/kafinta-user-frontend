@@ -22,55 +22,64 @@ export const useMarketplaceBreadcrumbs = () => {
     const items: BreadcrumbItem[] = []
 
     // Get current selections from URL
-    const locationSlug = route.query.location as string
-    const categorySlug = route.query.category as string  
-    const subcategorySlug = route.query.subcategory as string
+    const locationSlug = typeof route.query.location === 'string' ? route.query.location : ''
+    const categorySlug = typeof route.query.category === 'string' ? route.query.category : ''
+    const subcategorySlug = typeof route.query.subcategory === 'string' ? route.query.subcategory : ''
+
+    const rawLocationIds = route.query['location_id[]'] || route.query.location_id
+    const locationIds = Array.isArray(rawLocationIds)
+      ? rawLocationIds
+      : rawLocationIds ? [rawLocationIds] : []
+    const locations = locationSlug
+      ? filtersStore.locations.filter(location =>
+          location.slug === locationSlug || locationIds.includes(String(location.id))
+        )
+      : filtersStore.locations.filter(location => locationIds.includes(String(location.id)))
 
     // Add selected locations as independent product filters.
-    if (locationSlug) {
-      const location = filtersStore.locations.find(l => l.slug === locationSlug)
-      if (location) {
-        items.push({
-          label: location.name,
-          route: { 
-            path: '/marketplace/products',
-            query: { 
-              location: locationSlug,
-              location_id: location.id
-            } 
+    for (const location of locations) {
+      items.push({
+        label: location.name,
+        route: {
+          path: '/marketplace/products',
+          query: {
+            ...(location.slug && { location: location.slug }),
+            location_id: location.id
           }
-        })
-      }
+        }
+      })
     }
 
     // Add Category if selected
-    if (categorySlug) {
-      const category = filtersStore.categories.find(c => c.slug === categorySlug)
-      if (category) {
-        items.push({
-          label: category.name,
-          route: { 
-            path: '/marketplace/products',
-            query: { 
-              category_id: category.id,
-              category: categorySlug
-            } 
+    const categoryId = route.query.category_id
+    const category = filtersStore.categories.find(c => c.slug === categorySlug) ||
+      filtersStore.categories.find(c => String(c.id) === String(categoryId || ''))
+    if (category) {
+      items.push({
+        label: category.name,
+        route: {
+          path: '/marketplace/products',
+          query: {
+            category_id: category.id,
+            ...(category.slug && { category: category.slug })
           }
-        })
-      }
+        }
+      })
     }
 
     // Add Subcategory if selected
     if (subcategorySlug) {
       const subcategory = filtersStore.subcategories.find(s => s.slug === subcategorySlug)
       if (subcategory) {
+        const categoryId = route.query.category_id ||
+          filtersStore.categories.find(c => c.slug === categorySlug)?.id
         items.push({
           label: subcategory.name,
           route: { 
             path: '/marketplace/products',
             query: { 
               ...(categorySlug && { category: categorySlug }),
-              ...(categorySlug && { category_id: filtersStore.categories.find(c => c.slug === categorySlug)?.id }),
+              ...(categoryId && { category_id: categoryId }),
               subcategory: subcategorySlug
             } 
           }
