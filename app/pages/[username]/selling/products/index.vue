@@ -58,7 +58,7 @@
                   style="display:block;"
                 >
                 <div v-else class="w-full h-full flex items-center justify-center text-accent-400">
-                  <UiIcon name="camera" class="w-8 h-8" />
+                  <UiIcon name="image" class="w-8 h-8" />
                 </div>
               </div>
 
@@ -90,7 +90,7 @@
                         type="button"
                       >
                         Actions
-                        <UiIconsChevron class="text-secondary rotate-180 w-4 h-4 ml-1" />
+                        <UiIcon name="chevron-down" class="text-content-muted rotate-180 w-4 h-4 ml-1" />
                       </button>
                     </template>
                   </UiDropdownMenu>
