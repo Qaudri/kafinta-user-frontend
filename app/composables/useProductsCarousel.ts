@@ -10,6 +10,7 @@ export interface CarouselProduct {
   rating: number
   reviewCount: number
   salesCount: number
+  locations: Array<{ id: number; name: string; slug?: string }>
 }
 
 export interface UseProductsCarouselOptions {
@@ -98,7 +99,8 @@ export function useProductsCarousel(options: UseProductsCarouselOptions) {
           image: product.images?.[0]?.url || '',
           rating: product.average_rating || 0,
           reviewCount: product.review_count || 0,
-          salesCount: product.sales_count || 0
+          salesCount: product.sales_count || 0,
+          locations: Array.isArray(product.locations) ? product.locations : []
         }))
       } else {
         error.value = response?.message || 'Failed to load products. Please try again.'

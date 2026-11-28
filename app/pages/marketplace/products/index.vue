@@ -130,6 +130,7 @@
                     :rating="product.average_rating || product.rating"
                     :reviewCount="product.review_count || product.reviews_count || 0"
                     :salesCount="product.sales_count || 0"
+                    :locations="product.locations"
                     :skeleton="false"
                   />
                 </ul>
@@ -147,6 +148,7 @@
                 :rating="product.average_rating || product.rating"
                 :reviewCount="product.review_count || product.reviews_count || 0"
                 :salesCount="product.sales_count || 0"
+                :locations="product.locations"
                 :skeleton="false"
               />
             </ul>

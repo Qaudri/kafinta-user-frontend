@@ -34,6 +34,7 @@
                 :rating="product.rating"
                 :reviewCount="product.reviewCount"
                 :salesCount="product.salesCount"
+                :locations="product.locations"
               />
             </div>
           </SplideSlide>

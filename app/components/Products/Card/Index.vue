@@ -27,6 +27,17 @@
                         ₦{{ formatPrice(discountPrice) }}
                     </span>
                 </p>
+                <div
+                    v-if="primaryLocation"
+                    class="mt-1.5 flex items-center gap-1 text-xs text-content-muted"
+                    :title="allLocationNames"
+                >
+                    <UiIcon name="map-pin" size="xs" class="shrink-0 text-content-muted" />
+                    <span class="truncate">{{ primaryLocation }}</span>
+                    <span v-if="extraLocationsCount > 0" class="shrink-0 rounded-ui-sm bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-content-muted">
+                        +{{ extraLocationsCount }}
+                    </span>
+                </div>
                 <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ui-border pt-3">
                     <ProductsRating :rating="rating" />
                     <div v-if="reviewCount !== undefined || salesCount" class="flex gap-2 text-xs text-content-muted">
@@ -40,12 +51,7 @@
     </li>
 </template>
 <script setup>
-import { useRouter, useRoute } from 'vue-router';
-import { useProductFilters } from '@/composables/useProductFilters';
-
-const router = useRouter();
-const route = useRoute();
-const productFilters = useProductFilters();
+import { computed } from 'vue';
 
 const props = defineProps({
     slug: {
@@ -62,8 +68,23 @@ const props = defineProps({
     skeleton: Boolean,
     rating: Number,
     reviewCount: Number,
-    salesCount: Number
+    salesCount: Number,
+    locations: {
+        type: Array,
+        default: () => []
+    }
 });
+
+const normalizedLocations = computed(() => {
+    if (!Array.isArray(props.locations)) return [];
+    return props.locations
+        .map((loc) => (typeof loc === 'string' ? loc : loc?.name))
+        .filter(Boolean);
+});
+
+const primaryLocation = computed(() => normalizedLocations.value[0] || '');
+const extraLocationsCount = computed(() => Math.max(0, normalizedLocations.value.length - 1));
+const allLocationNames = computed(() => normalizedLocations.value.join(', '));
 
 function formatPrice(price) {
     return new Intl.NumberFormat('en-NG').format(price);
