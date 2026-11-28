@@ -21,6 +21,7 @@ const props = withDefaults(defineProps<{
   centerText?: boolean
   fluid?: boolean
   extraClass?: string
+  icon?: string
 }>(), {
   modelValue: undefined,
   selectedOption: undefined,
@@ -29,7 +30,8 @@ const props = withDefaults(defineProps<{
   error: false,
   centerText: false,
   fluid: true,
-  extraClass: ''
+  extraClass: '',
+  icon: undefined
 })
 
 const emit = defineEmits<{
@@ -107,7 +109,8 @@ const labelClasses = computed(() => {
   const isFloating = isFocused.value || hasValue.value || isOpen.value
 
   return [
-    'text-sm transition-all duration-ui select-none pointer-events-none absolute left-4',
+    'text-sm transition-all duration-ui select-none pointer-events-none absolute',
+    props.icon ? 'left-11' : 'left-4',
     isFloating ? '-top-2 text-xs bg-surface px-1' : 'top-3',
     hasError.value ? 'text-status-danger' : ((isFocused.value || isOpen.value) ? 'text-brand' : 'text-content-muted'),
     props.disabled ? 'opacity-60' : ''
@@ -226,13 +229,20 @@ defineExpose({
       @focus="handleFocus"
       @blur="handleBlur"
       :class="triggerClasses"
-      class="w-full min-h-11 py-2.5 px-4 pr-10 border text-sm outline-none rounded-ui transition-[border-color,color,box-shadow] duration-ui flex items-center"
+      class="relative w-full min-h-11 py-2.5 px-4 pr-10 border text-sm outline-none rounded-ui transition-[border-color,color,box-shadow] duration-ui flex items-center"
+      :style="icon ? 'padding-left: 2.75rem' : undefined"
       role="combobox"
       :aria-expanded="isOpen"
       :aria-haspopup="true"
       :aria-labelledby="`${selectId}-label`"
       :aria-disabled="disabled"
     >
+      <UiIcon
+        v-if="icon"
+        :name="icon"
+        size="sm"
+        class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-content-muted"
+      />
       <span v-if="hasValue" class="block truncate">{{ selectedDisplayText }}</span>
       <span v-else class="block truncate opacity-0">{{ label }}</span>
     </div>

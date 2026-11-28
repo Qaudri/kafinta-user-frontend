@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<{
   centerText?: boolean
   fluid?: boolean
   extraClass?: string
+  icon?: string
 }>(), {
   modelValue: undefined,
   inputValue: undefined,
@@ -23,7 +24,8 @@ const props = withDefaults(defineProps<{
   autocomplete: 'off',
   centerText: false,
   fluid: true,
-  extraClass: ''
+  extraClass: '',
+  icon: undefined
 })
 
 const emit = defineEmits<{
@@ -79,7 +81,8 @@ const labelClasses = computed(() => {
   const isFloating = isFocused.value || hasValue.value
 
   return [
-    'text-sm transition-all duration-ui select-none pointer-events-none absolute left-4',
+    'text-sm transition-all duration-ui select-none pointer-events-none absolute',
+    props.icon ? 'left-11' : 'left-4',
     isFloating ? '-top-2 text-xs bg-surface px-1' : 'top-3',
     hasError.value ? 'text-status-danger' : (isFocused.value ? 'text-brand' : 'text-content-muted'),
     props.disabled ? 'opacity-60' : ''
@@ -122,6 +125,12 @@ defineExpose({
 <template>
   <div class="relative w-full">
     <div class="relative flex items-center">
+      <UiIcon
+        v-if="icon"
+        :name="icon"
+        size="sm"
+        class="pointer-events-none absolute left-3.5 text-content-muted"
+      />
       <input
         ref="inputRef"
         :id="inputId"
@@ -135,7 +144,7 @@ defineExpose({
         @input="handleInput"
         @focus="handleFocus"
         @blur="handleBlur"
-        :class="[inputClasses, { 'pr-12': type === 'password' }]"
+        :class="[inputClasses, { 'pr-12': type === 'password', 'pl-11': !!icon }]"
         class="w-full min-h-11 py-2.5 px-4 border text-sm outline-none rounded-ui transition-[border-color,color,box-shadow] duration-ui peer"
         :placeholder="label"
       />
