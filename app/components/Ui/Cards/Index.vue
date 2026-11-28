@@ -35,8 +35,7 @@ function handleImageLoad() {
     class="flex h-full w-full flex-col rounded-ui border border-ui-border bg-surface p-3 sm:p-4"
   >
     <div class="mb-3 space-y-1">
-      <UiSkeleton height="1rem" class="w-5/6" />
-      <UiSkeleton height="1rem" class="w-2/3" />
+      <UiSkeleton height="2rem" class="w-5/6" />
     </div>
     <div class="mt-auto aspect-[4/3] w-full overflow-hidden rounded-ui-sm">
       <UiSkeleton height="100%" class="h-full w-full" />

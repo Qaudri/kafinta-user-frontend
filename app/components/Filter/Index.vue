@@ -9,8 +9,40 @@
         <UiSkeleton height="15rem" />
       </div>
 
-      <div v-else-if="attributes && attributes.length > 0">
-        <AccordionIndex :allowMultiple="true">
+      <div v-else-if="error" role="alert" class="rounded-ui border border-status-danger/20 bg-status-danger/10 p-4 text-sm text-status-danger">
+        {{ error }}
+      </div>
+
+      <div v-else class="space-y-5">
+        <fieldset class="border-b border-ui-border pb-4">
+          <legend class="mb-3 font-medium text-content">Price</legend>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs text-content-muted">
+              Minimum
+              <input
+                type="number"
+                min="0"
+                step="any"
+                :value="priceRange.min"
+                @change="updatePriceRange('min', $event.target.value)"
+                class="mt-1 min-h-10 w-full rounded-ui border border-ui-border bg-surface px-3 text-sm text-content focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+              />
+            </label>
+            <label class="text-xs text-content-muted">
+              Maximum
+              <input
+                type="number"
+                min="0"
+                step="any"
+                :value="priceRange.max"
+                @change="updatePriceRange('max', $event.target.value)"
+                class="mt-1 min-h-10 w-full rounded-ui border border-ui-border bg-surface px-3 text-sm text-content focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+              />
+            </label>
+          </div>
+        </fieldset>
+
+        <AccordionIndex v-if="attributes.length" :allowMultiple="true">
           <AccordionItem
             v-for="attribute in attributes"
             :key="attribute.id"
@@ -73,18 +105,6 @@
           </AccordionItem>
         </AccordionIndex>
       </div>
-
-      <div v-else-if="error" role="alert" class="rounded-ui border border-status-danger/20 bg-status-danger/10 p-4 text-sm text-status-danger">
-        {{ error }}
-      </div>
-
-      <div v-else class="rounded-ui border border-ui-border bg-surface p-5 text-center text-content">
-        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
-          <UiIcon name="filter" size="md" />
-        </div>
-        <p class="font-medium">No filters available</p>
-        <p class="mt-1 text-sm text-content-muted">This selection doesn’t have any filter options yet.</p>
-      </div>
     </div>
   </aside>
 </template>
@@ -106,17 +126,19 @@ const { filters: apiFilters } = productsApi
 
 // Selected attribute values - Map of attributeId -> { id, name }
 const selectedAttributes = ref({})
+const priceRange = ref({ min: '', max: '' })
 
 // Get subcategory details
 const subcategoryDetails = computed(() => selectedSubcategory.value)
 
-// Attributes to render: prefer selected subcategory attributes, fallback to API-provided available_attributes
+// API filters are scoped to the current product query; subcategory details are the fallback.
 const attributes = computed(() => {
-  if (selectedSubcategory.value && Array.isArray(selectedSubcategory.value.attributes) && selectedSubcategory.value.attributes.length) {
-    return selectedSubcategory.value.attributes.filter(attribute => attribute.is_filterable === true)
+  const availableAttributes = apiFilters.value?.available_attributes
+  if (Array.isArray(availableAttributes) && availableAttributes.length) {
+    return availableAttributes.filter(attribute => attribute.is_filterable === true)
   }
-  return apiFilters.value && Array.isArray(apiFilters.value.available_attributes)
-    ? apiFilters.value.available_attributes
+  return Array.isArray(selectedSubcategory.value?.attributes)
+    ? selectedSubcategory.value.attributes.filter(attribute => attribute.is_filterable === true)
     : []
 })
 
@@ -165,6 +187,11 @@ function updateText(attributeId, value) {
   emitSelectedAttributes()
 }
 
+function updatePriceRange(bound, value) {
+  priceRange.value[bound] = value
+  emitSelectedAttributes()
+}
+
 function getSelectedAttributesFromRoute() {
   const selected = {}
   if (!route.query) return selected
@@ -207,6 +234,10 @@ function getSelectedAttributesFromRoute() {
 
 function syncSelectedAttributes() {
   selectedAttributes.value = getSelectedAttributesFromRoute()
+  priceRange.value = {
+    min: typeof route.query.min_price === 'string' ? route.query.min_price : '',
+    max: typeof route.query.max_price === 'string' ? route.query.max_price : ''
+  }
 }
 
 function emitSelectedAttributes() {
@@ -216,7 +247,12 @@ function emitSelectedAttributes() {
     result[attributeId] = Array.isArray(value) ? [...value] : value
   })
 
-  emit('filter-changed', { attributes: result })
+  emit('filter-changed', {
+    query: typeof route.query.query === 'string' ? route.query.query : '',
+    min_price: priceRange.value.min,
+    max_price: priceRange.value.max,
+    attributes: result
+  })
 }
 
 // Define emits

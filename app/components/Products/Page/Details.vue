@@ -132,9 +132,14 @@ const breadcrumbItems = computed(() => {
     items.push({
       label: props.product.subcategory.name,
       route: {
-        path: '/marketplace/subcategories',
+        path: '/marketplace/products',
         query: {
-          ...(props.product.category?.slug && { category: props.product.category.slug })
+          ...(props.product.category?.id && { category_id: props.product.category.id }),
+          ...(props.product.category?.slug && { category: props.product.category.slug }),
+          ...(props.product.subcategory?.slug && { subcategory: props.product.subcategory.slug }),
+          ...(props.product.locations?.length && {
+            'location_id[]': props.product.locations.map(location => location.id)
+          })
         }
       }
     })
