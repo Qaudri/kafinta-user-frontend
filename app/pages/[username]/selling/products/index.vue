@@ -198,10 +198,9 @@ import { useFiltersStore } from '~/stores/filters'
 import { storeToRefs } from 'pinia'
 import FilterSellerSidebar from '~/components/Filter/SellerSidebar.vue'
 import UiIcon from '~/components/Ui/Icon.vue'
-import UiButton from '~/components/Ui/Buttons/Button.vue'
+import UiButton from '~/components/Ui/Button.vue'
 import ModalsOverlay from '~/components/Modals/Overlay.vue'
-import UiIcon from '~/components/Ui/Icon.vue'
-import UiBadge from '~/components/Ui/Badge.vue'
+import UiBadge from '~/components/Ui/Badge/Index.vue'
 
 const router = useRouter()
 const route = useRoute()

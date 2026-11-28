@@ -71,7 +71,7 @@ import { reactive } from 'vue'
 import FormInput from '~/components/Form/Input.vue'
 import FormSelect from '~/components/Form/Select.vue'
 import ModalsDrawer from '~/components/Modals/Drawer.vue'
-import UiButton from '~/components/Ui/Buttons/Button.vue'
+import UiButton from '~/components/Ui/Button.vue'
 
 const props = defineProps({
   open: { type: Boolean, default: false },

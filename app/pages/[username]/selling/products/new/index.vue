@@ -137,8 +137,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useFiltersStore } from '~/stores/filters'
 import { useProductsApi } from '~/composables/useProductsApi'
 import { useAppToast } from '~/utils/toastify'
-import UiButton from '~/components/Ui/Buttons/Button.vue'
-import UiIcon from '~/components/Ui/Icon.vue'
+import UiStepper from '~/components/Ui/Stepper.vue'
 
 definePageMeta({
   middleware: ['auth'],
