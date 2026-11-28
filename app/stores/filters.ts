@@ -19,7 +19,7 @@ export interface Location {
 export interface AttributeValue {
   id: number
   name: string
-  representation?: string
+  representation?: string | Record<string, unknown> | null
 }
 
 export interface Attribute {
@@ -29,7 +29,7 @@ export interface Attribute {
   is_required?: boolean
   is_filterable?: boolean
   help_text?: string | null
-  values: AttributeValue[]
+  values?: AttributeValue[] | null
 }
 
 export interface Subcategory {
