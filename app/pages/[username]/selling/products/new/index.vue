@@ -1,5 +1,5 @@
 <template>
-  <LayoutsDashboard mode="seller">
+  <LayoutsDashboard mode="seller" page-title="New Product">
     <UiStepper
       :steps="stepperSteps"
       :currentStep="0"
@@ -32,27 +32,22 @@
           class="col-span-2 lg:col-span-1"
         />
 
-        <fieldset class="col-span-2 lg:col-span-1">
-          <legend class="text-sm font-medium text-content">Locations <span class="font-normal text-content-muted">(optional)</span></legend>
-          <div class="mt-3 grid gap-3 sm:grid-cols-2">
-            <FormCheckbox
-              v-for="location in locationOptions"
-              :key="location.value"
-              v-model="formData.location_ids"
-              :value="location.value"
-              :label="location.label"
-            />
-          </div>
-        </fieldset>
+        <FormMultiSelect
+          label="Locations"
+          hint="optional"
+          icon="map-pin"
+          placeholder="Select the rooms this product suits"
+          :options="locationOptions"
+          v-model="formData.location_ids"
+          class="col-span-2 lg:col-span-1"
+        />
 
         <!-- Helpful tip when subcategory is disabled (full width) -->
         <div
           v-if="!formData.category_id"
-          class="col-span-2 flex items-start gap-2 text-sm text-accent-600 bg-accent-50 p-3 rounded-md border border-accent-200"
+          class="col-span-2 flex items-start gap-2 rounded-ui border border-ui-border bg-surface-muted p-3 text-sm text-content-muted"
         >
-          <svg class="w-4 h-4 mt-0.5 text-accent-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
-          </svg>
+          <UiIcon name="info" size="sm" class="mt-0.5 flex-shrink-0 text-brand" />
           <span>Please select a category above to enable subcategory options.</span>
         </div>
 
@@ -119,14 +114,15 @@
         />
 
         <!-- Submit Button -->
-        <FormButton
-          class="col-span-2"
+        <UiButton
+          type="submit"
+          class="col-span-2 w-full"
           :loading="isLoading"
           loading-text="Saving..."
           :disabled="isLoading"
         >
-          Save & Continue
-        </FormButton>
+          Save &amp; Continue
+        </UiButton>
       </form>
     </div>
   </LayoutsDashboard>
@@ -138,6 +134,9 @@ import { useFiltersStore } from '~/stores/filters'
 import { useProductsApi } from '~/composables/useProductsApi'
 import { useAppToast } from '~/utils/toastify'
 import UiStepper from '~/components/Ui/Stepper.vue'
+import UiButton from '~/components/Ui/Button.vue'
+import UiIcon from '~/components/Ui/Icon.vue'
+import FormMultiSelect from '~/components/Form/MultiSelect.vue'
 
 definePageMeta({
   middleware: ['auth'],

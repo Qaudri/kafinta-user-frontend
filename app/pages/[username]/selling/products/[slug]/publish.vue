@@ -1,79 +1,110 @@
 <template>
-  <LayoutsDashboard mode="seller">
+  <LayoutsDashboard mode="seller" page-title="Publish Product">
     <UiStepper
       :steps="stepperSteps"
       :currentStep="3"
       :isEnabled="isStepEnabled"
       @step-click="handleStepClick"
     />
-    <div class="grid grid-cols-1 place-items-center gap-6 max-w-3xl mx-auto w-full relative">
-      <UiTypographyP class="mb-4 text-center text-primary-700 bg-primary-50 border border-primary-200 rounded p-3 font-semibold">
-        {{ isProductActive ? 'Review your product details.' : 'This is how your product will appear to buyers.' }}
-      </UiTypographyP>
-      <div class="w-full max-w-3xl mx-auto flex flex-col gap-6">
-        <!-- Product Image Carousel -->
-        <div v-if="product && product.images && product.images.length" class="w-full">
-          <Splide :options="carouselOptions" aria-label="Product images carousel">
-            <SplideSlide v-for="(img, idx) in product.images" :key="img.id || idx">
-              <img :src="img.path" :alt="`Product image ${idx + 1}`" class="rounded-xl border border-accent-200 w-full object-cover aspect-[2/1]" />
-            </SplideSlide>
-            <template #arrows="{ splide }">
-              <div class="splide__arrows">
-                <button class="splide__arrow splide__arrow--prev" @click="splide.go('<')">
-                  <UiIconsArrow class="w-4 h-4 rotate-180" />
-                </button>
-                <button class="splide__arrow splide__arrow--next" @click="splide.go('>')">
-                  <UiIconsArrow class="w-4 h-4" />
-                </button>
-              </div>
-            </template>
-          </Splide>
-        </div>
-        <!-- Product Info -->
-        <div class="flex-1 flex flex-col gap-2 w-full">
-          <UiTypographyH2 class="mb-1">{{ product?.name }}</UiTypographyH2>
-          <div class="flex items-center gap-3 mb-2">
-            <UiTypographyH3 class="text-primary">₦{{ product?.price?.toLocaleString() }}</UiTypographyH3>
-            <span v-if="product?.status" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-accent-100 text-accent-700 border border-accent-200">{{ product.status }}</span>
-          </div>
-          <div class="flex flex-wrap gap-2 text-accent-700 text-sm mb-2">
-            <span v-if="product?.category?.name">{{ product.category.name }}</span>
-            <span v-if="product?.subcategory?.name">› {{ product.subcategory.name }}</span>
-            <span v-for="location in product?.locations || []" :key="location.id">› {{ location.name }}</span>
-          </div>
-          <div v-if="product?.description" class="mb-2">
-            <UiTypographyP class="line-clamp-3">{{ product.description }}</UiTypographyP>
-          </div>
-        </div>
-        <!-- Specifications -->
-        <div v-if="product?.attributes && product.attributes.length" class="w-full">
-          <UiTypographyH3 class="mb-2">Specifications</UiTypographyH3>
-          <table class="border border-accent-200 border-collapse table-fixed w-full">
-            <tr v-for="attr in product.attributes" :key="attr.id">
-              <td class="border border-accent-200 bg-accent-100 px-5 py-3 font-medium">{{ attr.name }}</td>
-              <td class="border border-accent-200 px-5 py-3">{{ attr.value?.custom_value ?? attr.value?.name ?? attr.value }}</td>
-            </tr>
-          </table>
-        </div>
+    <div class="mx-auto grid w-full max-w-3xl grid-cols-1 place-items-center gap-6">
+      <!-- Loading State -->
+      <div v-if="isInitialLoad" class="grid w-full grid-cols-1 gap-4" aria-label="Loading product">
+        <UiSkeleton height="3rem" />
+        <UiSkeleton height="12rem" />
+        <UiSkeleton height="3rem" />
+        <UiSkeleton height="8rem" />
       </div>
-      <UiTypographyP class="mb-2 text-center text-accent-700 bg-accent-50 border border-accent-200 rounded p-3">
-        {{ isProductActive ? 'Your product is currently active. You can edit it and save changes.' : 'Please review your product details before publishing. You can go back to edit any section.' }}
-      </UiTypographyP>
-      <div class="grid grid-cols-2 gap-4 pt-2 w-full">
-        <UiButtonsTertiary @click="goBack" type="button" class="flex items-center gap-2 px-4 py-2 justify-center w-full">
-          <UiIconsArrow class="w-4 h-4 -ml-1" />
-          Go Back
-        </UiButtonsTertiary>
-        <FormButton
-          :loading="isLoading"
-          loading-text="Publishing..."
-          :disabled="!product || isProductActive"
-          class="w-full justify-center"
-          @click="handlePublish"
-        >
-          {{ buttonText }}
-        </FormButton>
-      </div>
+
+      <UiResponse
+        v-else-if="!product"
+        status="error"
+        title="Product not found"
+        description="This product may have been deleted, or the link is no longer valid."
+        action-label="Go to My Products"
+        @action="router.push({ name: 'username-selling-products', params: { username: route.params.username } })"
+      />
+
+      <template v-else>
+        <UiTypographyP class="w-full rounded-ui border border-brand/30 bg-brand/10 p-3 text-center font-semibold text-content">
+          {{ isProductActive ? 'Review your product details.' : 'This is how your product will appear to buyers.' }}
+        </UiTypographyP>
+
+        <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
+          <!-- Product Image Carousel -->
+          <div v-if="product.images && product.images.length" class="w-full">
+            <Splide :options="carouselOptions" aria-label="Product images carousel">
+              <SplideSlide v-for="(img, idx) in product.images" :key="img.id || idx">
+                <img :src="img.path" :alt="`Product image ${idx + 1}`" class="aspect-[2/1] w-full rounded-ui border border-ui-border object-cover" />
+              </SplideSlide>
+              <template #arrows="{ splide }">
+                <div class="splide__arrows">
+                  <button class="splide__arrow splide__arrow--prev" type="button" @click="splide.go('<')">
+                    <UiIcon name="chevron-left" size="sm" />
+                  </button>
+                  <button class="splide__arrow splide__arrow--next" type="button" @click="splide.go('>')">
+                    <UiIcon name="chevron-right" size="sm" />
+                  </button>
+                </div>
+              </template>
+            </Splide>
+          </div>
+
+          <!-- Product Info -->
+          <div class="flex w-full flex-1 flex-col gap-2">
+            <UiTypographyH2 class="mb-1">{{ product.name }}</UiTypographyH2>
+            <div class="mb-2 flex flex-wrap items-center gap-3">
+              <UiTypographyH3 class="text-brand">₦{{ product.price?.toLocaleString() }}</UiTypographyH3>
+              <UiBadge :severity="productStatusSeverity(product.status)" size="normal">
+                {{ productStatusLabel(product.status) }}
+              </UiBadge>
+            </div>
+            <div class="mb-2 flex flex-wrap items-center gap-1.5 text-sm text-content-muted">
+              <span v-if="product.category?.name">{{ product.category.name }}</span>
+              <span v-if="product.subcategory?.name" aria-hidden="true">›</span>
+              <span v-if="product.subcategory?.name">{{ product.subcategory.name }}</span>
+              <template v-for="location in product.locations || []" :key="location.id">
+                <span aria-hidden="true">›</span>
+                <span>{{ location.name }}</span>
+              </template>
+            </div>
+            <div v-if="product.description" class="mb-2">
+              <UiTypographyP class="line-clamp-3">{{ product.description }}</UiTypographyP>
+            </div>
+          </div>
+
+          <!-- Specifications -->
+          <div v-if="product.attributes && product.attributes.length" class="w-full">
+            <UiTypographyH3 class="mb-2">Specifications</UiTypographyH3>
+            <table class="w-full table-fixed border-collapse overflow-hidden rounded-ui border border-ui-border">
+              <tr v-for="attr in product.attributes" :key="attr.id">
+                <td class="border border-ui-border bg-surface-muted px-5 py-3 font-medium">{{ attr.name }}</td>
+                <td class="border border-ui-border px-5 py-3">{{ attr.value?.custom_value ?? attr.value?.name ?? attr.value }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <UiTypographyP class="w-full rounded-ui border border-ui-border bg-surface-muted p-3 text-center text-content-muted">
+          {{ isProductActive ? 'Your product is currently active. You can edit it and save changes.' : 'Please review your product details before publishing. You can go back to edit any section.' }}
+        </UiTypographyP>
+
+        <div class="grid w-full grid-cols-2 gap-4 pt-2">
+          <UiButton variant="secondary" type="button" class="w-full" @click="goBack">
+            <UiIcon name="arrow-left" size="sm" />
+            Go Back
+          </UiButton>
+          <UiButton
+            variant="primary"
+            class="w-full"
+            :loading="isLoading"
+            loading-text="Publishing..."
+            :disabled="!product || isProductActive"
+            @click="handlePublish"
+          >
+            {{ buttonText }}
+          </UiButton>
+        </div>
+      </template>
     </div>
   </LayoutsDashboard>
 </template>
@@ -89,12 +120,12 @@ import { useAppToast } from '~/utils/toastify'
 import { ref, onMounted, computed } from 'vue'
 import UiTypographyH3 from '~/components/Ui/Typography/H3.vue'
 import UiTypographyP from '~/components/Ui/Typography/P.vue'
-import UiIconsLoading from '~/components/Ui/Icons/Loading.vue'
-import FormButton from '~/components/Form/Button.vue'
-import UiIconsArrow from '~/components/Ui/Icons/Arrow.vue'
-import UiStepper from '~/components/Ui/Stepper.vue'
-import UiButtonsTertiary from '~/components/Ui/Buttons/Tertiary.vue'
 import UiTypographyH2 from '~/components/Ui/Typography/H2.vue'
+import UiButton from '~/components/Ui/Button.vue'
+import UiIcon from '~/components/Ui/Icon.vue'
+import UiBadge from '~/components/Ui/Badge/Index.vue'
+import UiStepper from '~/components/Ui/Stepper.vue'
+import { productStatusLabel, productStatusSeverity } from '~/utils/productStatus'
 import { Splide, SplideSlide } from '@splidejs/vue-splide'
 import '@splidejs/vue-splide/css'
 
@@ -105,44 +136,37 @@ const toast = useAppToast()
 
 const productSlug = route.params.slug
 const isLoading = ref(false)
+const isInitialLoad = ref(true)
 const product = ref(null)
 const attributeSchema = ref(null)
-const isDesktop = ref(false)
 
 const isProductActive = computed(() => product.value?.status === 'active')
-
-const pageTitle = computed(() => {
-  if (!product.value) return 'Product'
-  return isProductActive.value ? 'Edit Product' : 'Publish Product'
-})
 
 const buttonText = computed(() => {
   if (!product.value) return 'Publish Product'
   return isProductActive.value ? 'Product Already Published' : 'Publish Product'
 })
 
-const handleResize = () => {
-  isDesktop.value = window.innerWidth >= 1024;
-};
-
-onMounted(() => {
-  isDesktop.value = window.innerWidth >= 1024;
-  window.addEventListener('resize', handleResize);
-});
-
 onMounted(async () => {
-  const response = await getProductBySlug(productSlug)
-  product.value = response?.data?.product || response?.data || null
-  const subcategoryId = Number(product.value?.subcategory?.id || product.value?.subcategory_id)
-  if (subcategoryId) {
-    try {
-      attributeSchema.value = await fetchProductAttributeSchema(subcategoryId)
-    } catch (schemaError) {
-      console.error('Error loading product attribute requirements:', schemaError)
-      toast.error('Unable to verify required product specifications.')
+  try {
+    const response = await getProductBySlug(productSlug)
+    product.value = response?.data?.product || response?.data || null
+    const subcategoryId = Number(product.value?.subcategory?.id || product.value?.subcategory_id)
+    if (subcategoryId) {
+      try {
+        attributeSchema.value = await fetchProductAttributeSchema(subcategoryId)
+      } catch (schemaError) {
+        console.error('Error loading product attribute requirements:', schemaError)
+        toast.error('Unable to verify required product specifications.')
+      }
+    } else if (product.value) {
+      attributeSchema.value = []
     }
-  } else if (product.value) {
-    attributeSchema.value = []
+  } catch (error) {
+    console.error('Error loading product:', error)
+    product.value = null
+  } finally {
+    isInitialLoad.value = false
   }
 })
 
@@ -201,10 +225,13 @@ const handlePublish = async () => {
     return
   }
   // Only publish when the user clicks the button
-  const publishResponse = await publishProduct(product.value.id)
+  // publishProduct resolves to a boolean, not an API envelope.
+  const success = await publishProduct(product.value.id)
   isLoading.value = false
-  if (publishResponse && publishResponse.status === 'success') {
+  if (success) {
     router.push({ path: `/${route.params.username}/selling/products` })
+  } else {
+    toast.error('Failed to publish product.')
   }
 }
 
@@ -243,4 +270,4 @@ const carouselOptions = {
     },
   },
 }
-</script> 
+</script>

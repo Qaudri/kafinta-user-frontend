@@ -1,14 +1,24 @@
 <template>
-  <LayoutsDashboard mode="seller">
+  <LayoutsDashboard mode="seller" page-title="My Products">
     <div class="w-full">
-      <!-- Filter Button Row -->
-      <div class="flex justify-end items-center gap-3 mb-4">
-        <UiButton variant="secondary" @click="showFilterSidebar = true" class="flex gap-2 items-center">
-          <UiIcon name="filter" class="w-5 h-5" />
-          Filters
+      <!-- Toolbar -->
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+          <UiButton variant="secondary" @click="showFilterSidebar = true">
+            <UiIcon name="filter" size="sm" />
+            Filters
+            <UiBadge v-if="activeFilterCount" severity="primary" size="small">{{ activeFilterCount }}</UiBadge>
+          </UiButton>
+          <p v-if="pagination && pagination.total" class="text-sm text-content-muted">
+            {{ pagination.total }} {{ pagination.total === 1 ? 'product' : 'products' }}
+          </p>
+        </div>
+        <UiButton variant="primary" :to="{ path: 'products/new' }">
+          <UiIcon name="plus" size="sm" />
+          List a New Product
         </UiButton>
-        <UiButtonsPrimary :url="{ path: 'products/new' }">List a New Product</UiButtonsPrimary>
       </div>
+
       <!-- Filter Sidebar Drawer -->
       <FilterSellerSidebar
         :open="showFilterSidebar"
@@ -30,144 +40,154 @@
         @filter-changed="onSidebarFilterChange"
         @close="showFilterSidebar = false"
       />
-      <!-- Products List and rest of the page -->
-      <div class="w-full mt-4">
-        <!-- Loading State -->
-        <ul v-if="isLoading || isInitialLoad" class="grid lg:grid-cols-2 gap-6 place-items-center mt-6">
-          <li v-for="n in 10" :key="n" class="w-full">
-            <UiSkeleton height="10rem" class="rounded-lg w-full" />
+
+      <!-- Loading State -->
+      <ul v-if="isLoading || isInitialLoad" class="grid gap-6 lg:grid-cols-2" aria-label="Loading products">
+        <li v-for="n in 10" :key="n" class="w-full">
+          <UiSkeleton height="10rem" class="w-full" />
+        </li>
+      </ul>
+
+      <div v-else class="w-full">
+        <!-- Error State -->
+        <UiResponse
+          v-if="error && products.length === 0"
+          status="error"
+          title="We couldn't load your products"
+          :description="errorMessage"
+          action-label="Try again"
+          @action="loadProducts(pagination?.current_page || 1)"
+        />
+
+        <!-- Products List -->
+        <ul v-else-if="products.length > 0" class="grid gap-6 lg:grid-cols-2">
+          <li
+            v-for="product in products"
+            :key="product.id"
+            class="flex h-full w-full flex-row items-center gap-4 rounded-ui border border-ui-border bg-surface p-3"
+          >
+            <!-- Product Image -->
+            <div class="flex h-28 w-1/3 flex-shrink-0 items-center justify-center overflow-hidden rounded-ui bg-surface-muted">
+              <img
+                v-if="product.images && product.images.length > 0"
+                :src="getImageUrl(product.images[0].path)"
+                :alt="product.name"
+                class="h-full w-full object-cover"
+              >
+              <UiIcon v-else name="image" size="lg" class="text-content-muted" />
+            </div>
+
+            <!-- Product Details -->
+            <div class="flex min-w-0 flex-1 flex-col justify-between gap-3">
+              <div class="min-w-0">
+                <UiTypographyH3 class="truncate text-lg">{{ product.name }}</UiTypographyH3>
+                <p class="mt-1 text-sm font-medium text-content-muted">₦{{ formatPrice(product.price) }}</p>
+                <div class="mt-2 flex flex-wrap items-center gap-2">
+                  <UiBadge :severity="productStatusSeverity(product.status)" size="small">
+                    {{ productStatusLabel(product.status) }}
+                  </UiBadge>
+                  <UiBadge v-if="product.manage_stock" severity="secondary" size="small">
+                    Stock: {{ product.stock_quantity }}
+                  </UiBadge>
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex flex-wrap gap-2">
+                <UiDropdownMenu :items="getProductActions(product)">
+                  <template #trigger="{ open, toggleMenu }">
+                    <UiButton
+                      variant="secondary"
+                      size="sm"
+                      aria-haspopup="menu"
+                      :aria-expanded="open"
+                      @click="toggleMenu"
+                    >
+                      Actions
+                      <UiIcon
+                        name="chevron-down"
+                        size="xs"
+                        class="transition-transform duration-ui"
+                        :class="{ 'rotate-180': open }"
+                      />
+                    </UiButton>
+                  </template>
+                </UiDropdownMenu>
+              </div>
+            </div>
           </li>
         </ul>
 
-        <!-- Products List -->
-        <div v-if="!isLoading && !isInitialLoad">
-          <ul v-if="products.length > 0" class="grid lg:grid-cols-2 gap-6 mt-6">
-            <li
-              v-for="product in products"
-              :key="product.id"
-              class="flex flex-row gap-4 border border-ui-border items-center rounded-ui w-full p-2 h-full bg-surface"
-              style="max-width:100%;"
-            >
-              <!-- Product Image -->
-              <div class="w-1/4 lg:w-1/3 h-full bg-surface rounded-ui overflow-hidden flex-shrink-0 flex items-center justify-center">
-                <img
-                  v-if="product.images && product.images.length > 0"
-                  :src="getImageUrl(product.images[0].path)"
-                  :alt="product.name"
-                  class="w-full h-full object-cover"
-                  style="display:block;"
-                >
-                <div v-else class="w-full h-full flex items-center justify-center text-accent-400">
-                  <UiIcon name="image" class="w-8 h-8" />
-                </div>
-              </div>
-
-              <!-- Product Details -->
-              <div class="w-full flex flex-col justify-between h-full gap-4">
-                <div>
-                  <UiTypographyH3 class="text-lg">{{ product.name }}</UiTypographyH3>
-                  <p class="text-sm text-accent-500 mt-1">₦{{ formatPrice(product.price) }}</p>
-                  <div class="flex items-center gap-2 mt-2 flex-wrap">
-                    <UiBadge :class="getStatusClass(product.status)" class="px-2 py-1 text-xs font-medium">{{ getStatusText(product.status) }}</UiBadge>
-                    <span v-if="product.manage_stock" class="text-xs text-accent-500">
-                      Stock: {{ product.stock_quantity }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Actions -->
-                <div class="flex flex-wrap gap-4">
-                  <UiDropdownMenu :items="getProductActions(product)">
-                    <template #trigger="{ open, toggleMenu }">
-                      <button
-                        @click="toggleMenu"
-                        :class="[
-                          'flex items-center gap-2 px-3 py-2 rounded-md border border-accent-200 bg-white shadow-sm focus:outline-none',
-                          open ? 'bg-accent-100' : 'hover:bg-accent-50'
-                        ]"
-                        aria-haspopup="true"
-                        :aria-expanded="open"
-                        type="button"
-                      >
-                        Actions
-                        <UiIcon name="chevron-down" class="text-content-muted rotate-180 w-4 h-4 ml-1" />
-                      </button>
-                    </template>
-                  </UiDropdownMenu>
-                </div>
-              </div>
-            </li>
-          </ul>
-          <div v-else class="grid place-items-center h-full mt-6">
-            <div class="text-center">
-              <UiTypographyH3>No products yet.</UiTypographyH3>
-              <UiTypographyP class="text-accent-500 mt-2 mb-4">Start by creating your first product listing.</UiTypographyP>
-              <UiButton variant="primary" :to="{ path: 'products/new' }" class="mx-auto">List a New Product</UiButton>
-            </div>
+        <!-- Empty State -->
+        <div v-else class="flex flex-col items-center justify-center rounded-ui border border-dashed border-ui-border bg-surface px-6 py-16 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-muted">
+            <UiIcon name="package" size="lg" class="text-content-muted" />
           </div>
-          
-          <!-- Pagination - only show if more than one page -->
-          <UiPagination
-            v-if="pagination && pagination.last_page > 1"
-            :current-page="pagination.current_page "
-            :total-pages="pagination.last_page"
-            @page-changed="handlePageChange"
-            class="mt-6"
-          />
+          <UiTypographyH3>No products yet</UiTypographyH3>
+          <UiTypographyP class="mt-2 max-w-sm text-content-muted">
+            Start by creating your first product listing. You can add specifications, images, and publish when it's ready.
+          </UiTypographyP>
+          <UiButton variant="primary" :to="{ path: 'products/new' }" class="mt-6">
+            <UiIcon name="plus" size="sm" />
+            List a New Product
+          </UiButton>
         </div>
 
+        <!-- Pagination - only show if more than one page -->
+        <UiPagination
+          v-if="pagination && pagination.last_page > 1"
+          :current-page="pagination.current_page"
+          :total-pages="pagination.last_page"
+          class="mt-6"
+          @page-changed="handlePageChange"
+        />
       </div>
-
     </div>
 
     <ModalsOverlay @closeOverlay="deleteModalOpen = false" :open="deleteModalOpen">
       <template #title>Delete Product</template>
       <div class="flex flex-col items-center gap-4 py-2">
-        <div class="rounded-full p-4 flex items-center justify-center mb-2 bg-red-600 ring-[.5rem] ring-red-200 w-24 h-24">
-          <UiIconsDelete class="w-10 h-10 text-white" />
+        <div class="mb-2 flex h-24 w-24 items-center justify-center rounded-full bg-status-danger/10 ring-8 ring-status-danger/5">
+          <UiIcon name="delete" size="xl" class="text-status-danger" />
         </div>
-        <UiTypographyP
-          v-if="productToDelete"
-          class="text-center"
-          aria-live="assertive"
-        >
-          Are you sure you want to delete <span class="font-bold text-red-700">"{{ productToDelete.name }}"</span>? This action is irreversible!
+        <UiTypographyP v-if="productToDelete" class="text-center" aria-live="assertive">
+          Are you sure you want to delete
+          <span class="font-semibold text-content">"{{ productToDelete.name }}"</span>? This action is irreversible.
         </UiTypographyP>
-        <hr class="w-full border-accent-200" />
-        <div class="grid grid-cols-2 gap-4 w-full justify-center">
-          <UiButtonsTertiary
-            @clicked="deleteModalOpen = false" class="w-full text-center"
-          >
-            Cancel
-          </UiButtonsTertiary>
-          <FormButton
-            @click="deleteProduct"
-            class="bg-red-600 hover:bg-red-700 text-white" :flexdisplay="true"
-            :loading="isDeleting"
-            loading-text="Deleting..."
-          >
-            <UiIconsDelete class="w-5 h-5" />
+        <hr class="w-full border-ui-border" />
+        <div class="grid w-full grid-cols-2 gap-4">
+          <UiButton variant="secondary" @click="deleteModalOpen = false">Cancel</UiButton>
+          <UiButton variant="danger" :loading="isDeleting" loading-text="Deleting..." @click="deleteProduct">
+            <UiIcon name="delete" size="sm" />
             Delete
-          </FormButton>
+          </UiButton>
         </div>
       </div>
     </ModalsOverlay>
+
     <!-- Add Pause Confirmation Modal -->
     <ModalsOverlay @closeOverlay="pauseModalOpen = false" :open="pauseModalOpen">
       <template #title>Pause Product</template>
       <div class="flex flex-col items-center gap-4 py-2">
-        <div class="rounded-full p-4 flex items-center justify-center mb-2 bg-yellow-400 ring-[.5rem] ring-yellow-100 w-24 h-24">
-          <UiIconsPause class="w-10 h-10 text-white" />
+        <div class="mb-2 flex h-24 w-24 items-center justify-center rounded-full bg-status-warning/10 ring-8 ring-status-warning/5">
+          <UiIcon name="pause" size="xl" class="text-status-warning" />
         </div>
         <UiTypographyP class="text-center" aria-live="assertive">
-          Are you sure you want to pause <span class="font-bold text-yellow-700">"{{ productToPause?.name }}"</span>? It will no longer be visible to buyers until resumed.
+          Are you sure you want to pause
+          <span class="font-semibold text-content">"{{ productToPause?.name }}"</span>? It will no longer be visible to buyers until resumed.
         </UiTypographyP>
-        <hr class="w-full border-accent-200" />
-        <div class="grid grid-cols-2 gap-4 w-full justify-center">
-          <UiButtonsTertiary @clicked="pauseModalOpen = false" class="w-full text-center">Cancel</UiButtonsTertiary>
-          <FormButton @click="confirmPause" class="bg-yellow-500 hover:bg-yellow-600 text-white" :loading="pausingProductId === productToPause?.id" loading-text="Pausing...">
-            <UiIconsPause class="w-5 h-5" /> Pause
-          </FormButton>
+        <hr class="w-full border-ui-border" />
+        <div class="grid w-full grid-cols-2 gap-4">
+          <UiButton variant="secondary" @click="pauseModalOpen = false">Cancel</UiButton>
+          <UiButton
+            variant="primary"
+            :loading="pausingProductId === productToPause?.id"
+            loading-text="Pausing..."
+            @click="confirmPause"
+          >
+            <UiIcon name="pause" size="sm" />
+            Pause
+          </UiButton>
         </div>
       </div>
     </ModalsOverlay>
@@ -192,15 +212,15 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useProductsApi } from '~/composables/useProductsApi'
 import { useAppToast } from '~/utils/toastify'
-import FormSelect from '~/components/Form/Select.vue'
-import FormInput from '~/components/Form/Input.vue'
 import { useFiltersStore } from '~/stores/filters'
 import { storeToRefs } from 'pinia'
 import FilterSellerSidebar from '~/components/Filter/SellerSidebar.vue'
 import UiIcon from '~/components/Ui/Icon.vue'
 import UiButton from '~/components/Ui/Button.vue'
-import ModalsOverlay from '~/components/Modals/Overlay.vue'
 import UiBadge from '~/components/Ui/Badge/Index.vue'
+import UiDropdownMenu from '~/components/Ui/DropdownMenu.vue'
+import ModalsOverlay from '~/components/Modals/Overlay.vue'
+import { productStatusLabel, productStatusSeverity } from '~/utils/productStatus'
 
 const router = useRouter()
 const route = useRoute()
@@ -218,7 +238,7 @@ const {
 } = useProductsApi()
 
 const filtersStore = useFiltersStore()
-const { categories, locations, subcategories, isLoading: isFiltersLoading } = storeToRefs(filtersStore)
+const { categories, locations, subcategories } = storeToRefs(filtersStore)
 
 // State
 const isDeleting = ref(false)
@@ -271,14 +291,20 @@ const selectedCategory = ref('')
 const selectedLocation = ref('')
 const selectedSubcategory = ref('')
 
-const onCategoryChange = async () => {
-  selectedSubcategory.value = ''
-  if (selectedCategory.value) await filtersStore.fetchSubcategories(selectedCategory.value)
-  await onFilterChange()
-}
-const onLocationChange = async () => {
-  await onFilterChange()
-}
+const activeFilterCount = computed(() => [
+  keyword.value,
+  selectedCategory.value,
+  selectedLocation.value,
+  selectedSubcategory.value,
+  selectedStatus.value,
+  selectedStockStatus.value
+].filter(value => value !== '' && value !== null && value !== undefined).length)
+
+const errorMessage = computed(() => (
+  typeof error.value === 'string' && error.value
+    ? error.value
+    : 'Please check your connection and try again.'
+))
 
 const onFilterChange = async () => {
   await loadProducts(1)
@@ -331,9 +357,6 @@ onMounted(async () => {
     if (route.query.subcategory_id) selectedSubcategory.value = route.query.subcategory_id
   }
   await loadProducts(page)
-  watch(products, (val) => {
-    console.log('Products:', val)
-  }, { immediate: true })
 })
 
 // Watch for page or filter changes in the URL
@@ -365,7 +388,7 @@ const handlePageChange = (newPage) => {
 
 // Helper functions
 const getImageUrl = (url) => {
-  if (!url) return '' // or a placeholder image path
+  if (!url) return ''
   if (url.startsWith('/')) {
     if (process.client) {
       return `${window.location.origin}${url}`
@@ -377,40 +400,6 @@ const getImageUrl = (url) => {
 
 const formatPrice = (price) => {
   return new Intl.NumberFormat('en-NG').format(price)
-}
-
-const getStatusClass = (status) => {
-  switch (status) {
-    case 'active':
-      return 'bg-green-100 text-green-800'
-    case 'draft':
-      return 'bg-gray-100 text-gray-800'
-    case 'paused':
-      return 'bg-yellow-100 text-yellow-800'
-    case 'denied':
-      return 'bg-red-100 text-red-800'
-    case 'out_of_stock':
-      return 'bg-orange-100 text-orange-800'
-    default:
-      return 'bg-gray-100 text-gray-800'
-  }
-}
-
-const getStatusText = (status) => {
-  switch (status) {
-    case 'active':
-      return 'Active'
-    case 'draft':
-      return 'Draft'
-    case 'paused':
-      return 'Paused'
-    case 'denied':
-      return 'Denied'
-    case 'out_of_stock':
-      return 'Out of Stock'
-    default:
-      return status
-  }
 }
 
 // Actions
@@ -433,7 +422,7 @@ const deleteProduct = async () => {
   isDeleting.value = false
   deleteModalOpen.value = false
   if (success) {
-    fetchMyProducts()
+    await loadProducts(pagination.value?.current_page || 1)
   } else {
     toast.error('Failed to delete product')
   }
@@ -485,15 +474,16 @@ async function updateProductStatus(product, newStatus) {
   if (!product) return
   pausingProductId.value = product.id
   try {
-    const response = await updateStatus(product.id, newStatus)
-    if (response && response.status === 'success') {
+    // updateStatus resolves to a boolean, not an API envelope.
+    const success = await updateStatus(product.id, newStatus)
+    if (success) {
       product.status = newStatus
-      // Optionally show a toast
-      // toast.success(`Product ${newStatus === 'paused' ? 'paused' : 'resumed'} successfully!`)
+      toast.success(newStatus === 'paused' ? 'Product paused.' : 'Product resumed.')
+    } else {
+      toast.error('Failed to update product status.')
     }
   } catch (e) {
-    // Optionally show a toast
-    // toast.error('Failed to update product status.')
+    toast.error('Failed to update product status.')
   } finally {
     pausingProductId.value = null
   }
@@ -503,47 +493,26 @@ function getProductActions(product) {
   return [
     {
       label: 'Preview',
-      icon: UiIconsEye,
+      icon: 'eye',
       action: () => window.open(`/marketplace/products/${product.slug}`, '_blank'),
     },
     {
       label: 'Edit',
-      icon: UiIconsEdit,
+      icon: 'edit',
       action: () => editProduct(product),
     },
     {
       label: product.status === 'active' ? 'Pause' : 'Resume',
-      icon: UiIconsPause,
+      icon: product.status === 'active' ? 'pause' : 'play',
       action: () => handlePauseResume(product),
       disabled: pausingProductId.value === product.id,
     },
     {
       label: 'Delete',
-      icon: UiIconsDelete,
+      icon: 'delete',
       action: () => confirmDelete(product),
       danger: true,
     },
   ]
 }
 </script>
-<style>
-  .gig-img {
-    width: 5rem !important;
-    min-width: 5rem;
-    background-color: #D3D3D3;
-    aspect-ratio: 3/2;
-  }
-  @media (max-width: 768px) {
-    .product-card-mobile {
-      flex-direction: column !important;
-      align-items: stretch !important;
-    }
-    .product-card-mobile .w-1\/3,
-    .product-card-mobile .w-2\/3 {
-      width: 100% !important;
-    }
-    .product-card-mobile .aspect-\[5\/3\] {
-      aspect-ratio: 5/3 !important;
-    }
-  }
-</style>

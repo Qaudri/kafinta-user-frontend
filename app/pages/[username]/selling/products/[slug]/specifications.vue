@@ -1,5 +1,5 @@
 <template>
-  <LayoutsDashboard mode="seller">
+  <LayoutsDashboard mode="seller" page-title="Product Specifications">
     <UiStepper
       :steps="stepperSteps"
       :currentStep="1"
@@ -8,18 +8,17 @@
     />
     <div class="grid grid-cols-1 place-items-center gap-6 max-w-3xl mx-auto w-full">
       <UiTypographyH3>Product Specifications</UiTypographyH3>
-      <div v-if="isInitialLoad" class="grid grid-cols-1 md:grid-cols-2 gap-6 py-8 w-full">     
-        <UiSkeleton height="3rem" v-for="i in 10" :key="i" class="rounded-md" />
+      <div v-if="isInitialLoad" class="grid grid-cols-1 md:grid-cols-2 gap-6 py-8 w-full">
+        <UiSkeleton height="3rem" v-for="i in 10" :key="i" />
       </div>
-      <div v-else-if="!product" class="text-center py-12 flex flex-col items-center justify-center">
-        <div class="rounded-full p-4 flex items-center justify-center mb-4 bg-red-200 w-20 h-20">
-          <UiIconsError class="w-16 h-16 text-red-600" />
-        </div>
-        <UiTypographyP class="text-red-600 mb-2">Product not found.</UiTypographyP>
-        <UiButtonsPrimary :url="{ name: 'username-selling-products', params: { username: route.params.username } }" class="mt-2">
-          Go to My Products
-        </UiButtonsPrimary>
-      </div>
+      <UiResponse
+        v-else-if="!product"
+        status="error"
+        title="Product not found"
+        description="This product may have been deleted, or the link is no longer valid."
+        action-label="Go to My Products"
+        @action="router.push({ name: 'username-selling-products', params: { username: route.params.username } })"
+      />
       <form v-else @submit.prevent="handleSubmit" class="flex flex-col gap-6 w-full">
         <!-- Render attribute fields in 2 columns -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
@@ -45,12 +44,14 @@
           </div>
         </div>
         <p v-if="error" role="alert" class="col-span-full text-sm text-status-danger">{{ error }}</p>
-        <div class="grid grid-cols-2 gap-4 pt-6 w-full">
-          <UiButtonsTertiary @click="goBack" type="button" class="flex items-center gap-2 px-4 py-2 w-full justify-center">
-            <UiIconsArrow class="w-4 h-4 -ml-1" />
+        <div class="grid w-full grid-cols-2 gap-4 pt-6">
+          <UiButton variant="secondary" type="button" class="w-full" @click="goBack">
+            <UiIcon name="arrow-left" size="sm" />
             Go Back
-          </UiButtonsTertiary>
-          <FormButton :loading="isLoading" loading-text="Saving..." class="px-8 w-1/2 justify-center">Save & Continue</FormButton>
+          </UiButton>
+          <UiButton type="submit" class="w-full" :loading="isLoading" loading-text="Saving...">
+            Save &amp; Continue
+          </UiButton>
         </div>
       </form>
     </div>
@@ -64,10 +65,9 @@ import { useProductsApi } from '~/composables/useProductsApi'
 import { fetchProductAttributeSchema, hasRequiredAttributeValues } from '~/composables/useProductAttributeSchema'
 import { useAppToast } from '~/utils/toastify'
 import { useCustomFetch } from '@/composables/useCustomFetch'
-import UiIconsArrow from '~/components/Ui/Icons/Arrow.vue'
-import FormButton from '~/components/Form/Button.vue'
 import UiStepper from '~/components/Ui/Stepper.vue'
-import UiButtonsTertiary from '~/components/Ui/Buttons/Tertiary.vue'
+import UiButton from '~/components/Ui/Button.vue'
+import UiIcon from '~/components/Ui/Icon.vue'
 
 const route = useRoute()
 const router = useRouter()

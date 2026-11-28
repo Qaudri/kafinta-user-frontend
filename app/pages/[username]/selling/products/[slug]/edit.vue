@@ -1,5 +1,5 @@
 <template>
-  <LayoutsDashboard mode="seller">
+  <LayoutsDashboard mode="seller" page-title="Edit Product">
     <UiStepper
       :steps="stepperSteps"
       :currentStep="0"
@@ -9,23 +9,22 @@
     <div class="grid grid-cols-1 place-items-center gap-6 max-w-3xl mx-auto w-full">
       <!-- Loading State -->
       <div v-if="isInitialLoad" class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-        <UiSkeleton height="3rem" class="rounded-md col-span-2" />
-        <UiSkeleton height="3rem" class="rounded-md col-span-2 lg:col-span-1" />
-        <UiSkeleton height="3rem" class="rounded-md col-span-2 lg:col-span-1" />
-        <UiSkeleton height="3rem" class="rounded-md col-span-2 lg:col-span-1" />
-        <UiSkeleton height="3rem" class="rounded-md col-span-2 lg:col-span-1" />
-        <UiSkeleton height="3rem" class="rounded-md col-span-2" />
-        <UiSkeleton height="15rem" class="rounded-md col-span-2" />
+        <UiSkeleton height="3rem" class="col-span-2" />
+        <UiSkeleton height="3rem" class="col-span-2 lg:col-span-1" />
+        <UiSkeleton height="3rem" class="col-span-2 lg:col-span-1" />
+        <UiSkeleton height="3rem" class="col-span-2 lg:col-span-1" />
+        <UiSkeleton height="3rem" class="col-span-2 lg:col-span-1" />
+        <UiSkeleton height="3rem" class="col-span-2" />
+        <UiSkeleton height="15rem" class="col-span-2" />
       </div>
-      <div v-else-if="!product" class="text-center py-12 flex flex-col items-center justify-center">
-        <div class="rounded-full p-4 flex items-center justify-center mb-4 bg-red-200 w-20 h-20">
-          <UiIconsError class="w-16 h-16 text-red-600" />
-        </div>
-        <UiTypographyP class="text-red-600 mb-2">Product not found.</UiTypographyP>
-        <UiButtonsPrimary :url="{ name: 'username-selling-products', params: { username: route.params.username } }" class="mt-2">
-          Go to My Products
-        </UiButtonsPrimary>
-      </div>
+      <UiResponse
+        v-else-if="!product"
+        status="error"
+        title="Product not found"
+        description="This product may have been deleted, or the link is no longer valid."
+        action-label="Go to My Products"
+        @action="router.push({ name: 'username-selling-products', params: { username: route.params.username } })"
+      />
       <form v-else @submit.prevent="updateProduct()" class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
         <!-- Product Name -->
         <FormInput
@@ -34,7 +33,7 @@
           class="col-span-2"
           :inputValue="formData.name"
           @update:inputValue="formData.name = $event"
-          :error="!!errors.name"
+          :error="fieldError('name')"
         />
 
         <!-- Classification and optional room tags are independent -->
@@ -44,22 +43,19 @@
           :selectedOption="formData.category_id"
           @update:selectedOption="handleCategoryChange"
           :options="categoryOptions"
-          :error="!!errors.category_id"
+          :error="fieldError('category_id')"
           class="col-span-2 lg:col-span-1"
         />
 
-        <fieldset class="col-span-2 lg:col-span-1">
-          <legend class="text-sm font-medium text-content">Locations <span class="font-normal text-content-muted">(optional)</span></legend>
-          <div class="mt-3 grid gap-3 sm:grid-cols-2">
-            <FormCheckbox
-              v-for="location in locationOptions"
-              :key="location.value"
-              v-model="formData.location_ids"
-              :value="location.value"
-              :label="location.label"
-            />
-          </div>
-        </fieldset>
+        <FormMultiSelect
+          label="Locations"
+          hint="optional"
+          icon="map-pin"
+          placeholder="Select the rooms this product suits"
+          :options="locationOptions"
+          v-model="formData.location_ids"
+          class="col-span-2 lg:col-span-1"
+        />
 
         <!-- Subcategory & Price Row -->
         <FormSelect
@@ -69,7 +65,7 @@
           @update:selectedOption="formData.subcategory_id = $event"
           :options="subcategoryOptions"
           :disabled="!formData.category_id"
-          :error="!!errors.subcategory_id"
+          :error="fieldError('subcategory_id')"
           class="col-span-2 lg:col-span-1"
         />
 
@@ -81,7 +77,7 @@
           min="0"
           :inputValue="formData.price"
           @update:inputValue="formData.price = $event"
-          :error="!!errors.price"
+          :error="fieldError('price')"
           class="col-span-2 lg:col-span-1"
         />
 
@@ -102,7 +98,7 @@
             min="0"
             :inputValue="formData.stock_quantity"
             @update:inputValue="formData.stock_quantity = $event"
-            :error="!!errors.stock_quantity"
+            :error="fieldError('stock_quantity')"
             class="col-span-2 lg:col-span-1"
           />
         </div>
@@ -114,19 +110,20 @@
           class="col-span-2"
           :inputValue="formData.description"
           @update:inputValue="formData.description = $event"
-          :error="!!errors.description"
+          :error="fieldError('description')"
           :rows="10"
         />
 
         <!-- Submit Button -->
-        <FormButton
-          class="col-span-2"
+        <UiButton
+          type="submit"
+          class="col-span-2 w-full"
           :loading="isLoading"
           loading-text="Saving..."
           :disabled="isLoading"
         >
-          Save & Continue
-        </FormButton>
+          Save &amp; Continue
+        </UiButton>
       </form>
     </div>
   </LayoutsDashboard>
@@ -143,6 +140,8 @@ import {
 } from '~/composables/useProductAttributeSchema'
 import { useAppToast } from '~/utils/toastify'
 import UiStepper from '~/components/Ui/Stepper.vue'
+import UiButton from '~/components/Ui/Button.vue'
+import FormMultiSelect from '~/components/Form/MultiSelect.vue'
 
 definePageMeta({
   middleware: ['auth'],
@@ -173,6 +172,13 @@ const isLoadingProduct = ref(true)
 const isInitialLoad = ref(true)
 const isLoading = ref(false)
 const errors = ref({})
+
+// Normalize array/string API validation errors into one message for the field.
+const fieldError = (key) => {
+  const value = errors.value?.[key]
+  if (Array.isArray(value)) return value[0] || false
+  return value || false
+}
 const attributeSchema = ref(null)
 
 // Form data

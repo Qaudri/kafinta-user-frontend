@@ -1,5 +1,5 @@
 <template>
-  <LayoutsDashboard mode="seller" page_title="New Product">
+  <LayoutsDashboard mode="seller" page-title="Product Images">
     <UiStepper
       :steps="stepperSteps"
       :currentStep="2"
@@ -7,28 +7,20 @@
       @step-click="handleStepClick"
     />
     <div class="grid grid-cols-1 place-items-center gap-6 max-w-3xl mx-auto w-full relative">
-      <!-- Go Back Button -->
-      <div class="w-full flex justify-start mb-2">
-        <FormButton @click="goBack" type="button" class="flex items-center gap-2 px-4 py-2">
-          <UiIconsArrow class="w-4 h-4 -ml-1" />
-          Go Back
-        </FormButton>
-      </div>
       <UiTypographyH3>Product Images</UiTypographyH3>
 
       <!-- Loading State -->
-      <div v-if="isInitialLoad" class="grid grid-cols-1 md:grid-cols-2 gap-6 py-8 w-full">
-        <UiSkeleton height="15rem" v-for="i in 4" :key="i" class="rounded-md" />
+      <div v-if="isInitialLoad" class="grid grid-cols-1 gap-6 py-8 w-full md:grid-cols-2">
+        <UiSkeleton height="15rem" v-for="i in 4" :key="i" />
       </div>
-      <div v-else-if="!product" class="text-center py-12 flex flex-col items-center justify-center">
-        <div class="rounded-full p-4 flex items-center justify-center mb-4 bg-red-200 w-20 h-20">
-          <UiIconsError class="w-16 h-16 text-red-600" />
-        </div>
-        <UiTypographyP class="text-red-600 mb-2">Product not found.</UiTypographyP>
-        <UiButtonsPrimary :url="{ name: 'username-selling-products', params: { username: route.params.username } }" class="mt-2">
-          Go to My Products
-        </UiButtonsPrimary>
-      </div>
+      <UiResponse
+        v-else-if="!product"
+        status="error"
+        title="Product not found"
+        description="This product may have been deleted, or the link is no longer valid."
+        action-label="Go to My Products"
+        @action="router.push({ name: 'username-selling-products', params: { username: route.params.username } })"
+      />
       <div v-else class="w-full space-y-6">
         <!-- Image Slots Grid -->
         <div class="grid grid-cols-2 gap-6 w-full">
@@ -44,30 +36,40 @@
             @remove="() => removeSlotImage(idx)"
           />
           <!-- Add Slot: Only show if not at max images -->
-          <div v-if="imageSlots.length < maxImages" class="relative group w-full h-52 rounded-lg border-2 border-dashed border-accent-200 bg-accent-100 hover:bg-accent-200 duration-300 ease-in-out flex items-center justify-center overflow-hidden cursor-pointer" @click="addImageSlot">
-            <div class="flex flex-col items-center justify-center w-full h-full z-0">
-              <div class="w-16 h-16 rounded-full bg-accent-200 flex items-center justify-center mb-2">
-                <svg class="w-10 h-10 text-accent-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <div
+            v-if="imageSlots.length < maxImages"
+            class="group flex h-52 w-full cursor-pointer items-center justify-center overflow-hidden rounded-ui border-2 border-dashed border-ui-border bg-surface-muted transition-colors duration-fast hover:border-brand/60 hover:bg-surface-subtle focus-within:ring-2 focus-within:ring-brand"
+            role="button"
+            tabindex="0"
+            aria-label="Add another image slot"
+            @click="addImageSlot"
+            @keydown.enter.prevent="addImageSlot"
+            @keydown.space.prevent="addImageSlot"
+          >
+            <div class="z-0 flex h-full w-full flex-col items-center justify-center">
+              <div class="mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-surface">
+                <UiIcon name="plus" size="lg" class="text-content-muted" />
               </div>
-              <UiTypographyP class="text-accent-400">Add Image Slot</UiTypographyP>
+              <UiTypographyP class="text-content-muted">Add Image Slot</UiTypographyP>
             </div>
           </div>
         </div>
         <!-- Action Buttons -->
-        <div class="grid grid-cols-2 gap-4 pt-6 w-full">
-          <UiButtonsTertiary @click="goBack" type="button" class="flex items-center gap-2 px-4 py-2 justify-center w-full">
-            <UiIconsArrow class="w-4 h-4 -ml-1" />
+        <div class="grid w-full grid-cols-2 gap-4 pt-6">
+          <UiButton variant="secondary" type="button" class="w-full" @click="goBack">
+            <UiIcon name="arrow-left" size="sm" />
             Go Back
-          </UiButtonsTertiary>
-          <FormButton
-            @click="saveImagesAndContinue"
+          </UiButton>
+          <UiButton
+            variant="primary"
+            class="w-full"
             :loading="isLoading"
             loading-text="Saving..."
             :disabled="isLoading || isUploading || imageSlots.every(slot => !slot.file && !slot.previewUrl)"
-            class="px-8 w-1/2 justify-center"
+            @click="saveImagesAndContinue"
           >
-            Save & Continue
-          </FormButton>
+            Save &amp; Continue
+          </UiButton>
         </div>
       </div>
     </div>
@@ -84,10 +86,9 @@ import {
 } from '~/composables/useProductAttributeSchema'
 import { useAppToast } from '~/utils/toastify'
 import ImageUpload from '~/components/Form/ImageUpload.vue'
-import UiIconsArrow from '~/components/Ui/Icons/Arrow.vue'
-import FormButton from '~/components/Form/Button.vue'
 import UiStepper from '~/components/Ui/Stepper.vue'
-import UiButtonsTertiary from '~/components/Ui/Buttons/Tertiary.vue'
+import UiButton from '~/components/Ui/Button.vue'
+import UiIcon from '~/components/Ui/Icon.vue'
 
 definePageMeta({
   middleware: ['auth'],
