@@ -49,7 +49,7 @@
               style="max-width:100%;"
             >
               <!-- Product Image -->
-              <div class="w-1/4 lg:w-1/3 h-full bg-accent-200 rounded-md overflow-hidden flex-shrink-0 flex items-center justify-center">
+              <div class="w-1/4 lg:w-1/3 h-full bg-surface rounded-ui overflow-hidden flex-shrink-0 flex items-center justify-center">
                 <img
                   v-if="product.images && product.images.length > 0"
                   :src="getImageUrl(product.images[0].path)"
@@ -68,12 +68,7 @@
                   <UiTypographyH3 class="text-lg">{{ product.name }}</UiTypographyH3>
                   <p class="text-sm text-accent-500 mt-1">₦{{ formatPrice(product.price) }}</p>
                   <div class="flex items-center gap-2 mt-2 flex-wrap">
-                    <span
-                      :class="getStatusClass(product.status)"
-                      class="px-2 py-1 rounded-full text-xs font-medium"
-                    >
-                      {{ getStatusText(product.status) }}
-                    </span>
+                    <UiBadge :class="getStatusClass(product.status)" class="px-2 py-1 text-xs font-medium">{{ getStatusText(product.status) }}</UiBadge>
                     <span v-if="product.manage_stock" class="text-xs text-accent-500">
                       Stock: {{ product.stock_quantity }}
                     </span>
@@ -202,11 +197,11 @@ import FormInput from '~/components/Form/Input.vue'
 import { useFiltersStore } from '~/stores/filters'
 import { storeToRefs } from 'pinia'
 import FilterSellerSidebar from '~/components/Filter/SellerSidebar.vue'
-import UiIconsFilter from '~/components/Ui/Icons/Filter.vue'
+import UiIcon from '~/components/Ui/Icon.vue'
 import UiButton from '~/components/Ui/Buttons/Button.vue'
 import ModalsOverlay from '~/components/Modals/Overlay.vue'
 import UiIcon from '~/components/Ui/Icon.vue'
-import UiDropdownMenu from '~/components/Ui/DropdownMenu.vue'
+import UiBadge from '~/components/Ui/Badge.vue'
 
 const router = useRouter()
 const route = useRoute()

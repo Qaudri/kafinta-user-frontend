@@ -60,8 +60,8 @@
       />
     </div>
     <div class="flex lg:flex-row flex-col gap-3 mt-4">
-      <UiButtonsTertiary @click="clearFilters" :flexdisplay="true" class="flex-1">Clear Filters</UiButtonsTertiary>
-      <UiButtonsPrimary @click="emitFilters" :flexdisplay="true" class="flex-1">Apply Filters</UiButtonsPrimary>
+      <UiButton variant="secondary" @click="clearFilters" class="flex-1">Clear Filters</UiButton>
+      <UiButton variant="primary" @click="emitFilters" class="flex-1">Apply Filters</UiButton>
     </div>
   </ModalsDrawer>
 </template>
@@ -71,7 +71,7 @@ import { reactive } from 'vue'
 import FormInput from '~/components/Form/Input.vue'
 import FormSelect from '~/components/Form/Select.vue'
 import ModalsDrawer from '~/components/Modals/Drawer.vue'
-import UiButtonsTertiary from '~/components/Ui/Buttons/Tertiary.vue'
+import UiButton from '~/components/Ui/Buttons/Button.vue'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
