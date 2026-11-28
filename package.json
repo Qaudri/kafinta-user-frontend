@@ -7,13 +7,17 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "cleanup": "nuxt cleanup",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "test": "vitest run --pool=threads --environment=node",
+    "check:ui": "node scripts/check-ui.mjs",
+    "verify": "npm run check:ui && npm run test && npm run build"
   },
   "devDependencies": {
     "@nuxt/image": "^2.2.1",
     "@nuxtjs/tailwindcss": "^6.14.0",
     "nuxt": "^4.6.4",
-    "sass": "^1.69.5"
+    "sass": "^1.69.5",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@glidejs/glide": "^3.6.0",
