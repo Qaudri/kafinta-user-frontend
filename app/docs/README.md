@@ -1,99 +1,62 @@
 # Kafinta Documentation
 
-## 🚀 Quick Start for Frontend Developers
+This folder documents the whole project — the Laravel backend
+(`Dev/backend/kafinta`) and the Nuxt frontend (`Dev/Frontend/kafinta`) — as a
+single system.
 
-**👉 Start here: [Frontend Integration Guide](FRONTEND-GUIDE.md)**
+## Start here
 
-This is your main resource for building the Nuxt.js frontend. It contains:
-- Complete API documentation with examples
-- Authentication setup and flows
-- Product discovery and cart management
-- Nuxt.js implementation examples
-- Security best practices
+| Document | Read it when you need to… |
+|---|---|
+| [PROJECT-OVERVIEW.md](PROJECT-OVERVIEW.md) | understand how the two apps fit together: topology, auth, request lifecycle, data model, conventions, how to run everything |
+| [FEATURE-AUDIT.md](FEATURE-AUDIT.md) | know how a specific feature is implemented on both sides, and where they disagree. 13 slices, 105 findings, each with `file:line` evidence |
+| [BACKEND-CONTRACT-GAPS.md](BACKEND-CONTRACT-GAPS.md) | decide what to build or fix next: unused backend capability, frontend misimplementation, fabricated data, missing contracts, and a P0–P4 backlog |
 
-## 📚 Additional Documentation
+Read in that order. The overview gives the shape, the audit gives the detail per
+feature, and the gaps document turns it into work.
 
-### For Frontend Development
-- **[Frontend Guide](FRONTEND-GUIDE.md)** - Complete frontend integration guide ⭐
-- **[API Quick Reference](API-QUICK-REFERENCE.md)** - Essential API endpoints cheat sheet 🚀
-- **[API Reference](frontend-api-guide.md)** - Detailed API endpoint documentation
-- **[Environment Setup](environment-setup.md)** - Development and production setup
-- **[UI System Checklist](UI-SYSTEM-CHECKLIST.md)** - Track the UI revamp from tokens to page migration
-- **[UI Component Standards](UI-COMPONENT-STANDARDS.md)** - Shared rules for components, tokens, icons, and states
-- **[UI Model Workflow](UI-MODEL-WORKFLOW.md)** - Work ownership and handoff rules for multiple models
+## Design system (redesign work)
 
-### For Backend Development
-- **[Email Queue System](systems/email-queue.md)** - Email system with queue reliability
-- **[Seeder Images](systems/seeder-images.md)** - Image management for seeders
+| Document | Purpose |
+|---|---|
+| [UI-SYSTEM-CHECKLIST.md](UI-SYSTEM-CHECKLIST.md) | progress tracker for the design-system revamp, including the work log |
+| [UI-COMPONENT-STANDARDS.md](UI-COMPONENT-STANDARDS.md) | component, token, icon, and state contract; shared component API reference |
+| [UI-MODEL-WORKFLOW.md](UI-MODEL-WORKFLOW.md) | ownership and handoff rules when several agents or models work on UI |
 
-## 🎯 Clean Documentation Structure
+## Operations
 
-The documentation has been streamlined for frontend development:
+| Document | Purpose |
+|---|---|
+| [environment-setup.md](environment-setup.md) | local environment variables and setup |
+| [PRODUCTION-CHECKLIST.md](PRODUCTION-CHECKLIST.md) | deployment and security checklist |
 
-```
-docs/
-├── README.md                    # This file - start here
-├── FRONTEND-GUIDE.md           # 🚀 Complete frontend integration guide
-├── API-QUICK-REFERENCE.md      # ⚡ Essential endpoints cheat sheet
-├── PRODUCTION-CHECKLIST.md     # 🔒 Deployment and security checklist
-├── UI-SYSTEM-CHECKLIST.md      # 🎨 UI revamp progress checklist
-├── UI-COMPONENT-STANDARDS.md   # 🎨 Shared UI implementation contract
-├── UI-MODEL-WORKFLOW.md         # 🤖 Multi-model UI work ownership
-├── frontend-api-guide.md       # 📖 Detailed API documentation
-├── environment-setup.md        # ⚙️ Environment configuration
-└── systems/                    # Backend-specific docs (minimal)
-    ├── email-queue.md          # Email system details
-    └── seeder-images.md        # Image seeding system
-```
+## Conventions used in these documents
 
-## ✨ Why This Structure?
+- **Evidence**: `BE <path>:<line>` refers to the backend repo; `FE <path>:<line>`
+  refers to the frontend repo. Line numbers are from the repository state at the
+  time of the audit.
+- **Finding IDs** are prefixed by feature area (`A-`, `ONB-`, `CAT-`, `PRD-`,
+  `INV-`, `MKT-`, `CRT-`, `PAY-`, `ORD-`, `REV-`, `NOTIF-`, `SD-`). Cite the ID
+  rather than repeating evidence.
+- **Finding classes** in `FEATURE-AUDIT.md`: `MISSING`, `UNUSED`, `WRONG`,
+  `DRIFT`, `DEAD`, `RISK`, `BACKEND-DEFECT`.
+- Anything that was not verified at runtime is either stated as code-read
+  evidence or listed under a slice's "Open questions".
 
-**Frontend-First Approach:**
-- All essential information is in the main docs directory
-- No need to navigate through complex folder structures
-- Quick access to the most important guides
-- Reduced cognitive load for frontend developers
+## Removed documents
 
-**Consolidated Information:**
-- Authentication, products, cart, and orders are all covered in the Frontend Guide
-- API endpoints are consolidated in the Quick Reference
-- Production deployment is covered in one comprehensive checklist
+These were deleted on 2026-11-28 once their content was absorbed into the
+documents above. Anything not captured below remains recoverable from git
+history.
 
-## 🧪 API Testing
-
-### Quick Test with Postman
-1. **Import the API endpoints** from the Quick Reference
-2. **Set base URL**: `http://localhost:8000/api`
-3. **Enable cookies** in Postman settings
-4. **Test authentication flow**:
-   - Register: `POST /user/signup`
-   - Login: `POST /user/login`
-   - Get profile: `GET /user/profile`
-
-### Essential Headers
-```
-Content-Type: application/json
-Accept: application/json
-X-Requested-With: XMLHttpRequest
-```
-
-### Cookie-Based Authentication
-- Cookies are automatically managed by Postman
-- No need to manually handle tokens
-- Just ensure cookies are enabled
-
-## 🚀 Getting Started
-
-1. **Read the [Frontend Guide](FRONTEND-GUIDE.md)** - Complete integration guide
-2. **Use [API Quick Reference](API-QUICK-REFERENCE.md)** - For endpoint lookup
-3. **Check [Environment Setup](environment-setup.md)** - For configuration
-4. **Review [UI System Checklist](UI-SYSTEM-CHECKLIST.md)** - Before and during UI work
-5. **Review [Production Checklist](PRODUCTION-CHECKLIST.md)** - Before deployment
-
-## 💡 Need Help?
-
-- **Frontend Integration**: See [FRONTEND-GUIDE.md](FRONTEND-GUIDE.md)
-- **API Endpoints**: See [API-QUICK-REFERENCE.md](API-QUICK-REFERENCE.md)
-- **Environment Setup**: See [environment-setup.md](environment-setup.md)
-- **UI Revamp**: See [UI-SYSTEM-CHECKLIST.md](UI-SYSTEM-CHECKLIST.md) and [UI-COMPONENT-STANDARDS.md](UI-COMPONENT-STANDARDS.md)
-- **Production Deployment**: See [PRODUCTION-CHECKLIST.md](PRODUCTION-CHECKLIST.md)
+| Removed | Where the content lives now |
+|---|---|
+| `API-QUICK-REFERENCE.md` | endpoint tables in `FEATURE-AUDIT.md`, plus `PROJECT-OVERVIEW.md` |
+| `FRONTEND-GUIDE.md`, `frontend-api-guide.md` | `FEATURE-AUDIT.md`, `PROJECT-OVERVIEW.md` |
+| `FRONTEND-ORDER-PAYMENT-GUIDE.md` | `FEATURE-AUDIT.md` slice 8 |
+| `CATEGORY-ROOM-DECOUPLING.md` | `FEATURE-AUDIT.md` slice 3 |
+| `systems/email-queue.md` | `FEATURE-AUDIT.md` slice 11 |
+| `systems/seeder-images.md` | `FEATURE-AUDIT.md` slice 4 |
+| `PRIORITIZED_ROADMAP.md` | the P0–P4 backlog in `BACKEND-CONTRACT-GAPS.md` |
+| `SYSTEM_REVIEW.md` | `FEATURE-AUDIT.md` |
+| `SIDEBAR_LAYOUT_ANALYSIS.md` | superseded by `UI-SYSTEM-CHECKLIST.md` and `UI-COMPONENT-STANDARDS.md` |
