@@ -80,6 +80,12 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
 import { useProductsApi } from '~/composables/useProductsApi'
+import {
+  fetchProductAttributeSchema,
+  getProductAttributeValues,
+  hasRequiredAttributeValues
+} from '~/composables/useProductAttributeSchema'
+import { useAppToast } from '~/utils/toastify'
 import { ref, onMounted, computed } from 'vue'
 import UiTypographyH3 from '~/components/Ui/Typography/H3.vue'
 import UiTypographyP from '~/components/Ui/Typography/P.vue'
@@ -95,10 +101,12 @@ import '@splidejs/vue-splide/css'
 const route = useRoute()
 const router = useRouter()
 const { getProductBySlug, publishProduct } = useProductsApi()
+const toast = useAppToast()
 
 const productSlug = route.params.slug
 const isLoading = ref(false)
 const product = ref(null)
+const attributeSchema = ref(null)
 const isDesktop = ref(false)
 
 const isProductActive = computed(() => product.value?.status === 'active')
@@ -125,6 +133,17 @@ onMounted(() => {
 onMounted(async () => {
   const response = await getProductBySlug(productSlug)
   product.value = response?.data?.product || response?.data || null
+  const subcategoryId = Number(product.value?.subcategory?.id || product.value?.subcategory_id)
+  if (subcategoryId) {
+    try {
+      attributeSchema.value = await fetchProductAttributeSchema(subcategoryId)
+    } catch (schemaError) {
+      console.error('Error loading product attribute requirements:', schemaError)
+      toast.error('Unable to verify required product specifications.')
+    }
+  } else if (product.value) {
+    attributeSchema.value = []
+  }
 })
 
 const stepperSteps = [
@@ -138,11 +157,14 @@ function isStepComplete(idx) {
   if (!product.value) return false;
   switch (idx) {
     case 0:
-      // Details: name, description, price, category, location, subcategory
+      // Location tags are optional.
       return !!(product.value.name && product.value.description && product.value.price && product.value.category?.id && product.value.subcategory?.id);
     case 1:
-      // Specifications: attributes (assume attributes or specifications field or similar)
-      return Array.isArray(product.value.attributes) ? product.value.attributes.length > 0 : false;
+      return attributeSchema.value !== null &&
+        hasRequiredAttributeValues(
+          attributeSchema.value,
+          getProductAttributeValues(product.value.attributes)
+        );
     case 2:
       // Images: images array
       return Array.isArray(product.value.images) ? product.value.images.length > 0 : false;

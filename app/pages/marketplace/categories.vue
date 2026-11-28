@@ -79,12 +79,13 @@ const ensureDataLoaded = async () => {
     }
 
     // Update state based on URL parameters
-    const locationSlug = route.query.location;
-    if (locationSlug) {
-      const location = filtersStore.locations.find(l => l.slug === locationSlug);
-      if (location) {
-        productFilters.selectLocation(location);
-      }
+    const locationSlug = typeof route.query.location === 'string' ? route.query.location : ''
+    const rawLocationId = route.query['location_id[]'] || route.query.location_id
+    const locationId = Array.isArray(rawLocationId) ? rawLocationId[0] : rawLocationId
+    const location = filtersStore.locations.find(l => l.slug === locationSlug) ||
+      filtersStore.locations.find(l => String(l.id) === String(locationId || ''))
+    if (location) {
+      productFilters.selectLocation(location)
     }
   } catch (error) {
     console.error('Error loading data:', error);

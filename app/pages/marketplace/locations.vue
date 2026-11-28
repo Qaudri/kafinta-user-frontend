@@ -76,12 +76,13 @@ const ensureDataLoaded = async () => {
     }
 
     // Update state based on URL parameters
-    const categorySlug = route.query.category;
-    if (categorySlug) {
-      const category = filtersStore.categories.find(c => c.slug === categorySlug);
-      if (category) {
-        productFilters.selectCategory(category);
-      }
+    const categorySlug = typeof route.query.category === 'string' ? route.query.category : ''
+    const rawCategoryId = route.query.category_id
+    const categoryId = Array.isArray(rawCategoryId) ? rawCategoryId[0] : rawCategoryId
+    const category = filtersStore.categories.find(c => c.slug === categorySlug) ||
+      filtersStore.categories.find(c => String(c.id) === String(categoryId || ''))
+    if (category) {
+      productFilters.selectCategory(category)
     }
   } catch (error) {
     console.error('Error loading data:', error);

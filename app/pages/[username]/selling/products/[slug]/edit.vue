@@ -136,6 +136,11 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useFiltersStore } from '~/stores/filters'
 import { useProductsApi } from '~/composables/useProductsApi'
+import {
+  fetchProductAttributeSchema,
+  getProductAttributeValues,
+  hasRequiredAttributeValues
+} from '~/composables/useProductAttributeSchema'
 import { useAppToast } from '~/utils/toastify'
 import UiStepper from '~/components/Ui/Stepper.vue'
 
@@ -168,6 +173,7 @@ const isLoadingProduct = ref(true)
 const isInitialLoad = ref(true)
 const isLoading = ref(false)
 const errors = ref({})
+const attributeSchema = ref(null)
 
 // Form data
 const formData = reactive({
@@ -239,6 +245,19 @@ const loadProduct = async () => {
 
       if (formData.category_id && !subcatInOptions) {
         await filtersStore.fetchSubcategories(formData.category_id);
+      }
+
+      const subcategoryId = Number(product.value.subcategory?.id || product.value.subcategory_id)
+      if (subcategoryId) {
+        try {
+          attributeSchema.value = await fetchProductAttributeSchema(subcategoryId)
+        } catch (schemaError) {
+          attributeSchema.value = null
+          console.error('Error loading product attribute requirements:', schemaError)
+          toast.error('Unable to verify required product specifications.')
+        }
+      } else {
+        attributeSchema.value = []
       }
     } else {
       product.value = null
@@ -406,11 +425,14 @@ function isStepComplete(idx) {
   if (!product.value) return false;
   switch (idx) {
     case 0:
-      // Details: name, description, price, category, location, subcategory
+      // Location tags are optional.
       return !!(product.value.name && product.value.description && product.value.price && product.value.category?.id && product.value.subcategory?.id);
     case 1:
-      // Specifications: attributes (assume attributes or specifications field or similar)
-      return Array.isArray(product.value.attributes) ? product.value.attributes.length > 0 : false;
+      return attributeSchema.value !== null &&
+        hasRequiredAttributeValues(
+          attributeSchema.value,
+          getProductAttributeValues(product.value.attributes)
+        );
     case 2:
       // Images: images array
       return Array.isArray(product.value.images) ? product.value.images.length > 0 : false;

@@ -21,6 +21,14 @@
           <UiButton v-if="!sortMode" variant="outline" class="w-full whitespace-nowrap sm:w-auto" @click="productFilters.changeCategory">
             Change category
           </UiButton>
+          <UiButton
+            v-if="hasAppliedFilters"
+            variant="outline"
+            class="w-full whitespace-nowrap sm:w-auto"
+            @click="clearFilters"
+          >
+            Clear filters
+          </UiButton>
           <UiButton v-if="hasFilterSidebar" variant="outline" class="w-full lg:hidden sm:w-auto" @click="openDialog = true">
             <span class="inline-flex items-center gap-2">
               <UiIcon name="filter" size="sm" />
@@ -63,11 +71,16 @@
                 No products match your search for "{{ search }}". Try different keywords or browse categories.
               </template>
               <template v-else>
-                We couldn't find any products in this category. Try adjusting your filters or browse other categories.
+                <template v-if="isRoomOverview">
+                  There are no products in this room that match your filters. Try clearing filters or browsing another category.
+                </template>
+                <template v-else>
+                  We couldn't find any products in this category. Try adjusting your filters or browse other categories.
+                </template>
               </template>
             </p>
             <div class="mt-6 flex flex-wrap justify-center gap-3">
-              <UiButton variant="outline" @click="clearFilters">
+              <UiButton v-if="hasAppliedFilters" variant="outline" @click="clearFilters">
                 {{ search ? 'Clear search' : 'Clear filters' }}
               </UiButton>
               <UiButton variant="primary" @click="productFilters.changeCategory">
@@ -80,7 +93,49 @@
             <p class="mb-4 text-sm text-content-muted" aria-live="polite">
               Showing {{ products.length }} product{{ products.length !== 1 ? 's' : '' }}
             </p>
-            <ul class="grid w-full gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <div v-if="isRoomOverview" class="space-y-10">
+              <section v-for="section in roomSections" :key="section.category.id">
+                <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <h2 class="text-xl font-semibold text-content">
+                    {{ section.category.name }}
+                    <span class="text-base font-normal text-content-muted">({{ section.category.product_count }})</span>
+                  </h2>
+                  <UiButton
+                    variant="outline"
+                    size="sm"
+                    :to="{
+                      path: '/marketplace/products',
+                      query: {
+                        ...(route.query.location ? { location: route.query.location } : {}),
+                        location_id: roomLocationId,
+                        ...(section.category.slug ? { category: section.category.slug } : {}),
+                        category_id: section.category.id,
+                        per_page: Math.max(section.category.product_count, 30)
+                      }
+                    }"
+                  >
+                    See all {{ section.category.name }} in {{ roomName }}
+                    <UiIcon name="arrow-right" size="sm" />
+                  </UiButton>
+                </header>
+                <ul class="grid w-full gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  <ProductsCard
+                    v-for="product in section.products"
+                    :key="product.id"
+                    :slug="product.slug"
+                    :name="product.name"
+                    :price="product.price"
+                    :discountPrice="product.previous_price"
+                    :image="product.images && product.images.length ? product.images[0].url : ''"
+                    :rating="product.average_rating || product.rating"
+                    :reviewCount="product.review_count || product.reviews_count || 0"
+                    :salesCount="product.sales_count || 0"
+                    :skeleton="false"
+                  />
+                </ul>
+              </section>
+            </div>
+            <ul v-else class="grid w-full gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               <ProductsCard
                 v-for="product in products"
                 :key="product.id"
@@ -97,7 +152,7 @@
             </ul>
           </template>
 
-          <nav v-if="hasProducts && !isLoading && !error" aria-label="Product pages" class="mt-10 flex justify-center">
+          <nav v-if="hasProducts && !isLoading && !error && !isRoomOverview" aria-label="Product pages" class="mt-10 flex justify-center">
             <div class="inline-flex items-center gap-1 rounded-ui border border-ui-border bg-surface p-1">
               <button
                 type="button"
@@ -166,6 +221,7 @@ import { useProductFilters } from "@/composables/useProductFilters";
 import { useFiltersStore } from '~/stores/filters';
 import { useMarketplaceBreadcrumbs } from '@/composables/useMarketplaceBreadcrumbs';
 import { useProductsApi } from '~/composables/useProductsApi';
+import { useCustomFetch } from '~/composables/useCustomFetch';
 
 interface ProductFilterInput {
   query?: string;
@@ -181,6 +237,34 @@ interface ProductsApiResponse {
   data?: unknown;
 }
 
+interface RoomCategory {
+  id: number;
+  name: string;
+  slug?: string;
+  product_count: number;
+}
+
+interface RoomCategoriesResponse {
+  data?: {
+    categories?: RoomCategory[];
+  };
+}
+
+interface RoomCategoryProductsResponse {
+  data?: {
+    products?: any[];
+    filters?: {
+      available_attributes?: any[];
+      price_range?: { min?: number; max?: number };
+    };
+  };
+}
+
+interface RoomProductSection {
+  category: RoomCategory;
+  products: any[];
+}
+
 const route = useRoute();
 const router = useRouter();
 const filtersStore = useFiltersStore();
@@ -189,7 +273,9 @@ const productsApi = useProductsApi();
 const { products, pagination, filters: apiFilters, isLoading, error, fetchProducts: fetchProductsApi } = productsApi;
 const openDialog = ref(false);
 const selectedAttributes = ref({});
+const roomSections = ref<RoomProductSection[]>([]);
 const isBootstrapping = ref(true);
+const roomCategoryCache = new Map<string, RoomCategory[]>();
 
 const search = computed(() => route.query.query ? String(route.query.query) : '');
 const sortMode = computed(() => {
@@ -223,16 +309,55 @@ const selectedLocationOption = computed(() => {
   const location = filtersStore.locations.find(item => String(item.id) === String(locationId || ''))
   return location?.slug || String(locationId || '')
 })
+function getRouteLocationIds() {
+  const rawLocationIds = route.query['location_id[]'] || route.query.location_id
+  const locationIds = Array.isArray(rawLocationIds)
+    ? rawLocationIds
+    : rawLocationIds ? [rawLocationIds] : []
+
+  return locationIds.filter((id): id is string => typeof id === 'string')
+}
+const roomLocationId = computed(() => {
+  const locationIds = getRouteLocationIds()
+
+  if (locationIds.length === 1 && /^\d+$/.test(String(locationIds[0]))) {
+    return String(locationIds[0])
+  }
+
+  if (locationIds.length > 1) return ''
+
+  const locationSlug = typeof route.query.location === 'string' ? route.query.location : ''
+  return String(filtersStore.locations.find(item => item.slug === locationSlug)?.id || '')
+})
+const roomName = computed(() => {
+  const location = filtersStore.locations.find(item => String(item.id) === roomLocationId.value)
+  return location?.name || 'this room'
+})
+const isRoomOverview = computed(() => Boolean(
+  roomLocationId.value &&
+  !route.query.category &&
+  !route.query.category_id &&
+  !route.query.subcategory &&
+  !search.value &&
+  !sortMode.value
+))
 const currentPage = computed(() => Number(route.query.page || 1));
 const hasProducts = computed(() => products.value && products.value.length > 0);
+const hasAppliedFilters = computed(() => Object.keys(route.query).some(key =>
+  key === 'query' ||
+  key === 'min_price' ||
+  key === 'max_price' ||
+  key.startsWith('attributes[')
+));
 const hasFilterSidebar = computed(() => {
   const availableAttributes = apiFilters.value?.available_attributes;
   const subcategoryAttributes = filtersStore.selectedSubcategory?.attributes;
   const hasAttributes = Array.isArray(availableAttributes) && availableAttributes.length > 0;
+  const hasPriceRange = Boolean(apiFilters.value?.price_range);
   const hasSubcategoryAttributes = Array.isArray(subcategoryAttributes)
     ? subcategoryAttributes.some(attribute => attribute.is_filterable === true)
     : false;
-  return !sortMode.value && (hasAttributes || hasSubcategoryAttributes);
+  return !sortMode.value && (hasAttributes || hasPriceRange || hasSubcategoryAttributes);
 });
 
 function parseAttributesFromQuery(query: LocationQuery) {
@@ -319,6 +444,9 @@ async function onCategorySelectChanged(value: string) {
   const query: Record<string, any> = { ...route.query, page: 1 };
   delete query.subcategory;
   delete query.sort;
+  Object.keys(query).forEach((key) => {
+    if (key.startsWith('attributes[')) delete query[key];
+  });
 
   if (value) {
     const category = filtersStore.categories.find(item =>
@@ -398,9 +526,95 @@ function clearFilters() {
     ...(route.query.subcategory ? { subcategory: route.query.subcategory } : {}),
     ...(route.query.location_id ? { location_id: route.query.location_id } : {}),
     ...(route.query['location_id[]'] ? { 'location_id[]': route.query['location_id[]'] } : {}),
-    ...(route.query.location ? { location: route.query.location } : {})
+    ...(route.query.location ? { location: route.query.location } : {}),
+    ...(route.query.per_page ? { per_page: route.query.per_page } : {})
   };
-  return router.push({ query });
+  return router.replace({ path: route.path, query });
+}
+
+async function loadRoomSections(locationId: string) {
+  roomSections.value = []
+  products.value = []
+  apiFilters.value = null
+
+  let categories = roomCategoryCache.get(locationId)
+  if (!categories) {
+    const response = await useCustomFetch<RoomCategoriesResponse>(
+      `/api/locations/${locationId}/categories`
+    )
+    categories = response?.data?.categories
+    if (!Array.isArray(categories)) {
+      throw new Error('The room categories response was invalid.')
+    }
+    roomCategoryCache.set(locationId, categories)
+  }
+
+  const selectedAttributes = parseAttributesFromQuery(route.query)
+  const sectionResults = await Promise.all(categories.map(async (category) => {
+    const params: Record<string, any> = {
+      category_id: category.id,
+      per_page: 6
+    }
+    if (route.query.min_price) params.min_price = route.query.min_price
+    if (route.query.max_price) params.max_price = route.query.max_price
+    Object.assign(params, selectedAttributes)
+
+    const response = await useCustomFetch<RoomCategoryProductsResponse>(
+      `/api/locations/${locationId}/products`,
+      { params }
+    )
+    const sectionProducts = response?.data?.products
+    if (!Array.isArray(sectionProducts)) {
+      throw new Error(`The product response for ${category.name} was invalid.`)
+    }
+
+    return {
+      category,
+      products: sectionProducts,
+      filters: response.data?.filters
+    }
+  }))
+
+  roomSections.value = sectionResults
+    .filter(section => section.products.length > 0)
+    .map(({ category, products: sectionProducts }) => ({
+      category,
+      products: sectionProducts
+    }))
+  products.value = roomSections.value.flatMap(section => section.products)
+
+  const attributesById = new Map<number, any>()
+  const priceRanges = sectionResults
+    .map(section => section.filters?.price_range)
+    .filter((range): range is { min?: number; max?: number } => Boolean(range))
+  for (const section of sectionResults) {
+    for (const attribute of section.filters?.available_attributes || []) {
+      if (attribute.is_filterable !== true) continue
+
+      const existing = attributesById.get(attribute.id)
+      if (!existing) {
+        attributesById.set(attribute.id, { ...attribute })
+        continue
+      }
+
+      const values = new Map([
+        ...(existing.values || []),
+        ...(attribute.values || [])
+      ].map(value => [value.id, value]))
+      existing.values = Array.from(values.values())
+    }
+  }
+
+  apiFilters.value = {
+    available_attributes: Array.from(attributesById.values()),
+    price_range: priceRanges.length
+      ? {
+          min: Math.min(...priceRanges.map(range => range.min ?? 0)),
+          max: Math.max(...priceRanges.map(range => range.max ?? 0))
+        }
+      : null
+  }
+  pagination.value = null
 }
 
 async function retryFetch() {
@@ -412,11 +626,11 @@ const loadProducts = async (ensureData = true) => {
   error.value = '';
 
   try {
+    const requestedPerPage = Number(route.query.per_page)
     const params: Record<string, any> = {
-      per_page: 30,
+      per_page: Number.isInteger(requestedPerPage) && requestedPerPage > 0 ? requestedPerPage : 30,
       page: currentPage.value
     };
-
     if (sortMode.value) {
       const endpointMap: Record<string, string> = {
         top: '/api/products/top',
@@ -449,7 +663,14 @@ const loadProducts = async (ensureData = true) => {
       return;
     }
 
-    if (ensureData && (route.query.category || route.query.location || route.query.subcategory)) {
+    if (ensureData && (
+      route.query.category ||
+      route.query.category_id ||
+      route.query.location ||
+      route.query.location_id ||
+      route.query['location_id[]'] ||
+      route.query.subcategory
+    )) {
       await ensureDataLoaded();
     }
 
@@ -481,20 +702,31 @@ const loadProducts = async (ensureData = true) => {
       if (category) params.category_id = category.id;
     }
 
-    const bracketLocationIds = route.query['location_id[]'];
-    const locationIds = bracketLocationIds || route.query.location_id;
-    if (bracketLocationIds) {
-      params['location_id[]'] = Array.isArray(bracketLocationIds) ? bracketLocationIds : [bracketLocationIds];
-    } else if (Array.isArray(locationIds)) {
-      params['location_id[]'] = locationIds;
-    } else if (locationIds) {
-      params.location_id = locationIds;
+    let locationEndpointId = ''
+    const locationIds = getRouteLocationIds()
+    if (locationIds.length === 1 && /^\d+$/.test(locationIds[0])) {
+      locationEndpointId = locationIds[0]
+    } else if (locationIds.length === 1) {
+      const location = filtersStore.locations.find(item =>
+        item.slug === locationIds[0] || String(item.id) === locationIds[0]
+      )
+      if (location) locationEndpointId = String(location.id)
+      else params.location_id = locationIds[0]
+    } else if (locationIds.length > 1) {
+      params['location_id[]'] = locationIds
     } else if (route.query.location) {
       const locationSlug = String(route.query.location);
       const location = filtersStore.locations.find(l => l.slug === locationSlug);
       if (location) {
-        params.location_id = location.id;
+        locationEndpointId = String(location.id)
+      } else {
+        throw new Error(`Unable to resolve room "${locationSlug}". Please select it again.`)
       }
+    }
+
+    if (locationEndpointId) {
+      delete params.location_id
+      delete params['location_id[]']
     }
 
     if (route.query.min_price) {
@@ -509,7 +741,20 @@ const loadProducts = async (ensureData = true) => {
       params[key] = value;
     });
 
-    const response = await fetchProductsApi(params) as ProductsApiResponse | undefined;
+    if (isRoomOverview.value && locationEndpointId) {
+      await loadRoomSections(locationEndpointId)
+      return
+    }
+
+    roomSections.value = []
+    const endpoint = locationEndpointId
+      ? `/api/locations/${locationEndpointId}/products`
+      : '/api/products'
+    if (isRoomOverview.value) {
+      delete params.per_page
+      delete params.page
+    }
+    const response = await productsApi.fetchProductsFromEndpoint(endpoint, params) as ProductsApiResponse | undefined;
     if (!response || response.status !== 'success') {
       error.value = response?.message || 'Unable to load products at this time.';
     }
@@ -562,31 +807,27 @@ const ensureDataLoaded = async () => {
   const locationSlug = typeof route.query.location === 'string' ? route.query.location : '';
   const subcategorySlug = typeof route.query.subcategory === 'string' ? route.query.subcategory : '';
 
-  try {
-    if ((categorySlug || route.query.category_id || subcategorySlug) && filtersStore.categories.length === 0) {
-      await filtersStore.fetchCategories();
+  if ((categorySlug || route.query.category_id || subcategorySlug) && filtersStore.categories.length === 0) {
+    await filtersStore.fetchCategories();
+  }
+  if ((locationSlug || route.query.location_id || route.query['location_id[]']) && filtersStore.locations.length === 0) {
+    await filtersStore.fetchLocations();
+  }
+
+  if (!subcategorySlug) return
+
+  const category = filtersStore.categories.find(c =>
+    c.slug === categorySlug || String(c.id) === String(route.query.category_id || '')
+  )
+  const categoryId = category?.id || Number(route.query.category_id)
+
+  if (categoryId) {
+    await filtersStore.fetchSubcategories(categoryId);
+
+    const foundSubcategory = filtersStore.subcategories.find(s => s.slug === subcategorySlug);
+    if (foundSubcategory && typeof productFilters.fetchSubcategoryDetails === 'function') {
+      await productFilters.fetchSubcategoryDetails(foundSubcategory.id);
     }
-    if ((locationSlug || route.query.location_id || route.query['location_id[]']) && filtersStore.locations.length === 0) {
-      await filtersStore.fetchLocations();
-    }
-
-    if (!subcategorySlug) return
-
-    const category = filtersStore.categories.find(c =>
-      c.slug === categorySlug || String(c.id) === String(route.query.category_id || '')
-    )
-    const categoryId = category?.id || Number(route.query.category_id)
-
-    if (categoryId) {
-      await filtersStore.fetchSubcategories(categoryId);
-
-      const foundSubcategory = filtersStore.subcategories.find(s => s.slug === subcategorySlug);
-      if (foundSubcategory && typeof productFilters.fetchSubcategoryDetails === 'function') {
-        await productFilters.fetchSubcategoryDetails(foundSubcategory.id);
-      }
-    }
-  } catch (error) {
-    console.error('Error loading required data:', error);
   }
 };
 

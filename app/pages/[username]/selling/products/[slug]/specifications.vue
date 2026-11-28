@@ -44,6 +44,7 @@
             <p v-if="attr.help_text" class="mt-1 text-xs text-content-muted">{{ attr.help_text }}</p>
           </div>
         </div>
+        <p v-if="error" role="alert" class="col-span-full text-sm text-status-danger">{{ error }}</p>
         <div class="grid grid-cols-2 gap-4 pt-6 w-full">
           <UiButtonsTertiary @click="goBack" type="button" class="flex items-center gap-2 px-4 py-2 w-full justify-center">
             <UiIconsArrow class="w-4 h-4 -ml-1" />
@@ -60,6 +61,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useProductsApi } from '~/composables/useProductsApi'
+import { fetchProductAttributeSchema, hasRequiredAttributeValues } from '~/composables/useProductAttributeSchema'
 import { useAppToast } from '~/utils/toastify'
 import { useCustomFetch } from '@/composables/useCustomFetch'
 import UiIconsArrow from '~/components/Ui/Icons/Arrow.vue'
@@ -77,6 +79,8 @@ const product = ref(null)
 const attributes = ref([])
 const attributeValues = ref({})
 const originalAttributeValues = ref({})
+const attributeSchemaLoaded = ref(false)
+const productAttributeValuesLoaded = ref(false)
 const error = ref('')
 const isLoading = ref(false)
 const isInitialLoad = ref(true)
@@ -95,7 +99,9 @@ function isStepComplete(idx) {
     case 0:
       return !!(product.value.name && product.value.description && product.value.price && product.value.category?.id && product.value.subcategory?.id);
     case 1:
-      return Array.isArray(product.value.attributes) ? product.value.attributes.length > 0 : false;
+      return attributeSchemaLoaded.value &&
+        productAttributeValuesLoaded.value &&
+        hasRequiredAttributeValues(attributes.value, originalAttributeValues.value);
     case 2:
       return Array.isArray(product.value.images) ? product.value.images.length > 0 : false;    
     case 3:
@@ -121,13 +127,13 @@ function handleStepClick(idx) {
 }
 
 const fetchProductAttributes = async (productId) => {
-  try {
-    const response = await useCustomFetch(`/api/products/${productId}/attributes`)
-    return response?.data || []
-  } catch (error) {
-    console.error('Failed to fetch product attributes:', error)
-    return []
+  const response = await useCustomFetch(`/api/products/${productId}/attributes`)
+  const data = response?.data
+  const attributes = Array.isArray(data) ? data : data?.attributes
+  if (!Array.isArray(attributes)) {
+    throw new Error('Invalid product attributes response.')
   }
+  return attributes
 }
 
 const fetchAttributes = async () => {
@@ -145,32 +151,30 @@ const fetchAttributes = async () => {
       return
     }
 
-    // Fetch subcategory attributes
-    let subcatAttributes = []
     const subcategoryId = product.value.subcategory?.id || product.value.subcategory_id
 
     if (subcategoryId) {
-      try {
-        const attributeResponse = await useCustomFetch(`/api/attributes/subcategory/${subcategoryId}`)
-        subcatAttributes = attributeResponse?.data?.attributes || attributeResponse?.data || []
-      } catch (fetchError) {
-        console.error('Error fetching subcategory attributes:', fetchError)
-      }
+      attributes.value = await fetchProductAttributeSchema(Number(subcategoryId))
+      attributeSchemaLoaded.value = true
+    } else {
+      attributes.value = []
+      attributeSchemaLoaded.value = true
     }
-    attributes.value = subcatAttributes
 
     // Pre-fill values from product attributes
     attributeValues.value = {}
     originalAttributeValues.value = {}
+    productAttributeValuesLoaded.value = false
     if (product.value && product.value.id) {
       const productAttributes = await fetchProductAttributes(product.value.id)
-      if (Array.isArray(productAttributes) && productAttributes.length > 0) {
+      if (Array.isArray(productAttributes)) {
         for (const attr of productAttributes) {
           const value = attr.value?.custom_value ??
             (attr.value?.id !== undefined && attr.value?.id !== null ? Number(attr.value.id) : '')
           attributeValues.value[attr.id] = value
           originalAttributeValues.value[attr.id] = value
         }
+        productAttributeValuesLoaded.value = true
       }
     }
 
@@ -179,6 +183,7 @@ const fetchAttributes = async () => {
   } catch (e) {
     console.error('Error in fetchAttributes:', e)
     error.value = 'Failed to load product attributes.'
+    toast.error(error.value)
     isLoading.value = false
     isInitialLoad.value = false
   }
@@ -195,11 +200,18 @@ const handleSubmit = async () => {
       isLoading.value = false
       return
     }
+    if (!attributeSchemaLoaded.value || !productAttributeValuesLoaded.value) {
+      error.value = 'Product attribute requirements or saved values could not be loaded. Please try again.'
+      toast.error(error.value)
+      isLoading.value = false
+      return
+    }
     const attributesPayload = []
     const validationErrors = {}
     for (const attr of attributes.value) {
       const value = attributeValues.value[attr.id]
-      const hasValue = value !== undefined && value !== null && value !== ''
+      const normalizedValue = typeof value === 'string' ? value.trim() : value
+      const hasValue = normalizedValue !== undefined && normalizedValue !== null && normalizedValue !== ''
       const isRequired = attr.is_required === true || attr.required === true
 
       if (isRequired && !hasValue) {
@@ -214,16 +226,16 @@ const handleSubmit = async () => {
       if (isOptionsAttribute) {
         attributesPayload.push({
           attribute_id: Number(attr.id),
-          value_id: Number(value)
+          value_id: Number(normalizedValue)
         })
       } else {
-        if (attr.value_type === 'number' && !Number.isFinite(Number(value))) {
+        if (attr.value_type === 'number' && !Number.isFinite(Number(normalizedValue))) {
           validationErrors[attr.id] = `${attr.name} must be a number.`
           continue
         }
         attributesPayload.push({
           attribute_id: Number(attr.id),
-          custom_value: String(value)
+          custom_value: String(normalizedValue)
         })
       }
     }

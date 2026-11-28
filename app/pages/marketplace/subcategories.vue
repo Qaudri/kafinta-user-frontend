@@ -77,9 +77,11 @@ onMounted(async () => {
 // Function to ensure subcategories are loaded for the current category
 const ensureSubcategoriesLoaded = async () => {
   const categorySlug = typeof route.query.category === 'string' ? route.query.category : ''
+  const rawCategoryId = route.query.category_id
+  const categoryIdFromQuery = Array.isArray(rawCategoryId) ? rawCategoryId[0] : rawCategoryId
   const locationSlug = typeof route.query.location === 'string' ? route.query.location : ''
 
-  if (!categorySlug) return
+  if (!categorySlug && !categoryIdFromQuery) return
 
   try {
     if (filtersStore.categories.length === 0) {
@@ -89,15 +91,17 @@ const ensureSubcategoriesLoaded = async () => {
       await filtersStore.fetchLocations();
     }
 
-    const category = filtersStore.categories.find(c => c.slug === categorySlug);
+    const category = filtersStore.categories.find(c => c.slug === categorySlug) ||
+      filtersStore.categories.find(c => String(c.id) === String(categoryIdFromQuery || ''));
     const location = locationSlug
       ? filtersStore.locations.find(l => l.slug === locationSlug)
       : null
+    const categoryId = category?.id || Number(categoryIdFromQuery)
 
-    if (category) {
-      productFilters.selectCategory(category);
+    if (categoryId) {
+      if (category) productFilters.selectCategory(category);
       if (location) productFilters.selectLocation(location);
-      await filtersStore.fetchSubcategories(category.id);
+      await filtersStore.fetchSubcategories(categoryId);
     }
   } catch (error) {
     console.error('Error loading subcategories:', error);
@@ -127,15 +131,19 @@ async function selectSubcategory(subcategory) {
 // Retry function for failed requests
 async function retryFetchSubcategories() {
   const categorySlug = typeof route.query.category === 'string' ? route.query.category : ''
+  const rawCategoryId = route.query.category_id
+  const categoryIdFromQuery = Array.isArray(rawCategoryId) ? rawCategoryId[0] : rawCategoryId
 
-  if (!categorySlug) return
+  if (!categorySlug && !categoryIdFromQuery) return
 
   try {
-    const category = filtersStore.categories.find(c => c.slug === categorySlug);
+    const category = filtersStore.categories.find(c => c.slug === categorySlug) ||
+      filtersStore.categories.find(c => String(c.id) === String(categoryIdFromQuery || ''));
+    const categoryId = category?.id || Number(categoryIdFromQuery)
 
-    if (category) {
-      filtersStore.clearFailedRequest(`subcategories-${category.id}`)
-      await filtersStore.fetchSubcategories(category.id);
+    if (categoryId) {
+      filtersStore.clearFailedRequest(`subcategories-${categoryId}`)
+      await filtersStore.fetchSubcategories(categoryId);
     }
   } catch (error) {
     console.error('Error retrying subcategories:', error);

@@ -77,6 +77,11 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useProductsApi } from '~/composables/useProductsApi'
+import {
+  fetchProductAttributeSchema,
+  getProductAttributeValues,
+  hasRequiredAttributeValues
+} from '~/composables/useProductAttributeSchema'
 import { useAppToast } from '~/utils/toastify'
 import ImageUpload from '~/components/Form/ImageUpload.vue'
 import UiIconsArrow from '~/components/Ui/Icons/Arrow.vue'
@@ -112,6 +117,7 @@ const isUploading = ref(false)
 const isDeletingImage = ref(false)
 const hasUploadedImages = ref(false)
 const originalImages = ref([])
+const attributeSchema = ref(null)
 
 const maxImages = 10
 const initialSlots = 3
@@ -132,11 +138,14 @@ function isStepComplete(idx) {
   if (!product.value) return false;
   switch (idx) {
     case 0:
-      // Details: name, description, price, category, location, subcategory
+      // Location tags are optional.
       return !!(product.value.name && product.value.description && product.value.price && product.value.category?.id && product.value.subcategory?.id);
     case 1:
-      // Specifications: attributes (assume attributes or specifications field or similar)
-      return Array.isArray(product.value.attributes) ? product.value.attributes.length > 0 : false;
+      return attributeSchema.value !== null &&
+        hasRequiredAttributeValues(
+          attributeSchema.value,
+          getProductAttributeValues(product.value.attributes)
+        );
     case 2:
       // Images: images array
       return Array.isArray(product.value.images) ? product.value.images.length > 0 : false;
@@ -184,6 +193,18 @@ onMounted(async () => {
     const response = await getProductBySlug(productSlug.value)
     if (response.status === 'success' && response.data) {
       product.value = response.data
+      const subcategoryId = Number(product.value.subcategory?.id || product.value.subcategory_id)
+      if (subcategoryId) {
+        try {
+          attributeSchema.value = await fetchProductAttributeSchema(subcategoryId)
+        } catch (schemaError) {
+          attributeSchema.value = null
+          console.error('Error loading product attribute requirements:', schemaError)
+          toast.error('Unable to verify required product specifications.')
+        }
+      } else {
+        attributeSchema.value = []
+      }
       originalImages.value = Array.isArray(product.value.images) ? [...product.value.images] : []
       const slots = []
       const existingImages = product.value.images || []
