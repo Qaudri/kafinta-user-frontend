@@ -561,3 +561,20 @@ Use this to audit existing code before merging.
 - [ ] **Filter sidebar** — drive from `is_filterable` flag in `GET /attributes/subcategory/{id}`; add range inputs for `value_type: number`
 - [ ] **Attribute filter requests** — prefer stable ID format `attributes[{id}][]=` over name-based format
 - [ ] **`filters.ts` or equivalent** — remove forced `category_id + location_id → subcategory` pre-fetch; subcategory fetch only needs `category_id`
+
+---
+
+## Frontend: where the room tagging lives now
+
+The seller create and edit forms tag rooms through one multi-select bound to `location_ids`:
+
+- `components/Form/MultiSelect.vue` — chips, keyboard navigation, `aria-multiselectable`
+- `pages/[username]/selling/products/new/index.vue` and `.../[slug]/edit.vue` — bind `formData.location_ids`
+- `pages/[username]/selling/products/index.vue` — sends `location_id` as a list filter
+- `utils/productStatus.ts` — seller status → badge severity (confirmed against the
+  backend `ProductController` status validation)
+
+The marketplace attribute filters (`is_filterable`, number/text ranges) live in
+`components/Filter/Index.vue`. The seller drawer
+(`components/Filter/SellerSidebar.vue`) still uses category/location/status selects and
+does not consume `is_filterable` yet, so the checklist item above remains open.

@@ -108,10 +108,13 @@ standardize their visual API before replacing them.
 ### Selling
 
 - [ ] Seller onboarding.
-- [ ] Product list.
-- [ ] Create product.
-- [ ] Edit product.
-- [ ] Product specifications and publishing.
+- [x] Product list.
+- [x] Create product.
+- [x] Edit product.
+- [x] Product specifications and publishing.
+
+Seller product work landed on 2026-11-28; see "Work log" at the end of this document
+for the verification record and the remaining visual QA.
 
 ### Account and authentication
 
@@ -132,7 +135,7 @@ For every migrated page:
 
 ## 7. Quality and cleanup
 
-- [ ] Run the relevant build after shared-component changes.
+- [x] Run the relevant build after shared-component changes.
 - [ ] Run a manual smoke test for authentication, marketplace, cart, and checkout.
 - [ ] Check for duplicated page-specific primitives.
 - [ ] Check for arbitrary spacing, colors, and undocumented exceptions.
@@ -154,3 +157,53 @@ Only one model should edit these shared surfaces at a time:
 Feature work can be parallelized by page area after the shared primitive
 contract is stable. Each model should claim a page area, avoid editing another
 model's files, and check this document when completing work.
+
+## Work log
+
+### 2026-11-28 — Seller product surface
+
+Scope: `app/pages/[username]/selling/products/**`, `components/Filter/SellerSidebar.vue`,
+and the shared primitives those pages depend on (`Ui/Button`, `Ui/Stepper`,
+`Ui/DropdownMenu`, `Form/Input`, `Form/Select`, `Form/MultiSelect`, `Form/ImageUpload`).
+
+- Repaired the branch. Duplicate and missing imports meant `nuxt build` failed on the
+  product list, create, and filter sidebar files before any styling work started.
+- Retired `components/Ui/Buttons/{Primary,Secondary,Tertiary}.vue`. All 16 consumers now
+  use `UiButton` directly. `@clicked` became `@click`: the old wrappers emitted `click`,
+  so every `@clicked` handler was dead, including the cancel buttons in the product
+  delete/pause modals.
+- Added `align` to `UiButton` (`center`/`start`/`between`) so full-width menu items can
+  be left-aligned without fighting the base `justify-center`.
+- Added `Form/MultiSelect.vue` (chips, keyboard navigation, `aria-multiselectable`).
+  Seller create/edit now tag rooms with one multi-select bound to `location_ids`,
+  replacing the checkbox grid.
+- Added `utils/productStatus.ts` for status → badge severity, with unit tests.
+- `UiIcon` registry gained `pause`, `play`, `layers`, `tag`, `arrow-up-down`, and `info`.
+  `UiDropdownMenu` now accepts `icon` as a registry name, so dropdown items no longer
+  need component references.
+- Replaced the hardcoded red/yellow/accent styling in the seller pages and shared
+  primitives with status/surface tokens. The `text-primary-*`/`bg-primary-*` classes in
+  the publish page referenced shades that do not exist in `tailwind.config.js` and were
+  rendering unstyled.
+- Fixed three silent logic bugs found along the way: `updateStatus` and `publishProduct`
+  resolve to booleans (the pages checked `.status === 'success'`), and the seller filter
+  drawer listened for `closeDialog` while `ModalsDrawer` emits `closeDrawer`.
+
+Verification:
+- `npm run check:ui` — passes.
+- `npm run test` — 6 tests pass.
+- `npm run build` — passes.
+- `npm run verify` runs the three commands above in order.
+
+Known follow-ups:
+- Status → severity mapping is confirmed against the backend
+  (`ProductController` validates `draft, active, paused, denied, out_of_stock`).
+- Visual QA in light and dark themes at mobile, tablet, and desktop widths, plus the
+  "For every migrated page" items above. Server-side rendering of all six routes returns
+  200, but the client-only states (loaded cards, form values, carousel) need a browser.
+- Three legacy icon imports remain outside this scope: `Carousels/TopProducts.vue`,
+  `Cart/Item.vue`, and `Navigation/DashboardNavBar/NavLink.vue`.
+- `Filter/SellerSidebar.vue` does not yet consume the `is_filterable` attributes from
+  `/attributes/subcategory/{id}` the way the marketplace sidebar does.
+- Backend also accepts `stock_status=low_stock` and a `sort_by` parameter on
+  `my-products`; the seller drawer exposes neither yet.

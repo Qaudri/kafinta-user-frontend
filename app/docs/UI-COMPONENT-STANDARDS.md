@@ -230,6 +230,50 @@ Build mobile-first. Components must remain usable with:
 Pages should use the shared container rather than independently choosing
 different maximum widths.
 
+## Shared component API quick reference
+
+Keep this list current when a primitive's API changes. It records the contract the
+seller product pages rely on.
+
+### `UiButton`
+
+- variants: `primary`, `secondary`, `outline`, `ghost`, `plain`, `tertiary`, `danger`, `solid-dark`, `hero`
+- sizes: `sm`, `md`, `lg`
+- `align`: `center` (default), `start`, `between` — use `start` for full-width menu items
+- `to` renders a `NuxtLink`, otherwise a native button with `type`
+- `loading` disables the control, shows the loader icon, and renders `loading-text`
+- The `Ui/Buttons/{Primary,Secondary,Tertiary}` wrappers are retired. They emitted
+  `click`, so the `@clicked` handlers used at their call sites never fired. Use
+  `UiButton` with `@click`.
+
+### `UiBadge`
+
+- `severity`: `primary`, `secondary`, `success`, `info`, `warning`, `danger`, `contrast`
+- `size`: `small`, `normal`, `large`; content comes from `value` or the default slot
+- there is no `variant` prop; product status chips map through `utils/productStatus.ts`
+
+### `UiSkeleton`
+
+- `width` and `height` accept CSS lengths; `shape="circle"` is used for avatars
+- the component already applies `bg-surface-muted` and `rounded-ui`; do not add radius
+  or colour classes on top of it
+
+### `Form/Input` and `Form/Select`
+
+- optional `icon` renders a leading `UiIcon` and keeps the floating label aligned
+- `error` accepts `boolean | string`; pass a string to show the message inline
+
+### `Form/MultiSelect`
+
+- `v-model` is an array of option values; `options` are `{ label, value }`
+- keyboard: Enter/Space toggles, arrows move, Escape closes, Backspace removes the last chip
+- exposes `focus()` and emits only `update:modelValue`
+
+### `UiDropdownMenu`
+
+- `items`: `{ label, icon, action, disabled, danger, separator }[]`
+- `icon` accepts a `UiIcon` registry name (preferred) or a component
+
 ## Model handoff checklist
 
 Before a model edits a feature page:
