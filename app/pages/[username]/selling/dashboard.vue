@@ -36,7 +36,12 @@ const completedOrders = computed(() =>
   orders.value.filter(o => ['completed', 'delivered'].includes(String(o.status).toLowerCase()))
 )
 const totalEarnings = computed(() => {
-  const sum = completedOrders.value.reduce((acc, o) => acc + (Number(o.total) || 0), 0)
+  // Seller orders expose the seller's share as seller_subtotal; total only
+  // exists on buyer order payloads.
+  const sum = completedOrders.value.reduce(
+    (acc, o) => acc + (Number(o.seller_subtotal ?? o.total) || 0),
+    0
+  )
   return new Intl.NumberFormat('en-NG').format(sum)
 })
 

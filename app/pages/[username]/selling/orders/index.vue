@@ -155,8 +155,8 @@ onMounted(loadOrders)
             <dd class="mt-0.5 font-medium text-content">{{ order.items?.length || 0 }}</dd>
           </div>
           <div>
-            <dt class="text-xs text-content-muted">Total</dt>
-            <dd class="mt-0.5 font-semibold text-content">₦{{ formatPrice(order.total) }}</dd>
+            <dt class="text-xs text-content-muted">Your total</dt>
+            <dd class="mt-0.5 font-semibold text-content">₦{{ formatPrice(order.seller_subtotal ?? order.total ?? 0) }}</dd>
           </div>
         </dl>
 
