@@ -3,6 +3,7 @@ import { computed } from 'vue'
 export interface GuestCartItem {
   id: string // Unique identifier for guest cart item
   product_id: number
+  variant_id?: number
   product: {
     id: number
     name: string
@@ -51,17 +52,20 @@ export function useGuestCart() {
   /**
    * Add item to guest cart
    */
-  function addItem(product: any, quantity: number = 1) {
-    const existingItem = items.value.find(i => i.product_id === product.id)
+  function addItem(product: any, quantity: number = 1, variantId?: number) {
+    const existingItem = items.value.find(
+      i => i.product_id === product.id && (i.variant_id ?? null) === (variantId ?? null)
+    )
 
     if (existingItem) {
       existingItem.quantity += quantity
       existingItem.subtotal = existingItem.quantity * existingItem.product.price
     } else {
-      const id = `guest_${product.id}_${Date.now()}`
+      const id = `guest_${product.id}_${variantId ?? 'base'}_${Date.now()}`
       items.value.push({
         id,
         product_id: product.id,
+        ...(variantId ? { variant_id: variantId } : {}),
         product: {
           id: product.id,
           name: product.name,

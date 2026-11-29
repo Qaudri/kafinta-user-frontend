@@ -62,7 +62,7 @@ export const useCartApi = () => {
           toast.error(errorMessage)
           throw new Error(errorMessage)
         }
-        guestCart.addItem(product, quantity)
+        guestCart.addItem(product, quantity, variantId)
         cartStore.setGuestMode(true)
         cartStore.setItems(guestCart.items.value)
         toast.success('Product added to cart')
@@ -254,9 +254,9 @@ export const useCartApi = () => {
       cartStore.setLoading(true)
       cartStore.setError(null)
 
-      // Transfer each item to the authenticated cart
+      // Transfer each item to the authenticated cart, keeping variant identity
       for (const item of guestItems) {
-        await addToCart(item.product_id, item.quantity)
+        await addToCart(item.product_id, item.quantity, item.variant_id || undefined)
       }
 
       return { status: 'success', message: 'Cart items transferred successfully' }
