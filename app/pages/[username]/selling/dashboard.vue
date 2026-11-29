@@ -21,7 +21,7 @@ useHead({
 
 const router = useRouter()
 const authStore = useAuthStore()
-const { products, isLoading: isLoadingProducts, fetchMyProducts } = useProductsApi()
+const { products, pagination, isLoading: isLoadingProducts, fetchMyProducts } = useProductsApi()
 const { getSellerOrders } = useOrdersApi()
 
 const orders = ref<Order[]>([])
@@ -43,7 +43,7 @@ const totalEarnings = computed(() => {
 const stats = computed(() => [
   {
     label: 'Your Products',
-    value: products.value.length,
+    value: pagination.value?.total ?? products.value.length,
     icon: 'package' as const
   },
   {
