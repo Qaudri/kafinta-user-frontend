@@ -103,6 +103,13 @@ Expected shape:
 **Careful:** this is the only item with a data migration. Keep it in its own
 commit and test the rollback.
 
+**Deployment note:** if the change ships without a file-move migration, any
+environment whose data is not rebuilt from seeders must move
+`storage/app/public/seller-documents/*` to `storage/app/seller-documents/`
+before deploying. Otherwise existing documents 404 on download while remaining
+publicly reachable at their old URLs. The database paths do not need rewriting:
+`downloadDocument` strips the legacy `/storage/` prefix.
+
 ## 4. A-05 — debug and token routes are publicly routable (high)
 
 **Where:** `routes/api.php:59-98` (`GET /auth/test-socialite`,
@@ -133,23 +140,16 @@ handler issue.
 
 **Acceptance:** submitting KYC writes no identity data to `storage/logs`.
 
-## 6. REV-04 — deleting a review cannot succeed (medium)
+## 6. REV-04 — already correct on master (withdrawn)
 
-**Where:** `app/Http/Controllers/ReviewController.php:87-96`
+This item rested on a documentation error: `app/Policies/ReviewPolicy.php` does
+exist and is registered in `app/Providers/AuthServiceProvider.php:30`, so
+deleting a review already worked for its author and for admins.
 
-`destroy()` calls `$this->authorize('delete', $review)`, but the project has no
-`app/Policies` directory and no `ReviewPolicy`, so the ability is undefined and
-the request is denied for everyone.
-
-**Change:** either add `app/Policies/ReviewPolicy.php` (Laravel discovers
-`{Model}Policy` automatically) with owner-or-admin rules, or use the same
-ownership check as `update()` at `:67-68` and allow admins. Whichever you pick,
-make `update` and `destroy` consistent.
-
-Also remove the unused `Gate` import at `:10` if the policy route makes it dead.
-
-**Acceptance:** a review's author can delete it; another user receives 403; an
-admin can delete any review.
+What remains is a small consistency issue, not a security fix: `update()` used
+a manual owner check that also blocked admins. Routing both `update` and
+`destroy` through the policy, and adding an `update` ability, is a reasonable
+improvement but optional.
 
 ## Out of scope
 
@@ -163,7 +163,7 @@ with priorities.
 
 ```bash
 php artisan route:list > /tmp/routes-after.txt
-git log --oneline main..HEAD      # six commits, one per finding
+git log --oneline main..HEAD      # five P0 fixes, plus the optional review consistency change
 ```
 
 Open a PR against the backend's default branch describing each finding and the

@@ -102,7 +102,6 @@ Ordered by how much product work is blocked on it.
 | KYC identity documents stored on the **public disk**, fetchable by URL | `ONB-03` |
 | Debug routes public: `/verification-tokens*` (list and delete tokens), `/auth/test-socialite`, `/auth/test-google-config` | `A-05` |
 | KYC request payload (including `id_number`) written to application logs | `ONB-05` |
-| Review deletion calls `authorize('delete')` with **no policy in the project** | `REV-04` |
 | Phone verification accepts a hardcoded code | `ONB-01` |
 | Signup logs the user in before verification with remember-me | `A-09` |
 
@@ -127,13 +126,19 @@ Ordered by how much product work is blocked on it.
 
 **P0 — security, before anything ships**
 
+Status: items 1–5 are addressed on the backend branch `security/p0-hardening`
+(2026-11-29). Item 6 is withdrawn — see the correction note in
+`FEATURE-AUDIT.md`.
+
 1. `CAT-01` remove write verbs from public `apiResources`; add `role:admin` routes.
 2. `CAT-02` gate `attachToSubcategory` behind an admin role.
 3. `ONB-03` move KYC to private storage and serve it through the authorised
    download route only.
 4. `A-05` remove or gate the debug/token routes.
 5. `ONB-05` stop logging KYC payloads.
-6. `REV-04` add a `ReviewPolicy` or use the ownership check.
+6. ~~`REV-04` add a `ReviewPolicy` or use the ownership check.~~ Withdrawn: a
+   `ReviewPolicy` is registered in `AuthServiceProvider`, so review deletion
+   already worked. The branch only aligned `update` with it.
 
 **P1 — money, stock, and account integrity**
 

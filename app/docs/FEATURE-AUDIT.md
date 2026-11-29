@@ -25,6 +25,9 @@ been read end to end and the findings have evidence.
 
 - `BE <path>:<line>` — backend file, relative to `backend/kafinta/`
 - `FE <path>:<line>` — frontend file, relative to `Frontend/kafinta/`
+- Backend line numbers describe `master` at commit `4fd76ae`, the state that was
+  audited. Later branches move them; check the audited revision with
+  `git show master:<path>` before treating a line as current.
 
 **Finding classes**
 
@@ -847,7 +850,7 @@ cancellation, per-item transitions), so the client cannot force an illegal move.
 | REV-01 | `WRONG` | high | **Reviews can never render on the product page.** The components read `product.review_count`, `product.reviews`, and `product.rating`, but the detail payload nests them as `review_summary.review_count`, `review_summary.overall_rating`, and (never-loaded) `latest_reviews`. Every product therefore shows "No reviews yet", a zero count, and zero stars, even when reviews exist. | FE `app/components/Products/Page/Review/Index.vue:69-76`; FE `app/components/Products/Page/Details.vue:32-34`; BE `app/Http/Resources/ProductResource.php:81-114` |
 | REV-02 | `WRONG` | high | **The rating breakdown is fabricated.** The distribution chart is a hardcoded array (60%, 15%, 5%, 5%, 15%) that is identical for every product and unrelated to stored reviews. | FE `app/components/Products/Page/Review/Index.vue:78-85` |
 | REV-03 | `MISSING` | high | **There is no way to write, edit, reply to, flag, or vote on a review.** All seven review endpoints are unreachable from the UI: no form exists, so `store`, `update`, `reply`, `flag`, and `helpful` have no caller. The purchase-gating the backend implements is therefore also untested in practice. | BE `routes/api.php:376-383`; no FE caller |
-| REV-04 | `BACKEND-DEFECT` | medium | **Deleting a review cannot succeed.** `destroy` calls `$this->authorize('delete', $review)`, but the project has no policies directory and no `ReviewPolicy`, so the ability is undefined and the request is denied. `update` uses a manual ownership check, so the two paths are inconsistent. | BE `app/Http/Controllers/ReviewController.php:87-96`; `BE app/Policies/` does not exist |
+| REV-04 | `DRIFT` | low | **Review authorization was inconsistent, not broken.** `destroy` goes through `ReviewPolicy`, which is registered in `AuthServiceProvider` and allows the author or an admin, so deletion worked. `update` instead used a manual ownership check that also blocked admins, so the two paths disagreed about who may modify a review. | BE `app/Http/Controllers/ReviewController.php:63-68` vs `:87-92`; BE `app/Policies/ReviewPolicy.php:13-15`; BE `app/Providers/AuthServiceProvider.php:29-30` |
 | REV-05 | `BACKEND-DEFECT` | low | `verified_purchase` is hardcoded `true` for every review instead of being derived. | BE `app/Http/Resources/ReviewResource.php:39` |
 | REV-06 | `DRIFT` | low | `latest_reviews` is a designed part of the detail contract but the detail endpoint never loads the `reviews` relation, so the block is always absent. | BE `app/Http/Resources/ProductResource.php:94-114`; BE `app/Http/Controllers/ProductController.php:185-196` |
 | REV-07 | `RISK` | low | Review `images` are passed through raw rather than through an image resource, so the shape depends on how the column is stored. | BE `app/Http/Resources/ReviewResource.php:30` |
@@ -1030,3 +1033,24 @@ missing (`ORD-01`).
   history (`ORD-04`)?
 - Should `response-preview` move behind a dev-only guard or be removed
   (`PGS-01`)?
+
+---
+
+## Corrections
+
+### 2026-11-29 — `REV-04` withdrawn as a defect
+
+The original entry claimed the project had no policies directory and that
+deleting a review could not succeed. That was wrong. `app/Policies/ReviewPolicy.php`
+exists on master, and `app/Providers/AuthServiceProvider.php:30` registers it
+with `Gate::policy(Review::class, ReviewPolicy::class)`, so owner and admin
+deletion worked as intended.
+
+Cause: an early directory check missed `app/Policies/` — the same glob failure
+that hid `app/Listeners/` until a code search confirmed it. The entry is now
+classified as a low-severity inconsistency: `destroy` used the policy while
+`update` used a manual owner check that also blocked admins.
+
+Impact: the backend `security/p0-hardening` branch still makes those two paths
+consistent, but this was never a P0 security item. `BACKEND-CONTRACT-GAPS.md`
+marks it withdrawn.
