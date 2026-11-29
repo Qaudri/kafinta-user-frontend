@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
 import { useOrdersApi, type Order } from '~/composables/useOrdersApi'
+import { useCartApi } from '~/composables/useCartApi'
 
 definePageMeta({
   middleware: ['auth'],
@@ -20,6 +21,7 @@ useHead({
 const authStore = useAuthStore()
 const cartStore = useCartStore()
 const { getOrders } = useOrdersApi()
+const { fetchCart } = useCartApi()
 
 const orders = ref<Order[]>([])
 const username = computed(() => authStore.user?.username || 'user')
@@ -61,6 +63,10 @@ const stats = computed(() => [
 ])
 
 onMounted(async () => {
+  fetchCart().catch(() => {
+    // The cart count degrades to 0 when the request fails; the page itself
+    // still renders so order data stays visible.
+  })
   try {
     orders.value = await getOrders()
   } catch {
