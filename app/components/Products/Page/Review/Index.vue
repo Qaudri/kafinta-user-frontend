@@ -84,15 +84,17 @@ const averageRating = computed(() =>
 
 const averageRatingLabel = computed(() => averageRating.value.toFixed(1));
 
-const reviewCount = computed(() =>
-  Number(summary.value.review_count ?? props.reviews.length ?? 0)
-);
-
 const reviewItems = computed(() => {
   if (Array.isArray(props.reviews) && props.reviews.length) return props.reviews;
   if (Array.isArray(props.product?.latest_reviews)) return props.product.latest_reviews;
   return [];
 });
+
+// Prefer the aggregate, but let a freshly submitted review show immediately
+// even when the product payload has not been refetched.
+const reviewCount = computed(() =>
+  Math.max(Number(summary.value.review_count || 0), reviewItems.value.length)
+);
 
 // Distribution is derived from the loaded reviews rather than assumed.
 const distribution = computed(() => {

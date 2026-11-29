@@ -46,6 +46,11 @@
 
       <section v-if="isLoading || product" ref="reviewsRef" id="reviews" class="scroll-mt-24 py-4">
         <ProductsPageReview :product="product" :reviews="reviews" :isLoading="isLoading" />
+        <ProductsPageReviewForm
+          v-if="product?.id && authStore.isAuthenticated && !isLoading"
+          :product-id="product.id"
+          @submitted="onReviewSubmitted"
+        />
       </section>
 
       <div v-if="error" class="py-10">
@@ -73,6 +78,7 @@
 import { ref, onMounted, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useProductsApi } from '~/composables/useProductsApi';
+import { useAuthStore } from '~/stores/auth';
 
 const tabs = [
   { key: 'description', label: 'Description' },
@@ -90,6 +96,23 @@ const error = ref('');
 const route = useRoute();
 const router = useRouter();
 const { getProductBySlug } = useProductsApi();
+const authStore = useAuthStore();
+
+async function loadReviews(productId) {
+  try {
+    const reviewRes = await useCustomFetch(`/api/products/${productId}/reviews`, { method: 'GET' });
+    const payload = reviewRes?.reviews ? reviewRes : (reviewRes?.data ?? {});
+    reviews.value = Array.isArray(payload.reviews) ? payload.reviews : [];
+  } catch (e) {
+    reviews.value = [];
+  }
+}
+
+async function onReviewSubmitted() {
+  if (product.value?.id) {
+    await loadReviews(product.value.id);
+  }
+}
 
 function handleTabClick(key) {
   activeTab.value = key;
@@ -125,13 +148,7 @@ async function fetchProductAndAttributes(slug) {
 
       // Reviews come from their own endpoint; the detail payload only carries a
       // summary, not the review list.
-      try {
-        const reviewRes = await useCustomFetch(`/api/products/${product.value.id}/reviews`, { method: 'GET' });
-        const payload = reviewRes?.reviews ? reviewRes : (reviewRes?.data ?? {});
-        reviews.value = Array.isArray(payload.reviews) ? payload.reviews : [];
-      } catch (e) {
-        reviews.value = [];
-      }
+      await loadReviews(product.value.id);
     } else {
       error.value = res?.message || 'Product not found.';
     }
