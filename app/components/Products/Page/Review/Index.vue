@@ -12,35 +12,35 @@
       <div class="mt-3 rounded-ui border border-ui-border bg-surface p-5">
         <div class="flex flex-col md:flex-row gap-5 lg:gap-10 justify-between items-start md:items-center">
           <div>
-            <p class="text-2xl font-semibold text-content">{{ product?.rating || 0 }} out of 5</p>
-            <ProductsReviewStars :review="Number(product?.rating || 0)" />
+            <p class="text-2xl font-semibold text-content">{{ averageRatingLabel }} out of 5</p>
+            <ProductsReviewStars :review="averageRating" />
             <p class="mt-2 text-sm text-content-muted">
-              {{ reviewCount }} rating{{ reviewCount !== 1 ? 's' : '' }} and review{{ reviewCount !== 1 ? 's' : '' }}
+              {{ reviewCount }} review{{ reviewCount !== 1 ? 's' : '' }}
             </p>
 
             <div v-if="reviewCount > 0" class="grid gap-1 mt-5">
-              <div class="flex gap-2 items-center" v-for="rating in reversedItems" :key="rating.rating">
-                <span class="text-sm text-content">{{ rating.rating }}</span>
+              <div class="flex gap-2 items-center" v-for="band in distribution" :key="band.rating">
+                <span class="text-sm text-content">{{ band.rating }}</span>
                 <UiIcon name="star" size="xs" class="text-brand [&>svg]:fill-current" />
                 <div class="h-2 w-36 rounded-full bg-surface-muted">
-                  <div :style="{ width: `${rating.percentage}%` }" class="h-2 rounded-full bg-brand"></div>
+                  <div :style="{ width: `${band.percentage}%` }" class="h-2 rounded-full bg-brand"></div>
                 </div>
-                <span class="text-xs text-content-muted">{{ rating.percentage }}%</span>
+                <span class="text-xs text-content-muted">{{ band.percentage }}%</span>
               </div>
             </div>
           </div>
-          <ProductsPageReviewBreakdown v-if="reviewCount > 0" />
+          <ProductsPageReviewBreakdown v-if="reviewCount > 0" :breakdown="aspectBreakdown" />
         </div>
 
         <hr v-if="reviewCount > 0" class="my-5 border-ui-border">
 
         <div v-if="reviewCount > 0 && reviewItems.length > 0" class="grid divide-y divide-ui-border">
-          <div v-for="review in reviewItems" :key="review.id || review.reviewer || review.date" class="py-4 first:pt-0 last:pb-0">
+          <div v-for="review in reviewItems" :key="review.id" class="py-4 first:pt-0 last:pb-0">
             <ProductsReviewItem
-              :review="review.rating || review.value || product?.rating || 0"
-              :text="review.comment || review.text || 'No comment provided.'"
-              :reviewer="review.reviewer?.name || review.user?.name || review.reviewer || 'Verified buyer'"
-              :date="review.created_at ? new Date(review.created_at).toLocaleDateString() : (review.date || new Date().toLocaleDateString())"
+              :review="Number(review.overall_rating || 0)"
+              :text="review.comment || 'No comment provided.'"
+              :reviewer="review.user?.username || review.reviewer?.name || 'Verified buyer'"
+              :date="review.created_at ? new Date(review.created_at).toLocaleDateString() : new Date().toLocaleDateString()"
             />
           </div>
         </div>
@@ -61,26 +61,77 @@ import UiSkeleton from '~/components/Ui/Skeleton/Index.vue';
 import ProductsReviewStars from '~/components/Products/Review/Stars.vue';
 import ProductsPageReviewBreakdown from '~/components/Products/Page/Review/Breakdown.vue';
 import ProductsReviewItem from '~/components/Products/Review/Item.vue';
+
 const props = defineProps({
-  product: Object,
+  product: {
+    type: Object,
+    default: null
+  },
+  reviews: {
+    type: Array,
+    default: () => []
+  },
   isLoading: Boolean
 });
 
-const reviewCount = computed(() => Number(props.product?.review_count || props.product?.reviews_count || 0))
+// The product payload carries an aggregate under review_summary; the review
+// list itself is fetched separately and passed in as `reviews`.
+const summary = computed(() => props.product?.review_summary || {});
+
+const averageRating = computed(() =>
+  Number(summary.value.overall_rating ?? props.product?.rating ?? 0)
+);
+
+const averageRatingLabel = computed(() => averageRating.value.toFixed(1));
+
+const reviewCount = computed(() =>
+  Number(summary.value.review_count ?? props.reviews.length ?? 0)
+);
 
 const reviewItems = computed(() => {
-  if (Array.isArray(props.product?.reviews)) {
-    return props.product.reviews
-  }
-  return []
-})
+  if (Array.isArray(props.reviews) && props.reviews.length) return props.reviews;
+  if (Array.isArray(props.product?.latest_reviews)) return props.product.latest_reviews;
+  return [];
+});
 
-const ratings = [
-  { rating: 1, percentage: 60 },
-  { rating: 2, percentage: 15 },
-  { rating: 3, percentage: 5 },
-  { rating: 4, percentage: 5 },
-  { rating: 5, percentage: 15 },
-];
-const reversedItems = ratings.slice().reverse();
+// Distribution is derived from the loaded reviews rather than assumed.
+const distribution = computed(() => {
+  const bands = [5, 4, 3, 2, 1].map(rating => ({ rating, count: 0 }));
+  for (const review of reviewItems.value) {
+    const rounded = Math.round(Number(review.overall_rating || review.rating || 0));
+    const band = bands.find(item => item.rating === rounded);
+    if (band) band.count += 1;
+  }
+  const total = reviewItems.value.length || 1;
+  return bands.map(band => ({
+    rating: band.rating,
+    percentage: Math.round((band.count / total) * 100)
+  }));
+});
+
+// Aspect averages for the breakdown circles.
+const aspectBreakdown = computed(() => {
+  const aspects = [
+    { id: 1, key: 'value_for_money', title: 'Value for Money' },
+    { id: 2, key: 'true_to_description', title: 'True to Description' },
+    { id: 3, key: 'product_quality', title: 'Product Quality' },
+    { id: 4, key: 'shipping', title: 'Shipping' }
+  ];
+  if (!reviewItems.value.length) return [];
+  return aspects
+    .map(aspect => {
+      const values = reviewItems.value
+        .map(review => Number(review[aspect.key] || 0))
+        .filter(value => value > 0);
+      const average = values.length
+        ? values.reduce((total, value) => total + value, 0) / values.length
+        : 0;
+      return {
+        id: aspect.id,
+        title: aspect.title,
+        value: Math.round(average * 10) / 10
+      };
+    })
+    .filter(aspect => aspect.value > 0);
+});
 </script>

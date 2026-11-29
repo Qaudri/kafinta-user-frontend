@@ -29,9 +29,9 @@
       </p>
 
       <div class="my-4 flex flex-wrap items-center gap-3">
-        <ProductsReviewStars :review="Number(product?.rating || product?.average_rating || 0)" />
+        <ProductsReviewStars :review="Number(product?.review_summary?.overall_rating || product?.rating || product?.average_rating || 0)" />
         <p class="text-sm text-content-muted">
-          {{ Number(product?.review_count || product?.reviews_count || 0) }} review{{ Number(product?.review_count || product?.reviews_count || 0) !== 1 ? 's' : '' }}
+          {{ Number(product?.review_summary?.review_count || product?.review_count || product?.reviews_count || 0) }} review{{ Number(product?.review_summary?.review_count || product?.review_count || product?.reviews_count || 0) !== 1 ? 's' : '' }}
         </p>
       </div>
 

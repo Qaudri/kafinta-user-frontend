@@ -45,7 +45,7 @@
       </div>
 
       <section v-if="isLoading || product" ref="reviewsRef" id="reviews" class="scroll-mt-24 py-4">
-        <ProductsPageReview :product="product" :isLoading="isLoading" />
+        <ProductsPageReview :product="product" :reviews="reviews" :isLoading="isLoading" />
       </section>
 
       <div v-if="error" class="py-10">
@@ -83,6 +83,7 @@ const reviewsRef = ref(null);
 
 const product = ref(null);
 const attributes = ref([]);
+const reviews = ref([]);
 const isLoading = ref(true);
 const error = ref('');
 
@@ -107,6 +108,7 @@ async function fetchProductAndAttributes(slug) {
   error.value = '';
   product.value = null;
   attributes.value = [];
+  reviews.value = [];
   try {
     const res = await getProductBySlug(slug);
     if (res && res.status === 'success' && res.data) {
@@ -119,6 +121,16 @@ async function fetchProductAndAttributes(slug) {
         }
       } catch (e) {
         attributes.value = [];
+      }
+
+      // Reviews come from their own endpoint; the detail payload only carries a
+      // summary, not the review list.
+      try {
+        const reviewRes = await useCustomFetch(`/api/products/${product.value.id}/reviews`, { method: 'GET' });
+        const payload = reviewRes?.reviews ? reviewRes : (reviewRes?.data ?? {});
+        reviews.value = Array.isArray(payload.reviews) ? payload.reviews : [];
+      } catch (e) {
+        reviews.value = [];
       }
     } else {
       error.value = res?.message || 'Product not found.';
