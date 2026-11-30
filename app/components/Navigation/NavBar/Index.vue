@@ -36,10 +36,7 @@
             </button>
 
             <!-- Notification icon -->
-            <button type="button" aria-label="Notifications" title="Notifications" class="relative inline-flex h-11 w-11 items-center justify-center rounded-ui border border-ui-border bg-surface text-content transition-colors duration-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-              <UiIconsNotifications class="h-5 w-5" />
-              <span v-if="hasNotifications" class="h-2 w-2 bg-brand rounded-full top-1 right-1 absolute"></span>
-            </button>
+            <NotificationsMenu />
           </li>
 
           <li class="flex items-center gap-2">
@@ -229,7 +226,8 @@ const userOptions = ref(null)
 const menuRevealed = ref(false)
 const user_options = ref(false)
 const search_input = ref('')
-const hasNotifications = ref(true) // Set to true to show the notification indicator by default
+const { unreadCount } = useNotifications()
+const hasNotifications = computed(() => unreadCount.value > 0)
 const openCart = ref(false)
 const isLoadingCart = ref(false)
 
