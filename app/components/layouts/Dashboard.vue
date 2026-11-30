@@ -58,13 +58,7 @@ const actualMode = computed<'seller' | 'buyer'>(() => {
           </div>
 
           <div class="flex items-center gap-2">
-            <button
-              type="button"
-              class="relative inline-flex h-10 w-10 items-center justify-center rounded-ui text-content-muted hover:bg-surface-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              aria-label="Notifications"
-            >
-              <UiIcon name="bell" size="sm" />
-            </button>
+            <NotificationsMenu />
 
             <UiThemeToggle />
 
