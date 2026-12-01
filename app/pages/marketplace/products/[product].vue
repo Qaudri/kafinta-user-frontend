@@ -109,8 +109,15 @@ async function loadReviews(productId) {
 }
 
 async function onReviewSubmitted() {
-  if (product.value?.id) {
-    await loadReviews(product.value.id);
+  if (!product.value?.id) return;
+  await loadReviews(product.value.id);
+  try {
+    const res = await getProductBySlug(route.params.product);
+    if (res && res.status === 'success' && res.data) {
+      product.value = res.data;
+    }
+  } catch {
+    // Keep existing product payload if summary refresh fails
   }
 }
 
