@@ -118,7 +118,7 @@
   </nav>
 
   <!-- Cart Drawer for Guests -->
-  <ModalsDrawer v-if="!isAuthenticated && showCart" :openDialog="openCart" @closeDialog="toggleCart()" :footerButtons="true" :scrollable="true" okText="Checkout" width="md" :okDisabled="cartStore.isEmpty" @continueAction="handleGuestCheckout">
+  <ModalsDrawer v-if="!isAuthenticated && showCart" :openDialog="openCart" @closeDrawer="openCart = false" :footerButtons="true" :scrollable="true" okText="Checkout" width="md" :okDisabled="cartStore.isEmpty" @ok="handleGuestCheckout">
     <template #title>My Cart</template>
 
     <!-- Loading State -->

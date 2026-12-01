@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, watch } from 'vue'
 
 const props = withDefaults(defineProps<{
   openDialog?: boolean
@@ -40,6 +40,31 @@ function emitCloseDialogEvent() {
 function emitOkEvent() {
   emit('ok')
 }
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && props.openDialog) {
+    emitCloseDialogEvent()
+  }
+}
+
+watch(
+  () => props.openDialog,
+  (isOpen) => {
+    if (!import.meta.client) return
+    if (isOpen) {
+      document.addEventListener('keydown', handleKeydown)
+    } else {
+      document.removeEventListener('keydown', handleKeydown)
+    }
+  },
+  { immediate: true }
+)
+
+onBeforeUnmount(() => {
+  if (import.meta.client) {
+    document.removeEventListener('keydown', handleKeydown)
+  }
+})
 </script>
 
 <template>
