@@ -17,6 +17,15 @@ export interface GuestCartItem {
 
 const GUEST_CART_STORAGE_KEY = 'kafinta_guest_cart'
 
+export function findGuestCartItemIndex(
+  items: Pick<GuestCartItem, 'id' | 'product_id'>[],
+  itemKey: number | string
+): number {
+  const byId = items.findIndex(i => i.id === String(itemKey))
+  if (byId !== -1) return byId
+  return items.findIndex(i => i.product_id === Number(itemKey))
+}
+
 export function useGuestCart() {
   const items = useState<GuestCartItem[]>(`kafinta_guest_cart_items`, () => [])
 
@@ -84,8 +93,8 @@ export function useGuestCart() {
   /**
    * Remove item from guest cart
    */
-  function removeItem(productId: number | string) {
-    const index = items.value.findIndex(i => i.product_id === Number(productId) || i.id === String(productId))
+  function removeItem(itemKey: number | string) {
+    const index = findGuestCartItemIndex(items.value, itemKey)
     if (index !== -1) {
       items.value.splice(index, 1)
       saveCart()
@@ -95,8 +104,9 @@ export function useGuestCart() {
   /**
    * Update item quantity
    */
-  function updateQuantity(productId: number | string, quantity: number) {
-    const item = items.value.find(i => i.product_id === Number(productId) || i.id === String(productId))
+  function updateQuantity(itemKey: number | string, quantity: number) {
+    const index = findGuestCartItemIndex(items.value, itemKey)
+    const item = index !== -1 ? items.value[index] : undefined
     if (item) {
       item.quantity = quantity
       item.subtotal = quantity * item.product.price

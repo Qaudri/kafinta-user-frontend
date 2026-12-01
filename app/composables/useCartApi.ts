@@ -111,7 +111,7 @@ export const useCartApi = () => {
    * @param itemId - The cart item ID
    * @param quantity - New quantity
    */
-  async function updateCartItem(itemId: number, quantity: number): Promise<any> {
+  async function updateCartItem(itemId: number | string, quantity: number): Promise<any> {
     try {
       cartStore.setLoading(true)
       cartStore.setError(null)
@@ -120,7 +120,7 @@ export const useCartApi = () => {
       if (!authStore.isAuthenticated) {
         const item = guestCart.items.value.find(i => i.id === String(itemId) || i.product_id === Number(itemId))
         if (item) {
-          guestCart.updateQuantity(item.product_id, quantity)
+          guestCart.updateQuantity(item.id, quantity)
           cartStore.setItems(guestCart.items.value)
           return { status: 'success', message: 'Item updated' }
         } else {
@@ -162,7 +162,7 @@ export const useCartApi = () => {
    * Remove item from cart
    * @param itemId - The cart item ID to remove
    */
-  async function removeFromCart(itemId: number): Promise<any> {
+  async function removeFromCart(itemId: number | string): Promise<any> {
     try {
       cartStore.setLoading(true)
       cartStore.setError(null)
@@ -171,7 +171,7 @@ export const useCartApi = () => {
       if (!authStore.isAuthenticated) {
         const item = guestCart.items.value.find(i => i.id === String(itemId) || i.product_id === Number(itemId))
         if (item) {
-          guestCart.removeItem(item.product_id)
+          guestCart.removeItem(item.id)
           cartStore.setItems(guestCart.items.value)
           return { status: 'success', message: 'Item removed' }
         } else {
@@ -215,6 +215,12 @@ export const useCartApi = () => {
     try {
       cartStore.setLoading(true)
       cartStore.setError(null)
+
+      if (!authStore.isAuthenticated) {
+        guestCart.clearCart()
+        cartStore.clearCart()
+        return { status: 'success', message: 'Cart cleared' }
+      }
 
       const response = await useCustomFetch('/api/cart/clear', {
         method: 'DELETE'
