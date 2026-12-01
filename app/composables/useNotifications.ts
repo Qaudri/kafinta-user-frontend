@@ -21,8 +21,22 @@ const isLoading = ref(false)
 const error = ref('')
 
 let pollTimer: ReturnType<typeof setInterval> | null = null
+let pollSubscribers = 0
 
 const POLL_INTERVAL = 60_000
+
+export function isNotificationRead(item: AppNotification): boolean {
+  if (typeof item.is_read === 'boolean') return item.is_read
+  if (typeof item.is_unread === 'boolean') return !item.is_unread
+  return Boolean(item.read_at)
+}
+
+function markItemReadLocally(item: AppNotification): AppNotification {
+  item.is_read = true
+  item.is_unread = false
+  if (!item.read_at) item.read_at = new Date().toISOString()
+  return item
+}
 
 export function useNotifications() {
   const hasUnread = computed(() => unreadCount.value > 0)
@@ -68,13 +82,13 @@ export function useNotifications() {
 
   async function markRead(id: number) {
     const item = notifications.value.find(notification => notification.id === id)
-    const wasUnread = item ? !item.is_read : false
+    const wasUnread = item ? !isNotificationRead(item) : false
     try {
       await useCustomFetch(`/api/sellers/notifications/${id}/read`, {
         method: 'POST',
         suppressAuthError: true
       })
-      if (item) item.is_read = true
+      if (item) markItemReadLocally(item)
       if (wasUnread) unreadCount.value = Math.max(0, unreadCount.value - 1)
     } catch (err: any) {
       error.value = err?.data?.message || err?.message || 'Unable to update the notification.'
@@ -87,7 +101,9 @@ export function useNotifications() {
         method: 'POST',
         suppressAuthError: true
       })
-      notifications.value = notifications.value.map(notification => ({ ...notification, is_read: true }))
+      notifications.value = notifications.value.map(notification =>
+        markItemReadLocally({ ...notification })
+      )
       unreadCount.value = 0
     } catch (err: any) {
       error.value = err?.data?.message || err?.message || 'Unable to mark notifications as read.'
@@ -96,7 +112,7 @@ export function useNotifications() {
 
   async function removeNotification(id: number) {
     const item = notifications.value.find(notification => notification.id === id)
-    const wasUnread = item ? !item.is_read : false
+    const wasUnread = item ? !isNotificationRead(item) : false
     try {
       await useCustomFetch(`/api/sellers/notifications/${id}`, {
         method: 'DELETE',
@@ -110,17 +126,24 @@ export function useNotifications() {
   }
 
   function startPolling(interval = POLL_INTERVAL) {
+    pollSubscribers += 1
     if (pollTimer) return
     pollTimer = setInterval(fetchUnreadCount, interval)
   }
 
-  function stopPolling() {
-    if (!pollTimer) return
+  function stopPolling(force = false) {
+    if (force) {
+      pollSubscribers = 0
+    } else {
+      pollSubscribers = Math.max(0, pollSubscribers - 1)
+    }
+    if (!pollTimer || pollSubscribers > 0) return
     clearInterval(pollTimer)
     pollTimer = null
   }
 
   function reset() {
+    stopPolling(true)
     notifications.value = []
     unreadCount.value = 0
     error.value = ''

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useCustomFetch } from '~/composables/useCustomFetch'
 import { useAuthApi } from '~/composables/useAuthApi'
+import { useNotifications } from '~/composables/useNotifications'
 
 // Types
 export interface User {
@@ -217,6 +218,7 @@ export const useAuthStore = defineStore('auth', () => {
     isVerified.value = false;
     rolesLoaded.value = false;
     clearStorage();
+    useNotifications().reset();
 
     return {
       success: true,
