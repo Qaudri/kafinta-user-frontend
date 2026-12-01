@@ -18,8 +18,8 @@
           type="text"
           placeholder="What are you looking for?"
         />
-        <button type="submit" aria-label="Search" class="absolute right-0 top-0 rounded-ui bg-brand px-3 py-2 text-brand-foreground md:px-4 md:py-3">
-          <UiIconsSearch class="h-4 w-4 md:h-[22px] md:w-5" />
+        <button type="submit" aria-label="Search" class="absolute right-0 top-0 inline-flex h-full items-center justify-center rounded-ui bg-brand px-3 text-brand-foreground md:px-4">
+          <UiIcon name="search" size="md" />
         </button>
       </form>
 
@@ -128,7 +128,7 @@
 
     <!-- Empty Cart State -->
     <div v-else-if="cartStore.isEmpty" class="text-center py-12">
-      <UiIconsCart class="w-12 h-12 text-content-muted mx-auto mb-4" />
+      <UiIcon name="cart" size="xl" class="text-content-muted mx-auto mb-4" />
       <p class="text-content-muted">Your cart is empty</p>
     </div>
 
