@@ -13,13 +13,14 @@ export const useCartApi = () => {
   /**
    * Fetch the current cart
    */
-  async function fetchCart(): Promise<any> {
+  async function fetchCart(options: { suppressAuthError?: boolean } = {}): Promise<any> {
     try {
       cartStore.setLoading(true)
       cartStore.setError(null)
 
       const response = await useCustomFetch('/api/cart', {
-        method: 'GET'
+        method: 'GET',
+        ...(options.suppressAuthError ? { suppressAuthError: true } : {})
       })
 
       if (response && response.status === 'success') {
@@ -27,6 +28,7 @@ export const useCartApi = () => {
         if (cartData && cartData.items) {
           cartStore.setItems(cartData.items)
         }
+        cartStore.setLoaded(true)
         return response
       } else {
         const errorMessage = response?.message || 'Failed to fetch cart'

@@ -215,7 +215,7 @@ const router = useRouter()
 // Auth store
 const authStore = useAuthStore()
 const cartStore = useCartStore()
-const { removeFromCart, updateCartItem } = useCartApi()
+const { fetchCart, removeFromCart, updateCartItem } = useCartApi()
 const guestCart = useGuestCart()
 
 // Refs
@@ -447,6 +447,11 @@ onMounted(async () => {
     // Set up cart based on auth status
     if (authStore.isAuthenticated) {
       cartStore.setGuestMode(false)
+      if (!cartStore.hasLoaded && !cartStore.isLoading) {
+        fetchCart({ suppressAuthError: true }).catch(() => {
+          // Non-blocking: nav cart indicator degrades cleanly if fetch fails
+        })
+      }
     } else {
       cartStore.setGuestMode(true)
       cartStore.setItems(guestCart.items.value)

@@ -57,6 +57,9 @@ export function useAuthApi() {
 
       if (response.status === 'success') {
         authStore.clearAuthData();
+        const cartStore = useCartStore();
+        cartStore.clearCart();
+        cartStore.setLoaded(false);
         // Redirect to login page after logout
         navigateTo('/auth/login');
       }

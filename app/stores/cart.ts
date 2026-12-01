@@ -27,6 +27,7 @@ export const useCartStore = defineStore('cart', () => {
   const isLoading = ref(false)
   const error = ref<string | null>(null)
   const isGuestMode = ref(false)
+  const hasLoaded = ref(false)
 
   // Computed
   const itemCount = computed(() => items.value.length)
@@ -81,6 +82,10 @@ export const useCartStore = defineStore('cart', () => {
     items.value = []
   }
 
+  const setLoaded = (loaded: boolean) => {
+    hasLoaded.value = loaded
+  }
+
   const setLoading = (loading: boolean) => {
     isLoading.value = loading
   }
@@ -99,6 +104,7 @@ export const useCartStore = defineStore('cart', () => {
     isLoading,
     error,
     isGuestMode,
+    hasLoaded,
 
     // Computed
     itemCount,
@@ -115,7 +121,8 @@ export const useCartStore = defineStore('cart', () => {
     clearCart,
     setLoading,
     setError,
-    setGuestMode
+    setGuestMode,
+    setLoaded
   }
 })
 
