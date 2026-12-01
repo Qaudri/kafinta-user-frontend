@@ -31,13 +31,48 @@
         <!-- Optional features -->
         <!-- Notifications -->
         <li>
-          <UiButton variant="tertiary" align="start" class="w-full">
-            <div class="relative">
+          <UiButton
+            variant="tertiary"
+            align="between"
+            class="w-full"
+            :aria-expanded="notificationsOpen"
+            @click="toggleNotifications"
+          >
+            <span class="flex items-center gap-2">
               <UiIcon name="bell" size="sm" />
-              <UiBadge value="1" size="small" v-if="hasNotifications" class="h-2 w-2 -top-0.5 -right-0.5 absolute scale-75"></UiBadge>
-            </div>
-            <span>Notifications</span>
+              <span>Notifications</span>
+            </span>
+            <span class="flex items-center gap-2">
+              <UiBadge
+                v-if="displayUnreadCount > 0"
+                :value="displayUnreadCount > 9 ? '9+' : displayUnreadCount"
+                severity="danger"
+                size="small"
+              />
+              <UiIcon
+                name="chevron-down"
+                size="xs"
+                class="transition-transform duration-ui"
+                :class="{ 'rotate-180': notificationsOpen }"
+              />
+            </span>
           </UiButton>
+
+          <div
+            v-if="notificationsOpen"
+            class="mt-2 overflow-hidden rounded-ui border border-ui-border bg-surface-subtle"
+          >
+            <div v-if="unreadCount > 0" class="flex justify-end border-b border-ui-border px-3 py-2">
+              <button
+                type="button"
+                class="rounded-ui-sm px-1 text-xs font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                @click="markAllRead"
+              >
+                Mark all read
+              </button>
+            </div>
+            <NotificationsList max-height-class="max-h-72" />
+          </div>
         </li>
 
         <!-- Common dashboard items -->
@@ -64,13 +99,15 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useAuthStore } from '~/stores/auth'
 import { useAuthApi } from '~/composables/useAuthApi'
 import { useAppToast } from '~/utils/toastify'
 
 // Auth store
 const authStore = useAuthStore()
+const { unreadCount, fetchNotifications, markAllRead } = useNotifications()
+const notificationsOpen = ref(false)
 
 // Props with validation - only UI-related props remain
 const props = defineProps({
@@ -88,7 +125,25 @@ const props = defineProps({
   },
   hasNotifications: {
     type: Boolean,
-    default: true
+    default: false
+  }
+})
+
+const displayUnreadCount = computed(() => {
+  if (unreadCount.value > 0) return unreadCount.value
+  return props.hasNotifications ? 1 : 0
+})
+
+function toggleNotifications() {
+  notificationsOpen.value = !notificationsOpen.value
+  if (notificationsOpen.value) {
+    fetchNotifications()
+  }
+}
+
+watch(() => props.menu_revealed, (isOpen) => {
+  if (!isOpen) {
+    notificationsOpen.value = false
   }
 })
 
