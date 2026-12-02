@@ -67,6 +67,13 @@ const sellerNavigationItems = computed<SidebarNavItem[]>(() => [
     requiresSeller: true
   },
   {
+    text: 'Inventory',
+    route: 'selling-inventory',
+    to: { name: 'username-selling-inventory', params: { username: effectiveUsername.value } },
+    icon: 'layers',
+    requiresSeller: true
+  },
+  {
     text: 'Orders',
     route: 'selling-orders',
     to: { name: 'username-selling-orders', params: { username: effectiveUsername.value } },

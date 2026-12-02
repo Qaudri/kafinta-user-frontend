@@ -51,8 +51,9 @@ verify that the client handles the resulting behavior and errors.
 
 ### P2 - Backend capabilities missing from the UI
 
-- [ ] **INV-01 - Inventory management.** Stock adjustments, low/out-of-stock
-  views, and bulk adjustments.
+- [x] **INV-01 - Inventory management.** Seller inventory page with tracked
+  product adjustments, low-stock and out-of-stock product/variant views, and
+  bulk adjustments.
 - [ ] **INV-02 / INV-03 - Product variants.** Seller variant management and
   buyer variant selection, pricing, images, and cart identity.
 - [ ] **SD-05 - Seller dashboard metrics.** Use `/products/my-stats` and
@@ -133,3 +134,12 @@ light/dark and responsive QA.
   2FA screen: login returns `requires_2fa` before authenticating, but the
   verification endpoint requires an authenticated user. No speculative UI
   integration was kept; A-01 remains open for a backend contract update.
+
+### 2026-12-01 - Inventory management
+
+- Added the seller inventory workspace with stock summary cards, tracked
+  product pagination, low-stock and out-of-stock product/variant lists,
+  individual quantity adjustments, and bulk adjustments.
+- Added the Inventory seller-navigation entry and API composable.
+- `npm.cmd run check:ui` passed with the two existing legacy-icon warnings.
+- `npm.cmd run test` passed (3 files, 11 tests). Build not run.
