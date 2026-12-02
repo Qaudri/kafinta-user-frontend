@@ -152,5 +152,3 @@ async function retryFetchSubcategories() {
 
 // No onMounted needed - useProductFilters composable handles initialization
 </script>
-
-

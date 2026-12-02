@@ -25,4 +25,3 @@ defineProps<{
   icon?: UiIconName
 }>()
 </script>
-
