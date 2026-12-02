@@ -14,9 +14,11 @@ been verified against it.
   subtotal, shipping, tax, and total returned by the checkout calculation API;
   submission refreshes the calculation and cannot proceed when totals are
   unavailable.
-- [ ] **A-01 - 2FA login.** Handle `requires_2fa`, collect the emailed code,
-  complete verification, and establish the authenticated session without
-  routing the user to email verification prematurely.
+- [ ] **A-01 - 2FA login (blocked on backend contract).** The login endpoint
+  returns a challenge without authenticating the user, while `/api/2fa/verify`
+  requires an authenticated user and accepts only a code. The backend must
+  provide a way to complete the unauthenticated challenge before the frontend
+  can finish this flow.
 - [x] **A-06 - Frontend signup email validation.** Reject a missing or
   malformed email before submitting signup. Backend email validation is tracked
   separately below.
@@ -43,6 +45,9 @@ verify that the client handles the resulting behavior and errors.
   should reflect the API result.
 - [ ] **A-06 - Backend signup email validation.** Enforce email format on the
   server as well as in the frontend.
+- [ ] **A-01 - 2FA challenge completion.** Reconcile the login challenge with
+  the authenticated `/api/2fa/verify` route so the code can be verified before
+  a user session exists (or provide another documented challenge contract).
 
 ### P2 - Backend capabilities missing from the UI
 
@@ -121,3 +126,10 @@ light/dark and responsive QA.
 - Added focused checkout response-normalization tests; `npm.cmd run test --
   tests/unit/checkout.spec.ts` passed (2 tests).
 - Build not run.
+
+### 2026-12-01 - 2FA integration blocker
+
+- Confirmed the documented frontend contract is insufficient for a working
+  2FA screen: login returns `requires_2fa` before authenticating, but the
+  verification endpoint requires an authenticated user. No speculative UI
+  integration was kept; A-01 remains open for a backend contract update.
