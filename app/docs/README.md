@@ -11,6 +11,7 @@ single system.
 | [PROJECT-OVERVIEW.md](PROJECT-OVERVIEW.md) | understand how the two apps fit together: topology, auth, request lifecycle, data model, conventions, how to run everything |
 | [FEATURE-AUDIT.md](FEATURE-AUDIT.md) | know how a specific feature is implemented on both sides, and where they disagree. 13 slices, 105 findings, each with `file:line` evidence |
 | [BACKEND-CONTRACT-GAPS.md](BACKEND-CONTRACT-GAPS.md) | decide what to build or fix next: unused backend capability, frontend misimplementation, fabricated data, missing contracts, and a P0–P4 backlog |
+| [FRONTEND-IMPLEMENTATION-TRACKER.md](FRONTEND-IMPLEMENTATION-TRACKER.md) | track agreed frontend/API follow-up work and mark items complete as they are implemented and verified |
 
 Read in that order. The overview gives the shape, the audit gives the detail per
 feature, and the gaps document turns it into work.

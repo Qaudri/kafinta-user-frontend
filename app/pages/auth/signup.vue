@@ -67,8 +67,12 @@ async function handleSignup() {
 
     // Required field validation
     let hasError = false;
-    if (!email.value) {
+    const normalizedEmail = email.value.trim();
+    if (!normalizedEmail) {
       errors.value.email = 'Email is required.';
+      hasError = true;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      errors.value.email = 'Enter a valid email address.';
       hasError = true;
     }
     if (!username.value) {
@@ -95,7 +99,7 @@ async function handleSignup() {
     const response = await useCustomFetch('/api/user/signup', {
       method: 'POST',
       body: {
-        email: email.value,
+        email: normalizedEmail,
         password: password.value,
         username: username.value
       }
@@ -124,8 +128,23 @@ async function handleSignup() {
         }
       }
 
-      toast.success(response.message || 'Account created successfully');
-      router.push('/auth/verify-email/code');
+      if (response.data?.verification_email_sent === true) {
+        toast.success(response.message || 'Account created successfully. Check your email for a verification code.');
+      } else if (response.data?.verification_email_sent === false) {
+        toast.warn('Your account was created, but we could not send the verification email. You can request another code on the next page.');
+      } else {
+        toast.warn('Your account was created, but the verification email status is unknown. Check your inbox or request another code.');
+      }
+
+      await router.push({
+        path: '/auth/verify-email/code',
+        query: {
+          email: normalizedEmail,
+          verificationEmailStatus: typeof response.data?.verification_email_sent === 'boolean'
+            ? response.data.verification_email_sent ? 'sent' : 'failed'
+            : 'unknown'
+        }
+      });
     } else {
       errors.value = response.errors || {};
       toast.error(response?.message || 'Signup failed');

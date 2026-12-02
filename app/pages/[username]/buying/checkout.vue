@@ -22,7 +22,14 @@
             <FormTextarea v-model:inputValue="form.notes" label="Delivery notes (optional)" class="sm:col-span-2" :rows="3" />
           </div>
 
-          <FormButton :loading="isSubmitting" loading-text="Processing..." :disabled="cartStore.isEmpty" class="mt-8">Continue to payment</FormButton>
+          <FormButton
+            :loading="isSubmitting"
+            loading-text="Processing..."
+            :disabled="cartStore.isEmpty || isCalculating || !checkoutSummary"
+            class="mt-8"
+          >
+            Continue to payment
+          </FormButton>
         </form>
 
         <aside class="h-fit border border-accent-200 bg-accent-50 p-5">
@@ -30,12 +37,36 @@
           <div class="space-y-3 border-b border-accent-200 pb-5 text-sm">
             <div v-for="item in cartStore.items" :key="item.id" class="flex justify-between gap-4">
               <span class="min-w-0 text-accent-600">{{ item.product.name }} × {{ item.quantity }}</span>
-              <span class="whitespace-nowrap text-secondary">₦{{ formatPrice(item.subtotal || item.product.price * item.quantity) }}</span>
             </div>
           </div>
-          <div class="flex justify-between pt-5 font-semibold">
-            <span>Total</span>
-            <span class="text-primary">₦{{ formatPrice(cartStore.total) }}</span>
+          <div v-if="isCalculating" class="py-5 text-sm text-accent-600" role="status">
+            Calculating your total…
+          </div>
+          <div v-else-if="!checkoutSummary" class="space-y-3 py-5">
+            <p class="text-sm text-red-700" role="alert">
+              {{ calculationError || 'Checkout totals are unavailable.' }}
+            </p>
+            <UiButton type="button" variant="outline" @click="refreshCheckoutTotals">
+              Retry calculation
+            </UiButton>
+          </div>
+          <div v-else class="space-y-3 pt-5 text-sm">
+            <div class="flex justify-between">
+              <span class="text-accent-600">Subtotal</span>
+              <span>₦{{ formatPrice(checkoutSummary.subtotal) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-accent-600">Shipping</span>
+              <span>₦{{ formatPrice(checkoutSummary.shipping) }}</span>
+            </div>
+            <div class="flex justify-between border-b border-accent-200 pb-3">
+              <span class="text-accent-600">Tax</span>
+              <span>₦{{ formatPrice(checkoutSummary.tax) }}</span>
+            </div>
+            <div class="flex justify-between font-semibold">
+              <span>Total</span>
+              <span class="text-primary">₦{{ formatPrice(checkoutSummary.total) }}</span>
+            </div>
           </div>
         </aside>
       </div>
@@ -50,6 +81,7 @@ import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
 import { useCartApi } from '~/composables/useCartApi'
 import { useOrdersApi, type ShippingAddress } from '~/composables/useOrdersApi'
+import type { CheckoutSummary } from '~/utils/checkout'
 
 definePageMeta({
   middleware: ['auth'],
@@ -64,7 +96,10 @@ const { fetchCart } = useCartApi()
 const { calculateCheckout, placeOrder } = useOrdersApi()
 const username = authStore.user?.username || 'user'
 const isSubmitting = ref(false)
+const isCalculating = ref(false)
 const error = ref('')
+const calculationError = ref('')
+const checkoutSummary = ref<CheckoutSummary | null>(null)
 const errors = reactive<Record<string, string>>({})
 const form = reactive<ShippingAddress>({
   shipping_name: authStore.user?.name || '',
@@ -89,14 +124,35 @@ function validateForm() {
   return Object.keys(errors).length === 0
 }
 
+async function refreshCheckoutTotals() {
+  if (cartStore.isEmpty || isCalculating.value) return false
+
+  isCalculating.value = true
+  calculationError.value = ''
+  checkoutSummary.value = null
+
+  try {
+    checkoutSummary.value = await calculateCheckout(form)
+    return true
+  } catch (err: any) {
+    calculationError.value = err?.data?.message || err?.message || 'Unable to calculate checkout totals.'
+    return false
+  } finally {
+    isCalculating.value = false
+  }
+}
+
 async function submitCheckout() {
   if (!validateForm() || isSubmitting.value) return
-  isSubmitting.value = true
   error.value = ''
-  try {
-    const calculation = await calculateCheckout(form)
-    if (calculation?.status && calculation.status !== 'success') throw new Error(calculation.message || 'Unable to calculate checkout.')
 
+  if (!await refreshCheckoutTotals()) {
+    error.value = calculationError.value
+    return
+  }
+
+  isSubmitting.value = true
+  try {
     const response = await placeOrder(form)
     const data = response?.data?.data || response?.data
     const authorizationUrl = data?.payment?.authorization_url
@@ -118,7 +174,15 @@ async function submitCheckout() {
 }
 
 onMounted(async () => {
-  if (cartStore.isEmpty) await fetchCart()
-  if (cartStore.isEmpty) await router.push({ name: 'username-buying-cart', params: { username } })
+  try {
+    if (!cartStore.hasLoaded) await fetchCart()
+    if (cartStore.isEmpty) {
+      await router.push({ name: 'username-buying-cart', params: { username } })
+      return
+    }
+    await refreshCheckoutTotals()
+  } catch (err: any) {
+    calculationError.value = err?.data?.message || err?.message || 'Unable to load checkout totals.'
+  }
 })
 </script>

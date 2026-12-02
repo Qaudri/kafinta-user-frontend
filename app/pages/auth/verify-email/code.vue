@@ -1,7 +1,7 @@
 <template>
   <AuthFrame
     :title="mode === 'verify' ? 'Verify your email' : 'Change your email address'"
-    :description="mode === 'verify' ? `We sent a verification code to ${userEmail}. Enter it below to verify your account.` : undefined"
+    :description="verificationDescription"
   >
       <div v-if="mode === 'verify'">
         <form @submit.prevent="handleVerifyWithCode" class="grid gap-6 mt-6 w-full">
@@ -87,14 +87,13 @@ useHead({
   ]
 });
 
-import { ref, onBeforeUnmount, onMounted } from "vue";
+import { computed, ref, onBeforeUnmount, onMounted } from "vue";
 import { useAuthStore } from '~/stores/auth';
 import { useEmailVerification } from "~/composables/useEmailVerification";
 import { useAuthApi } from "~/composables/useAuthApi";
 
 const authStore = useAuthStore();
 const route = useRoute();
-
 const {
   code,
   isLoading,
@@ -113,6 +112,19 @@ const password = ref('');
 const changeEmailErrors = ref({ email: '', password: '' });
 const otpInput = ref(null);
 const isRedirecting = ref(false);
+const verificationDescription = computed(() => {
+  if (mode.value !== 'verify') return undefined
+
+  if (route.query.verificationEmailStatus === 'failed') {
+    return `We couldn't send a verification code to ${userEmail.value}. Request another code below.`
+  }
+
+  if (route.query.verificationEmailStatus === 'unknown') {
+    return `We couldn't confirm whether a verification code was sent to ${userEmail.value}. Check your inbox or request another code below.`
+  }
+
+  return `We sent a verification code to ${userEmail.value}. Enter it below to verify your account.`
+})
 
 function handleVerificationStorageChange(event) {
   if (

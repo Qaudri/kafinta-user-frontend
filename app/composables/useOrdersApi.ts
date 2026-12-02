@@ -1,5 +1,6 @@
 import { useCustomFetch } from '~/composables/useCustomFetch'
 import { useAppToast } from '~/utils/toastify'
+import { normalizeCheckoutSummary, type CheckoutSummary } from '~/utils/checkout'
 
 export interface ShippingAddress {
   shipping_name: string
@@ -52,11 +53,17 @@ function unwrapOrdersList<T>(response: any): T[] {
 export function useOrdersApi() {
   const toast = useAppToast()
 
-  async function calculateCheckout(payload: ShippingAddress) {
-    return useCustomFetch<any>('/api/checkout/calculate', {
+  async function calculateCheckout(payload: ShippingAddress): Promise<CheckoutSummary> {
+    const response = await useCustomFetch<any>('/api/checkout/calculate', {
       method: 'POST',
       body: payload
     })
+
+    if (response?.status !== 'success') {
+      throw new Error(response?.message || 'Unable to calculate checkout totals.')
+    }
+
+    return normalizeCheckoutSummary(response)
   }
 
   async function placeOrder(payload: ShippingAddress) {
