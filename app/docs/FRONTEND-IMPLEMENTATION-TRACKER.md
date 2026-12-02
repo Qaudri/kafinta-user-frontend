@@ -87,9 +87,9 @@ verify that the client handles the resulting behavior and errors.
 
 ### Legacy icons
 
-- [ ] Migrate `Carousels/TopProducts.vue` to `UiIcon`.
-- [ ] Migrate `Navigation/DashboardNavBar/NavLink.vue` to `UiIcon`.
-- [ ] Confirm `check:ui` reports no legacy-icon warnings.
+- [x] Migrate `Carousels/TopProducts.vue` to `UiIcon`.
+- [x] Migrate `Navigation/DashboardNavBar/NavLink.vue` to `UiIcon`.
+- [x] Confirm `check:ui` reports no legacy-icon warnings.
 - [ ] Search all source imports for remaining `components/Ui/Icons/` usage.
 - [ ] Remove `app/components/Ui/Icons/` only after no imports or runtime
   dependencies remain.
@@ -142,4 +142,11 @@ light/dark and responsive QA.
   individual quantity adjustments, and bulk adjustments.
 - Added the Inventory seller-navigation entry and API composable.
 - `npm.cmd run check:ui` passed with the two existing legacy-icon warnings.
+- `npm.cmd run test` passed (3 files, 11 tests). Build not run.
+
+### Legacy icon migration
+
+- Replaced the remaining legacy icons in TopProducts and the dashboard
+  navigation with registered `UiIcon` names.
+- `npm.cmd run check:ui` passed (187 files scanned, zero legacy-icon warnings).
 - `npm.cmd run test` passed (3 files, 11 tests). Build not run.

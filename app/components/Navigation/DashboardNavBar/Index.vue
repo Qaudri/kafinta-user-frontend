@@ -38,7 +38,7 @@
             class="relative p-2 hover:bg-accent-100 rounded-lg transition-colors duration-200"
             :aria-label="cartItemCount > 0 ? `Cart (${cartItemCount} items)` : 'Cart'"
           >
-            <UiIconsCart class="w-5 h-5 text-secondary" />
+            <UiIcon name="cart" size="md" class="text-secondary" />
             <span
               v-if="cartItemCount > 0"
               class="absolute top-1 right-1 h-2 w-2 bg-primary rounded-full"
@@ -154,6 +154,14 @@ import { useCartStore } from '~/stores/cart'
 import { useAuthApi } from '~/composables/useAuthApi'
 import { useAppToast } from '~/utils/toastify'
 import NavLink from './NavLink.vue'
+import type { UiIconName } from '~/components/Ui/Icon.vue'
+
+interface DashboardNavigationItem {
+  label: string
+  route: string
+  to: { name: string; params: { username: string } }
+  icon: UiIconName
+}
 
 const props = defineProps({
   mode: {
@@ -185,18 +193,18 @@ const isSeller = computed(() => authStore.isSeller)
 const isBuyerMode = computed(() => props.mode === 'buyer')
 const cartItemCount = computed(() => cartStore.totalItems || 0)
 
-const navigationItems = computed(() => {
+const navigationItems = computed<DashboardNavigationItem[]>(() => {
   if (props.mode === 'seller') {
     return [
-      { label: 'Dashboard', route: 'dashboard', to: { name: 'username-selling-dashboard', params: { username: username.value } }, icon: 'UiIconsHome' },
-      { label: 'Products', route: 'products', to: { name: 'username-selling-products', params: { username: username.value } }, icon: 'UiIconsCart' },
-      { label: 'Orders', route: 'orders', to: { name: 'username-selling-orders', params: { username: username.value } }, icon: 'UiIconsTransactions' },
-      { label: 'Earnings', route: 'earnings', to: { name: 'username-selling-earnings', params: { username: username.value } }, icon: 'UiIconsTransactions' }
+      { label: 'Dashboard', route: 'dashboard', to: { name: 'username-selling-dashboard', params: { username: username.value } }, icon: 'dashboard' },
+      { label: 'Products', route: 'products', to: { name: 'username-selling-products', params: { username: username.value } }, icon: 'package' },
+      { label: 'Orders', route: 'orders', to: { name: 'username-selling-orders', params: { username: username.value } }, icon: 'orders' },
+      { label: 'Earnings', route: 'earnings', to: { name: 'username-selling-earnings', params: { username: username.value } }, icon: 'wallet' }
     ]
   } else {
     return [
-      { label: 'Dashboard', route: 'dashboard', to: { name: 'username-buying-dashboard', params: { username: username.value } }, icon: 'UiIconsHome' },
-      { label: 'Orders', route: 'orders', to: { name: 'username-buying-orders', params: { username: username.value } }, icon: 'UiIconsTransactions' }
+      { label: 'Dashboard', route: 'dashboard', to: { name: 'username-buying-dashboard', params: { username: username.value } }, icon: 'dashboard' },
+      { label: 'Orders', route: 'orders', to: { name: 'username-buying-orders', params: { username: username.value } }, icon: 'orders' }
     ]
   }
 })

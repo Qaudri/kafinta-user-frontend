@@ -9,40 +9,20 @@
     ]"
     :aria-current="isActive ? 'page' : undefined"
   >
-    <component v-if="icon && iconComponents[icon]" :is="iconComponents[icon]" class="w-4 h-4" />
+    <UiIcon v-if="icon" :name="icon" size="sm" />
     <span>{{ label }}</span>
   </NuxtLink>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import UiIconsHome from '~/components/Ui/Icons/Home.vue'
-import UiIconsCart from '~/components/Ui/Icons/Cart.vue'
-import UiIconsTransactions from '~/components/Ui/Icons/Transactions.vue'
+import type { RouteLocationRaw } from 'vue-router'
+import type { UiIconName } from '~/components/Ui/Icon.vue'
 
-defineProps({
-  to: {
-    type: Object,
-    required: true
-  },
-  label: {
-    type: String,
-    required: true
-  },
-  isActive: {
-    type: Boolean,
-    default: false
-  },
-  icon: {
-    type: String,
-    default: null
-  }
-})
-
-const iconComponents = computed(() => ({
-  'UiIconsHome': UiIconsHome,
-  'UiIconsCart': UiIconsCart,
-  'UiIconsTransactions': UiIconsTransactions
-}))
+defineProps<{
+  to: RouteLocationRaw
+  label: string
+  isActive?: boolean
+  icon?: UiIconName
+}>()
 </script>
 

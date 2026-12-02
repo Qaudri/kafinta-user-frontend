@@ -43,16 +43,20 @@
           <template #arrows="{ splide }">
             <div class="splide__arrows">
               <button
+                type="button"
+                aria-label="Previous products"
                 class="splide__arrow splide__arrow--prev"
                 @click="splide.go('<')"
               >
-                <UiIconsArrow class="w-4 h-4 rotate-180" />
+                <UiIcon name="arrow-left" size="sm" />
               </button>
               <button
+                type="button"
+                aria-label="Next products"
                 class="splide__arrow splide__arrow--next"
                 @click="splide.go('>')"
               >
-                <UiIconsArrow class="w-4 h-4" />
+                <UiIcon name="arrow-right" size="sm" />
               </button>
             </div>
           </template>
@@ -63,7 +67,7 @@
       <div v-else class="text-center mt-5">
         <div class="max-w-md mx-auto space-y-6">
           <div class="w-20 h-20 mx-auto bg-red-200 rounded-full flex items-center justify-center">
-            <UiIconsError class="w-16 h-16 text-red-600" />
+            <UiIcon name="circle-x" size="xl" class="h-16 w-16 text-red-600" />
           </div>
           <div>
             <UiTypographyH3 class="text-secondary font-medium mb-2 mt-4">
@@ -94,8 +98,6 @@ import '@splidejs/vue-splide/css'
 // Import shared carousel styles
 import '~/assets/css/carousel.css'
 import { useProductsCarousel } from '~/composables/useProductsCarousel'
-import UiIconsError from '~/components/Ui/Icons/Error.vue'
-
 const { width } = useWindowSize()
 
 // Use the carousel composable for top products

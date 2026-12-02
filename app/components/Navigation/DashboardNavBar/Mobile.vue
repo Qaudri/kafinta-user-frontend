@@ -40,7 +40,7 @@
             @click="$emit('navigate')"
           >
             <div class="flex items-center gap-2">
-              <UiIconsCart class="w-4 h-4" />
+              <UiIcon name="cart" size="sm" />
               <span>Cart</span>
               <span v-if="cartItemCount > 0" class="ml-auto bg-primary text-white text-xs rounded-full px-2 py-0.5">
                 {{ cartItemCount }}
