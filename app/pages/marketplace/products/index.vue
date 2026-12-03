@@ -1,6 +1,6 @@
 <template>
   <LayoutsMarketplace>
-    <Container :addTopBottomPadding="false" class="relative py-8 sm:py-10">
+    <Container wide :addTopBottomPadding="false" class="relative py-8 sm:py-10">
       <header class="flex flex-wrap items-end justify-between gap-5">
         <div class="min-w-0">
           <h1 class="text-2xl font-semibold tracking-tight text-content sm:text-3xl">
@@ -29,7 +29,7 @@
           >
             Clear filters
           </UiButton>
-          <UiButton v-if="hasFilterSidebar" variant="outline" class="w-full lg:hidden sm:w-auto" @click="openDialog = true">
+          <UiButton variant="outline" class="w-full lg:hidden sm:w-auto" @click="openDialog = true">
             <span class="inline-flex items-center gap-2">
               <UiIcon name="filter" size="sm" />
               Filters
@@ -39,9 +39,20 @@
       </header>
 
       <div class="mt-8 flex flex-col gap-6 lg:flex-row lg:items-start">
-        <aside v-if="hasFilterSidebar" class="hidden w-64 shrink-0 lg:block 2xl:w-72">
-          <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-ui border border-ui-border bg-surface p-4">
-            <Filter @filter-changed="onFilterChanged" />
+        <aside class="hidden w-1/4 shrink-0 self-start lg:sticky lg:top-20 lg:block">
+          <div class="relative">
+            <div
+              ref="filterScrollArea"
+              class="filter-sidebar-scroll max-h-[calc(100vh-6rem)] overflow-y-auto rounded-ui border border-ui-border bg-surface p-4"
+              @scroll="updateFilterScrollCue"
+            >
+              <Filter :loading="isBootstrapping || isLoading" @filter-changed="onFilterChanged" />
+            </div>
+            <div
+              v-if="showFilterFade"
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-x-0 bottom-0 h-8 rounded-b-ui bg-gradient-to-t from-surface to-transparent"
+            />
           </div>
         </aside>
 
@@ -192,7 +203,6 @@
       </div>
 
       <ModalsDrawer
-        v-if="hasFilterSidebar"
         okText="Apply"
         :scrollable="true"
         :footerButtons="true"
@@ -202,7 +212,7 @@
       >
         <template #title>Filters</template>
         <div class="h-full">
-          <Filter @filter-changed="onFilterChanged" />
+          <Filter :loading="isBootstrapping || isLoading" @filter-changed="onFilterChanged" />
         </div>
       </ModalsDrawer>
     </Container>
@@ -216,7 +226,7 @@ useHead({
   ]
 });
 
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { LocationQuery } from "vue-router";
 import { useProductFilters } from "@/composables/useProductFilters";
@@ -257,6 +267,7 @@ interface RoomCategoryProductsResponse {
     products?: any[];
     filters?: {
       available_attributes?: any[];
+      available_locations?: Array<{ id: number; name: string }>;
       price_range?: { min?: number; max?: number };
     };
   };
@@ -278,6 +289,40 @@ const selectedAttributes = ref({});
 const roomSections = ref<RoomProductSection[]>([]);
 const isBootstrapping = ref(true);
 const roomCategoryCache = new Map<string, RoomCategory[]>();
+const filterScrollArea = ref<HTMLElement | null>(null);
+const showFilterFade = ref(false);
+let filterResizeObserver: ResizeObserver | null = null;
+
+function updateFilterScrollCue() {
+  const element = filterScrollArea.value;
+  showFilterFade.value = Boolean(
+    element &&
+    element.scrollTop + element.clientHeight < element.scrollHeight - 1
+  );
+}
+
+onMounted(async () => {
+  await nextTick();
+  updateFilterScrollCue();
+
+  const element = filterScrollArea.value;
+  if (element && typeof ResizeObserver !== 'undefined') {
+    filterResizeObserver = new ResizeObserver(updateFilterScrollCue);
+    filterResizeObserver.observe(element);
+    if (element.firstElementChild) {
+      filterResizeObserver.observe(element.firstElementChild);
+    }
+  }
+});
+
+onUnmounted(() => {
+  filterResizeObserver?.disconnect();
+});
+
+watch([isBootstrapping, isLoading, apiFilters], async () => {
+  await nextTick();
+  updateFilterScrollCue();
+});
 
 const search = computed(() => route.query.query ? String(route.query.query) : '');
 const sortMode = computed(() => {
@@ -345,23 +390,17 @@ const isRoomOverview = computed(() => Boolean(
 ))
 const currentPage = computed(() => Number(route.query.page || 1));
 const hasProducts = computed(() => products.value && products.value.length > 0);
-const hasAppliedFilters = computed(() => Object.keys(route.query).some(key =>
-  key === 'query' ||
-  key === 'min_price' ||
-  key === 'max_price' ||
-  key.startsWith('attributes[')
-));
-const hasFilterSidebar = computed(() => {
-  const availableAttributes = apiFilters.value?.available_attributes;
-  const subcategoryAttributes = filtersStore.selectedSubcategory?.attributes;
-  const hasAttributes = Array.isArray(availableAttributes) && availableAttributes.length > 0;
-  const hasPriceRange = Boolean(apiFilters.value?.price_range);
-  const hasSubcategoryAttributes = Array.isArray(subcategoryAttributes)
-    ? subcategoryAttributes.some(attribute => attribute.is_filterable === true)
-    : false;
-  return !sortMode.value && (hasAttributes || hasPriceRange || hasSubcategoryAttributes);
-});
-
+const hasAppliedFilters = computed(() =>
+  Object.keys(route.query).some(key =>
+    key === 'query' ||
+    key === 'min_price' ||
+    key === 'max_price' ||
+    key.startsWith('attributes[')
+  ) || (
+    !isRoomOverview.value &&
+    Boolean(route.query.location_id || route.query['location_id[]'] || route.query.location)
+  )
+);
 function parseAttributesFromQuery(query: LocationQuery) {
   const selected: Record<string, string | string[]> = {};
   Object.entries(query).forEach(([key, value]) => {
@@ -392,14 +431,17 @@ function buildQueryFromFilters(filters: ProductFilterInput) {
   // Update the location filter only when the filter form supplies one.
   if (Object.prototype.hasOwnProperty.call(filters, 'location_id')) {
     if (Array.isArray(filters.location_id)) {
-      query['location_id[]'] = filters.location_id
+      query['location_id[]'] = filters.location_id.map(String)
       delete query.location_id
+      delete query.location
     } else if (filters.location_id) {
       query.location_id = filters.location_id
       delete query['location_id[]']
+      delete query.location
     } else {
       delete query.location_id
       delete query['location_id[]']
+      delete query.location
     }
   }
 
@@ -484,7 +526,8 @@ async function onLocationSelectChanged(value: string) {
   await router.push({ query });
 }
 
-async function onSortChanged(value: string) {
+async function onSortChanged(value: string | number) {
+  const sortValue = String(value);
   const query: Record<string, any> = { ...route.query, page: 1 };
 
   delete query.query;
@@ -501,13 +544,13 @@ async function onSortChanged(value: string) {
     }
   });
 
-  if (value === 'default') {
+  if (sortValue === 'default') {
     delete query.sort;
     await router.push({ query });
     return;
   }
 
-  query.sort = value;
+  query.sort = sortValue;
   await router.push({ query });
 }
 
@@ -526,9 +569,9 @@ function clearFilters() {
     ...(route.query.category_id ? { category_id: route.query.category_id } : {}),
     ...(route.query.category ? { category: route.query.category } : {}),
     ...(route.query.subcategory ? { subcategory: route.query.subcategory } : {}),
-    ...(route.query.location_id ? { location_id: route.query.location_id } : {}),
-    ...(route.query['location_id[]'] ? { 'location_id[]': route.query['location_id[]'] } : {}),
-    ...(route.query.location ? { location: route.query.location } : {}),
+    ...(isRoomOverview.value && route.query.location_id ? { location_id: route.query.location_id } : {}),
+    ...(isRoomOverview.value && route.query['location_id[]'] ? { 'location_id[]': route.query['location_id[]'] } : {}),
+    ...(isRoomOverview.value && route.query.location ? { location: route.query.location } : {}),
     ...(route.query.per_page ? { per_page: route.query.per_page } : {})
   };
   return router.replace({ path: route.path, query });
@@ -916,3 +959,28 @@ const next = async () => {
   await onPageChanged(pagination.value.current_page + 1);
 };
 </script>
+
+<style scoped>
+.filter-sidebar-scroll {
+  scrollbar-color: rgb(var(--color-border-strong)) transparent;
+  scrollbar-width: thin;
+}
+
+.filter-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+  background: transparent;
+}
+
+.filter-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.filter-sidebar-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgb(var(--color-border-strong));
+}
+
+.filter-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-brand));
+}
+</style>

@@ -1,15 +1,20 @@
 <script setup lang="ts">
 withDefaults(defineProps<{
   addTopBottomPadding?: boolean
+  wide?: boolean
 }>(), {
-  addTopBottomPadding: true
+  addTopBottomPadding: true,
+  wide: false
 })
 </script>
 
 <template>
   <div
-    class="max-w-page mx-auto px-4 sm:px-6 lg:px-8 w-full"
-    :class="[addTopBottomPadding ? 'py-10 lg:py-16' : '']"
+    class="mx-auto w-full px-4 sm:px-6 lg:px-8"
+    :class="[
+      wide ? 'max-w-screen-2xl' : 'max-w-page',
+      addTopBottomPadding ? 'py-10 lg:py-16' : ''
+    ]"
   >
     <slot />
   </div>
