@@ -111,8 +111,7 @@ async function selectLocation(location) {
 
 // Retry function for failed requests
 async function retryFetchLocations() {
-  filtersStore.clearFailedRequest('locations')
-  await filtersStore.fetchLocations()
+  await filtersStore.fetchLocations({ force: true })
 }
 
 // No onMounted needed - useProductFilters composable handles initialization

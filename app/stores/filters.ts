@@ -183,22 +183,24 @@ export const useFiltersStore = defineStore('filters', () => {
     return requestPromise
   }
 
-  async function fetchLocations() {
+  async function fetchLocations({ force = false }: { force?: boolean } = {}) {
     const requestKey = 'locations'
 
     // Return existing data if available
-    if (locations.value.length > 0) {
+    if (!force && locations.value.length > 0) {
       return locations.value
     }
 
     // Check for cached data first
-    const storedLocations = loadFromStorage('locations')
-    if (storedLocations) {
-      locations.value = storedLocations.map((location: Location) => ({
-        ...location,
-        slug: location.slug || normalizeSlug(location.name)
-      }))
-      return storedLocations
+    if (!force) {
+      const storedLocations = loadFromStorage('locations')
+      if (Array.isArray(storedLocations) && storedLocations.length > 0) {
+        locations.value = storedLocations.map((location: Location) => ({
+          ...location,
+          slug: location.slug || normalizeSlug(location.name)
+        }))
+        return storedLocations
+      }
     }
 
     // Return existing request if already in progress
@@ -207,10 +209,11 @@ export const useFiltersStore = defineStore('filters', () => {
     }
 
     // Don't retry failed requests immediately
-    if (failedRequests.value.has(requestKey)) {
+    if (!force && failedRequests.value.has(requestKey)) {
       return false
     }
 
+    failedRequests.value.delete(requestKey)
     isLoading.value = true
     error.value = null
 

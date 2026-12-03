@@ -139,13 +139,12 @@ const navigateToLocation = async (location) => {
 };
 
 async function retryFetchLocations() {
-  filtersStore.clearFailedRequest('locations')
-  await loadLocations()
+  await loadLocations(true)
 }
 
-async function loadLocations() {
+async function loadLocations(force = false) {
   locationsError.value = ''
-  const result = await filtersStore.fetchLocations()
+  const result = await filtersStore.fetchLocations({ force })
   if (result === false && !apiLocations.value.length) {
     locationsError.value = filtersStore.error || 'Unable to load rooms. Please try again.'
   }
