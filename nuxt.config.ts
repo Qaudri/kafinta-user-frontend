@@ -52,21 +52,21 @@ export default defineNuxtConfig({
     server: {
       proxy: {
         '/api': {
-          target: 'http://127.0.0.1:8000',
+          target: 'https://backend-le89.onrender.com',
           changeOrigin: true,
           secure: false,
           ws: true,
           rewrite: (path: string) => path
         },
         '/sanctum': {
-          target: 'http://127.0.0.1:8000',
+          target: 'https://backend-le89.onrender.com/sanctum',
           changeOrigin: true,
           secure: false,
           ws: true,
           rewrite: (path: string) => path
         },
         '/storage': {
-          target: 'http://127.0.0.1:8000',
+          target: 'https://backend-le89.onrender.com/storage',
           changeOrigin: true,
           secure: false,
           rewrite: (path: string) => path
@@ -78,7 +78,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       // Keep base_url for any other API configuration needs
-      base_url: 'http://127.0.0.1:8000'
+      base_url: 'https://backend-le89.onrender.com'
     },
   },
 
