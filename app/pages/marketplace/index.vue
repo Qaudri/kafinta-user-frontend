@@ -36,7 +36,7 @@
               class="group flex min-h-30 w-full items-center gap-4 rounded-ui border border-ui-border bg-surface p-4 text-left transition-colors duration-ui hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-ui bg-brand/10">
-                <img class="h-10 w-10 object-contain" :alt="''" :src="location.icon" />
+                <img class="h-10 w-10 object-contain" :alt="''" :src="getAssetUrl(location.icon)" />
               </span>
               <span class="min-w-0 flex-1">
                 <span class="block font-semibold text-content">{{ location.name }}</span>
@@ -95,11 +95,14 @@ import { ref, computed, onMounted } from 'vue';
 import { useProductFilters } from '~/composables/useProductFilters';
 import { useFiltersStore } from '~/stores/filters';
 import { storeToRefs } from 'pinia';
+import { resolveBackendAssetUrl } from '~/utils/assetUrl';
 
 const filtersStore = useFiltersStore();
 const { categories, locations: apiLocations, isLoading } = storeToRefs(filtersStore);
 const productFilters = useProductFilters();
+const runtimeConfig = useRuntimeConfig();
 const locationsError = ref('');
+const getAssetUrl = (path) => resolveBackendAssetUrl(path, runtimeConfig.public.base_url);
 
 // Map location names to local icon paths and product descriptions
 const locationMetadata = {

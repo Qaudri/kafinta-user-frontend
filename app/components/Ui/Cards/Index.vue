@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { resolveBackendAssetUrl } from '~/utils/assetUrl'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   src?: string
   title?: string
   alt?: string
@@ -12,6 +13,11 @@ withDefaults(defineProps<{
   alt: '',
   skeleton: false
 })
+
+const runtimeConfig = useRuntimeConfig()
+const resolvedSrc = computed(() =>
+  resolveBackendAssetUrl(props.src, runtimeConfig.public.base_url)
+)
 
 defineEmits<{
   (e: 'clicked'): void
@@ -53,8 +59,8 @@ function handleImageLoad() {
 
     <div class="relative mt-auto aspect-[4/3] w-full overflow-hidden rounded-ui-sm bg-surface-muted">
       <img
-        v-if="src && imageLoaded !== false"
-        :src="src"
+        v-if="resolvedSrc && imageLoaded !== false"
+        :src="resolvedSrc"
         class="h-full w-full object-cover transition-transform duration-ui group-hover:scale-105"
         :alt="alt || title"
         @error="handleImageError"
