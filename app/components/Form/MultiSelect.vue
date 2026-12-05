@@ -187,8 +187,9 @@ defineExpose({ focus, trigger: triggerRef })
       :aria-disabled="disabled"
       :aria-invalid="hasError || undefined"
       :aria-labelledby="label ? `${selectId}-label` : undefined"
+      :aria-label="label ? undefined : placeholder"
       :aria-activedescendant="isOpen && highlightedIndex >= 0 ? optionId(highlightedIndex) : undefined"
-      class="flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-ui border px-3 py-2 text-sm outline-none transition-[border-color,box-shadow] duration-ui focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20"
+      class="relative flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-ui border py-2 pl-3 pr-10 text-sm outline-none transition-[border-color,box-shadow] duration-ui focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20"
       :class="triggerClasses"
       @click="togglePanel"
       @keydown="handleKeydown"
@@ -217,7 +218,7 @@ defineExpose({ focus, trigger: triggerRef })
       </template>
       <span v-else class="min-w-0 flex-1 truncate text-content-muted">{{ placeholder }}</span>
 
-      <span class="pointer-events-none ml-auto flex items-center pl-1 text-content-muted">
+      <span class="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center text-content-muted">
         <UiIcon
           name="chevron-down"
           size="sm"
@@ -233,6 +234,7 @@ defineExpose({ focus, trigger: triggerRef })
       role="listbox"
       aria-multiselectable="true"
       :aria-labelledby="label ? `${selectId}-label` : undefined"
+      :aria-label="label ? undefined : placeholder"
       class="absolute z-50 mt-1.5 max-h-60 w-full overflow-auto rounded-ui border border-ui-border bg-surface py-1 shadow-ui-elevated"
     >
       <div

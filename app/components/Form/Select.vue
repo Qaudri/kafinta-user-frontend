@@ -245,22 +245,20 @@ defineExpose({
       />
       <span v-if="hasValue" class="block truncate">{{ selectedDisplayText }}</span>
       <span v-else class="block truncate opacity-0">{{ label }}</span>
+      <span class="pointer-events-none absolute right-3.5 top-1/2 flex -translate-y-1/2 items-center text-content-muted">
+        <UiIcon
+          name="chevron-down"
+          size="sm"
+          class="transition-transform duration-ui"
+          :class="{ 'rotate-180': isOpen && !disabled }"
+        />
+      </span>
     </div>
 
     <!-- Floating Label -->
     <label :id="`${selectId}-label`" :for="selectId" :class="labelClasses">
       {{ label }}
     </label>
-
-    <!-- Dropdown Chevron Arrow -->
-    <div class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-content-muted flex items-center">
-      <UiIcon
-        name="chevron-down"
-        size="sm"
-        class="transition-transform duration-ui"
-        :class="{ 'rotate-180': isOpen && !disabled }"
-      />
-    </div>
 
     <!-- Dropdown Options Menu -->
     <div

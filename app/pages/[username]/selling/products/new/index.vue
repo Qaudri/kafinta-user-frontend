@@ -33,10 +33,8 @@
         />
 
         <FormMultiSelect
-          label="Locations"
-          hint="optional"
           icon="map-pin"
-          placeholder="Select the rooms this product suits"
+          placeholder="Select rooms (optional)"
           :options="locationOptions"
           v-model="formData.location_ids"
           class="col-span-2 lg:col-span-1"
