@@ -11,7 +11,7 @@ const csrfManager = {
   tokenObtained: false,
 
   // Get CSRF token if needed
-  async ensureToken() {
+  async ensureToken(baseURL: string) {
     if (import.meta.server) return Promise.resolve();
 
     // Skip if we already have a valid token
@@ -20,14 +20,15 @@ const csrfManager = {
     }
 
     if (!this.tokenPromise) {
-      const endpoint = `/sanctum/csrf-cookie`;
+      const endpoint = '/sanctum/csrf-cookie';
 
       // Only log in development
-      if (process.env.NODE_ENV !== 'production') {
+      if (import.meta.dev) {
         console.log('Fetching CSRF token from:', endpoint);
       }
 
       this.tokenPromise = $fetch(endpoint, {
+        baseURL,
         credentials: 'include',
         method: 'GET',
         headers: {
@@ -39,7 +40,7 @@ const csrfManager = {
         const token = this.getCookie('XSRF-TOKEN');
 
         if (token) {
-          if (process.env.NODE_ENV !== 'production') {
+          if (import.meta.dev) {
             console.log('CSRF token obtained');
           }
           this.tokenObtained = true;
@@ -84,40 +85,29 @@ export async function useCustomFetch<T>(
   } = {}
 ) {
   const { method = 'GET', skipCsrf = false, suppressAuthError = false, ...restOptions } = options;
+  const runtimeConfig = useRuntimeConfig();
+  const apiBaseUrl = import.meta.dev ? '' : runtimeConfig.public.base_url;
 
-  // Ensure URL is relative to leverage the proxy
+  // Keep API paths relative so the configured backend URL remains the request origin.
   let resolvedUrl = unref(url);
 
-  // If URL starts with http, extract the path to make it relative, otherwise ensure it starts with a leading slash
+  // Normalize paths while preserving absolute URLs for external endpoints.
   if (typeof resolvedUrl === 'string') {
-    if (resolvedUrl.startsWith('http')) {
-      // Only log in development
-      if (process.env.NODE_ENV !== 'production') {
-        console.warn('Converting absolute URL to relative for proxy compatibility:', resolvedUrl);
-      }
-      try {
-        const urlObj = new URL(resolvedUrl);
-        resolvedUrl = urlObj.pathname + urlObj.search;
-      } catch (e) {
-        console.error('Failed to parse URL:', e);
-      }
-    }
-    // Ensure URL starts with a leading slash for proxy to work correctly
-    else if (!resolvedUrl.startsWith('/')) {
+    if (!resolvedUrl.startsWith('/') && !resolvedUrl.startsWith('http')) {
       resolvedUrl = '/' + resolvedUrl;
     }
   }
 
   // For CSRF-requiring methods, ensure we have a token first
   if (import.meta.client && !skipCsrf && method !== 'GET') {
-    await csrfManager.ensureToken();
+    await csrfManager.ensureToken(apiBaseUrl);
   }
 
   // Get the CSRF token
   const csrfToken = import.meta.client ? csrfManager.getCookie('XSRF-TOKEN') : undefined;
 
   // Log request information in development only
-  if (import.meta.client && process.env.NODE_ENV !== 'production') {
+  if (import.meta.client && import.meta.dev) {
     console.log(`Making ${method} request to ${resolvedUrl}`);
   }
 
@@ -126,8 +116,7 @@ export async function useCustomFetch<T>(
 
   // Create default options with proper credentials and headers
   const defaults: NitroFetchOptions<NitroFetchRequest> = {
-    // Ensure we're using relative URLs to leverage the proxy
-    baseURL: '',
+    baseURL: apiBaseUrl,
     credentials: 'include', // Critical for sending cookies
     method,
     headers: {
@@ -147,7 +136,7 @@ export async function useCustomFetch<T>(
     return response;
   } catch (error: any) {
     // Only log detailed errors in development
-    if (process.env.NODE_ENV !== 'production') {
+    if (import.meta.dev) {
       console.error(`Error in ${method} request to ${resolvedUrl}:`, error);
     } else {
       // In production, log minimal information
