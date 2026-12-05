@@ -85,10 +85,11 @@ export async function useCustomFetch<T>(
   } = {}
 ) {
   const { method = 'GET', skipCsrf = false, suppressAuthError = false, ...restOptions } = options;
-  const runtimeConfig = useRuntimeConfig();
-  const apiBaseUrl = import.meta.dev ? '' : runtimeConfig.public.base_url;
+  const apiBaseUrl = import.meta.server && !import.meta.dev
+    ? useRequestURL().origin
+    : '';
 
-  // Keep API paths relative so the configured backend URL remains the request origin.
+  // Keep browser API paths same-origin so Vercel can proxy API and session cookies.
   let resolvedUrl = unref(url);
 
   // Normalize paths while preserving absolute URLs for external endpoints.
